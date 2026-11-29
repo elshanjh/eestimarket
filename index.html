@@ -2537,7 +2537,7 @@ function lessonsOf(u) {
 
 /* ---------- state & storage ---------- */
 const blank = () => ({ v: 1, xp: {}, done: {}, tests: {}, srs: {}, writing: {}, goal: 100, started: DAY() });
-let S = blank(), store = { mode: "local", ref: null, profile: "Me", all: { profiles: {} } }, saveT = null, saving = false, dirty = false;
+let S = blank(), store = { mode: "local", ref: null, profile: null, all: { profiles: {} } }, saveT = null, saving = false, dirty = false;
 const LS = "eesti-keel-v1";
 function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { } }
@@ -2699,7 +2699,7 @@ function ring(p) {
 
 function vHome() {
   const due = dueKeys().length, nx = nextLesson(), t = today();
-  const greet = `Tere, ${esc(store.profile)}!`;
+  const greet = store.profile ? `Tere, ${esc(store.profile)}!` : "Tere!";
   return `<h1>${greet}</h1><p class="mute">${t >= S.goal ? "Today's goal is done. Tubli! Extra practice still counts." : "One focused session a day: review first, then one new lesson."}</p>
   <div class="card today">${ring(t / S.goal)}
     <div><h3>Today's session</h3><p class="small mute">${t} / ${S.goal} XP · ${due} review${due === 1 ? "" : "s"} due</p>
@@ -2916,7 +2916,7 @@ function render() {
   const active = view.name === "unit" ? "course" : view.name === "grammar" ? "home" : view.name;
   $("#tabs").innerHTML = nav.map(([k, l]) => `<button class="${active === k ? "on" : ""}" data-go="${k}">${l}</button>`).join("");
   $("#streak").textContent = `${streak()} 🔥`;
-  $("#who").textContent = store.profile;
+  $("#who").textContent = store.profile || "Choose learner";
   $("#xp").textContent = `${today()} XP`;
   const v = { home: vHome, course: vCourse, unit: vUnit, words: vWords, grammar: vGrammar, exam: vExam, player: () => P ? vPlayer() : vHome() }[view.name] || vHome;
   $("#tabs").hidden = view.name === "player";
