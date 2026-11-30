@@ -283,7 +283,11 @@ const app = () => $("#app");
 function go(name, extra = {}) { if (P && name !== "player") P = null; view = { ...view, name, ...extra }; render(); window.scrollTo(0, 0); }
 
 function nextLesson() {
-  for (const u of UNITS) for (const L of lessonsOf(u)) if (!S.done[u.id + ":" + L.id]) return { u, L };
+  // continue from the unit you worked in last (e.g. you jumped ahead to A2), then wrap round to anything skipped
+  let start = UNITS.findIndex(u => u.id === S.cur);
+  if (start < 0) UNITS.forEach((u, k) => { if (lessonsOf(u).some(L => S.done[u.id + ":" + L.id]) || Object.keys(S.resume || {}).some(r => r.startsWith(u.id + ":"))) start = k; });
+  start = Math.max(0, start);
+  for (let k = 0; k < UNITS.length; k++) { const u = UNITS[(start + k) % UNITS.length]; for (const L of lessonsOf(u)) if (!S.done[u.id + ":" + L.id]) return { u, L }; }
   return null;
 }
 const unitPct = u => { const L = lessonsOf(u); return L.filter(l => S.done[u.id + ":" + l.id]).length / L.length; };
@@ -506,7 +510,7 @@ function vDone() {
   return `<div class="player" style="text-align:center;padding-top:30px">${ring(P.total ? P.right / P.total : 1)}<h1 style="margin-top:16px">${m.test ? (pct >= 80 ? "Väga hea!" : "Peaaegu!") : "Tubli töö!"}</h1><p>${msg}</p><p class="mute">+${P.xp} XP · ${today()} / ${S.goal} XP today</p><div style="display:grid;gap:10px;margin-top:20px">${next}<button class="btn ghost wide" data-act="home">Back to home</button></div></div>`;
 }
 
-function startLesson(uid, lid, fresh) {
+function startLesson(uid, lid, fresh) { if (UNITS.some(u => u.id === uid)) { S.cur = uid; save(); }
   const u = UMAP[uid], L = lessonsOf(u).find(l => l.id === lid);
   const meta = { unit: uid, lesson: lid, test: L.type === "test", title: L.title };
   const r = !fresh && resumeInfo(uid, lid);
