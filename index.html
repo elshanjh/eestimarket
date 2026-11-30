@@ -139,6 +139,13 @@ details summary{cursor:pointer;font-weight:600;padding:6px 0}
 .card.form label{display:grid;gap:4px;font-weight:600}
 .card.form .inp{margin:0;text-transform:none}
 textarea.inp{font:inherit;resize:vertical;min-height:140px}
+
+.mw{display:inline-block;padding:2px 6px;border-radius:6px;margin:2px}
+.mw.ok{background:var(--okbg);color:var(--ok)}
+.mw.almost{background:#fff3cd;color:#8a6100}
+.mw.bad{background:var(--badbg);color:var(--bad);text-decoration:line-through}
+.btn.mic.on{background:var(--bad);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.75}}
 </style></head><body>
 <header class="top"><div class="in"><button class="brand" data-go="home">Eesti keel <small>A1 → A2</small></button><button class="pill" id="who" data-act="switch" aria-label="Switch learner">…</button><span class="pill" id="streak">0 🔥</span><span class="pill" id="xp">0 XP</span></div><nav class="tabs" id="tabs"></nav></header>
 <main id="app"><p class="mute">Laen… Loading…</p></main>
@@ -3601,6 +3608,67 @@ function buildLesson(u, L) {
   return Q;
 }
 
+/* ---------- speech recognition test ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const MIC_PHRASES = [["Tere!", "Hello!"], ["Aitäh, hästi!", "Thanks, fine!"], ["Ma elan Tallinnas.", "I live in Tallinn."], ["Mul on kass, tema nimi on Agla.", "I have a cat, her name is Agla."], ["Kas kaardiga saab maksta?", "Can I pay by card?"], ["Ma õpin eesti keelt juba kolm kuud.", "I've been learning Estonian for three months."], ["Sööme õhtul köögiviljasuppi.", "We're having vegetable soup tonight."], ["Homseks lubati lund ja külma.", "Snow and frost were forecast for tomorrow."], ["Soovin aega perearsti juurde.", "I'd like an appointment with the family doctor."], ["Need saapad on mulle täpselt parajad.", "These boots fit me perfectly."]];
+let mic = { i: 0, state: "idle", heard: "", alts: [], conf: null, err: "", rec: null, log: [] };
+function browserName() { const u = navigator.userAgent; return /Edg\//.test(u) ? "Edge" : /SamsungBrowser/.test(u) ? "Samsung Internet" : /CriOS|Chrome\//.test(u) ? "Chrome" : /Safari\//.test(u) ? "Safari" : /Firefox/.test(u) ? "Firefox" : "this browser"; }
+function deviceName() { const u = navigator.userAgent; return /iPhone|iPad/.test(u) ? "iPhone/iPad" : /Android/.test(u) ? "Android" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : "computer"; }
+function micCompare(target, heard) {
+  const t = norm(target).split(" "), h = norm(heard).split(" "), hf = h.map(flat);
+  return t.map(w => ({ w, ok: h.includes(w) ? "ok" : hf.includes(flat(w)) ? "almost" : "bad" }));
+}
+function micStart() {
+  if (!SR) return;
+  try { if (mic.rec) mic.rec.abort(); } catch { }
+  const r = new SR(); mic.rec = r; r.lang = "et-EE"; r.interimResults = true; r.maxAlternatives = 3; r.continuous = false;
+  mic.state = "listening"; mic.heard = ""; mic.alts = []; mic.conf = null; mic.err = ""; render();
+  r.onresult = ev => {
+    const res = ev.results[ev.results.length - 1]; mic.heard = Array.from(ev.results).map(x => x[0].transcript).join(" ");
+    if (res.isFinal) { mic.alts = Array.from(res).slice(1).map(a => a.transcript); mic.conf = res[0].confidence; }
+    render();
+  };
+  r.onerror = ev => { mic.err = ev.error; mic.state = "idle"; render(); };
+  r.onend = () => {
+    if (mic.state === "listening") {
+      mic.state = "idle";
+      if (mic.heard) { const c = micCompare(MIC_PHRASES[mic.i][0], mic.heard); mic.log.push(c.filter(x => x.ok !== "bad").length / c.length); }
+      render();
+    }
+  };
+  try { r.start(); } catch (e) { mic.err = String(e.message || e); mic.state = "idle"; render(); }
+}
+const MIC_ERR = {
+  "not-allowed": "The microphone is blocked. Allow microphone access for this site (the 🔒 or ⓘ icon next to the address), then try again. Inside the Claude app the microphone may be blocked completely — open the GitHub link in Chrome or Safari instead.",
+  "service-not-allowed": "This browser doesn't allow speech recognition here. Try Chrome, or on iPhone check Settings → Siri & Search / Dictation is turned on.",
+  "no-speech": "I didn't hear anything. Speak a bit louder and closer to the microphone.",
+  "audio-capture": "No microphone found.",
+  "network": "Speech recognition needs internet (the audio is processed online). Check your connection.",
+  "language-not-supported": "This browser doesn't support Estonian speech recognition. 😕",
+  "aborted": "Stopped."
+};
+function vMic() {
+  const [et, en] = MIC_PHRASES[mic.i];
+  if (!SR) return `<button class="btn ghost" data-go="home" style="min-height:40px">← Today</button><h1 style="margin-top:14px">Microphone test</h1><div class="card"><p><b>${esc(browserName())} on ${esc(deviceName())} doesn't have speech recognition.</b></p><p class="small mute">Try Chrome (computer or Android) or Safari (iPhone / Mac). Firefox doesn't support it.</p></div>`;
+  const cmp = mic.heard && mic.state === "idle" ? micCompare(et, mic.heard) : null;
+  const score = cmp ? cmp.filter(x => x.ok !== "bad").length / cmp.length : 0;
+  const avg = mic.log.length ? Math.round(mic.log.reduce((a, b) => a + b, 0) / mic.log.length * 100) : null;
+  return `<button class="btn ghost" data-go="home" style="min-height:40px">← Today</button>
+  <h1 style="margin-top:14px">Microphone test</h1>
+  <p class="mute">Say the sentence out loud in Estonian. The app shows what your ${esc(browserName())} on ${esc(deviceName())} heard. Try a few — if most come out right, full speaking practice will work for you.</p>
+  <div class="card" style="text-align:center">
+    <div class="small mute">Sentence ${mic.i + 1} of ${MIC_PHRASES.length}</div>
+    <div class="big" style="margin:8px 0">${esc(et)} ${sayBtn(et)}</div><div class="small mute">${esc(en)}</div>
+    <button class="btn wide mic ${mic.state === "listening" ? "on" : ""}" data-act="${mic.state === "listening" ? "micstop" : "mic"}" style="margin-top:16px">${mic.state === "listening" ? "● Listening… tap to stop" : "🎤 Tap and speak"}</button>
+    ${mic.heard ? `<div class="ex" style="text-align:left"><div class="small mute">It heard:</div><div style="font-size:20px">${mic.state === "listening" ? esc(mic.heard) + "…" : esc(mic.heard)}</div>${mic.alts.length ? `<div class="small mute">Other guesses: ${mic.alts.map(esc).join(" · ")}</div>` : ""}</div>` : ""}
+    ${cmp ? `<div style="margin-top:12px;font-size:20px">${cmp.map(x => `<span class="mw ${x.ok}">${esc(x.w)}</span>`).join(" ")}</div><p class="${score === 1 ? "" : "mute"}" style="margin:8px 0 0"><b>${score === 1 ? "Õige! Every word was understood." : score >= .6 ? `Mostly understood (${Math.round(score * 100)}%). Red words weren't recognised.` : "Not recognised well. Try again a bit slower."}</b></p>` : ""}
+    ${mic.err ? `<p class="small" style="color:var(--bad);margin-top:12px">${esc(MIC_ERR[mic.err] || "Error: " + mic.err)}</p>` : ""}
+    <div class="row" style="margin-top:14px"><button class="btn ghost" style="flex:1" data-act="micprev" ${mic.i ? "" : "disabled"}>← Previous</button><button class="btn ghost" style="flex:1" data-act="micnext">Next sentence →</button></div>
+  </div>
+  ${avg != null ? `<div class="card"><p style="margin:0"><b>Your result so far: ${avg}%</b> of words recognised over ${mic.log.length} tr${mic.log.length === 1 ? "y" : "ies"} on ${esc(browserName())} / ${esc(deviceName())}.</p><p class="small mute" style="margin:6px 0 0">${avg >= 75 ? "That's good enough for speaking practice. 👍" : avg >= 50 ? "Usable, but expect some mistakes from the recogniser." : "Recognition is weak here — try another browser (Chrome works best for Estonian)."} Tell Claude this number and the browser.</p></div>` : ""}
+  <p class="small mute">Note: in Chrome, your voice is sent to Google's speech service to be turned into text. Nothing is saved by this app.</p>`;
+}
+
 /* ---------- views ---------- */
 let view = { name: "home", unit: null, level: "A1" }, P = null;
 const app = () => $("#app");
@@ -3633,6 +3701,7 @@ function vHome() {
     <button class="tile" data-act="review"><h3>Review due items</h3><p class="small mute">Spaced repetition: words and grammar you've seen come back just before you forget them.</p></button>
     <button class="tile" data-act="weak"><h3>Weak spots</h3><p class="small mute">The items you've got wrong most often.</p></button>
     <button class="tile" data-go="exam"><h3>A2 exam practice</h3><p class="small mute">Reading, listening, writing and speaking tasks in Harno's format.</p></button>
+    <button class="tile" data-go="mic"><h3>🎤 Microphone test</h3><p class="small mute">Check whether your phone or computer understands your spoken Estonian.</p></button>
     <button class="tile" data-go="grammar"><h3>Grammar notes</h3><p class="small mute">All explanations and tables in one place, searchable.</p></button>
   </div>
   <h2>Settings</h2>
@@ -3855,7 +3924,7 @@ function render() {
   $("#streak").textContent = `${streak()} 🔥`;
   $("#who").textContent = store.profile || "Choose learner";
   $("#xp").textContent = `${today()} XP`;
-  const v = { home: vHome, course: vCourse, unit: vUnit, words: vWords, grammar: vGrammar, exam: vExam, player: () => P ? vPlayer() : vHome() }[view.name] || vHome;
+  const v = { home: vHome, course: vCourse, unit: vUnit, words: vWords, grammar: vGrammar, exam: vExam, mic: vMic, player: () => P ? vPlayer() : vHome() }[view.name] || vHome;
   $("#tabs").hidden = view.name === "player";
   app().innerHTML = v();
 }
@@ -3865,7 +3934,7 @@ document.addEventListener("click", ev => {
   const b = ev.target.closest("button,[data-say]"); if (!b) return;
   const d = b.dataset;
   if (d.say != null) { speak(d.say); return; }
-  if (d.go) { if (d.go === "home" || d.go === "course" || d.go === "words" || d.go === "exam" || d.go === "grammar") go(d.go); return; }
+  if (d.go) { if (d.go === "home" || d.go === "course" || d.go === "words" || d.go === "exam" || d.go === "grammar" || d.go === "mic") go(d.go); return; }
   if (d.level) { view.level = d.level; render(); return; }
   if (d.unit) { go("unit", { unit: d.unit }); return; }
   if (d.lesson) { startLesson(view.unit, d.lesson); return; }
@@ -3887,6 +3956,9 @@ document.addEventListener("click", ev => {
     case "next": advance(); break;
     case "hint": { P.hint = true; const v = ($("#ans") || {}).value; if (v != null) P.typed = v; render(); const i = $("#ans"); if (i) i.focus(); break; }
     case "check": doCheck(false); break;
+    case "mic": micStart(); break;
+    case "micstop": try { mic.rec && mic.rec.stop(); } catch { } break;
+    case "micnext": case "micprev": try { mic.rec && mic.rec.abort(); } catch { } mic = { ...mic, i: (mic.i + (d.act === "micnext" ? 1 : MIC_PHRASES.length - 1)) % MIC_PHRASES.length, state: "idle", heard: "", alts: [], conf: null, err: "" }; render(); break;
     case "reveal": P.state = "shown"; P.xp += 5; addXP(5); persist(); render(); break;
     case "formcheck": {
       const e = P.q[P.i], v = {}; document.querySelectorAll(".fld").forEach(x => v[x.dataset.fk] = x.value.trim()); P.formv = v;
