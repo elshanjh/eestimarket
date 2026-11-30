@@ -4,14 +4,17 @@ A daily Estonian course (grammar, vocabulary, dialogues and A2 exam practice) bu
 
 Open it at **https://elshanjh.github.io/eestimarket/**
 
-- 32 units (20 × A1, 12 × A2), 720 words, 61 grammar topics, 394 drills
+- 32 units (20 × A1, 12 × A2), ~1,080 words, 65 grammar topics, 415 drills, 319 phrases
+- A1 follows *Tere!* chapter by chapter; A2 follows *Tere jälle!* parts I–VIII, with *E nagu Eesti* and *Teach Yourself* filling in vocabulary, situations and exercise types
+- Each unit has a **Workbook practice** lesson (ask about the bold word, choose the right reply, odd one out, true/false, signs, sentence transformations, unscramble, put steps in order) and a **Read, write & speak** lesson (short texts with questions, forms in block capitals, e-mails with a model answer, speaking prompts)
+- All sentences and texts are written for this app; they follow the books' topics and exercise types but don't copy them
 - Spaced-repetition reviews, unit tests, and resume where you left off
 - Separate learners (tap the name in the top bar to switch)
 - Progress is saved in the browser you use
 
 ## Editing
 
-Content lives in `content/`, the app in `src/`. After a change, rebuild the page:
+Content lives in `content/` (`books_*.js` hold the book-based additions per unit), the app in `src/`. After a change, rebuild the page:
 
 ```
 python3 scripts/build.py

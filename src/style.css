@@ -122,3 +122,13 @@ label.cb{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
 label.cb input{width:20px;height:20px;margin-top:2px}
 details summary{cursor:pointer;font-weight:600;padding:6px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.hl{background:var(--blue2);color:var(--blue);padding:0 4px;border-radius:5px}
+.sign{display:inline-block;padding:10px 18px;border:3px solid currentColor;border-radius:8px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:var(--paper)}
+.tiles.block{flex-direction:column;align-items:stretch}
+.tiles.block .tl{text-align:left}
+.tiles.block .tl.used{display:none}
+.card.form{display:grid;gap:10px}
+.card.form label{display:grid;gap:4px;font-weight:600}
+.card.form .inp{margin:0;text-transform:none}
+textarea.inp{font:inherit;resize:vertical;min-height:140px}

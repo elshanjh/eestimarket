@@ -1,8 +1,8 @@
 import pathlib, json
 W = pathlib.Path(__file__).resolve().parent.parent
 css = (W/'src/style.css').read_text()
-content = "var U=function(u){(window.__UNITS=window.__UNITS||[]).push(u)};var EXAM;\n"
-for f in ['a1_part1','a1_part2','a1_part3','a1_part4','a2_part1','a2_part2','a2_part3','exam']:
+content = "var U=function(u){(window.__UNITS=window.__UNITS||[]).push(u)};var EXAM;var X=function(id,x){(window.__X=window.__X||[]).push([id,x])};\n"
+for f in ['a1_part1','a1_part2','a1_part3','a1_part4','a2_part1','a2_part2','a2_part3','books_a1','books_a1b','books_a2','exam']:
     content += (W/'content'/(f+'.js')).read_text() + "\n"
 content += "window.__EXAM=EXAM;\n"
 app = (W/'src/app.js').read_text()

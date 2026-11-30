@@ -1,6 +1,16 @@
 {
 /* ---------- data ---------- */
 const UNITS = window.__UNITS;
+(window.__X || []).forEach(([id, x]) => {
+  const u = UNITS.find(v => v.id === id); if (!u) return;
+  const have = new Set(u.vocab.map(r => r[0].toLowerCase()));
+  (x.vocabAdd || []).forEach(r => { if (!have.has(r[0].toLowerCase())) { have.add(r[0].toLowerCase()); u.vocab.push(r); } });
+  const hp = new Set((u.phrases || []).map(r => r[0])); u.phrases = u.phrases || [];
+  (x.phrasesAdd || []).forEach(r => { if (!hp.has(r[0])) u.phrases.push(r); });
+  (x.grammarAdd || []).forEach(g => { if (!u.grammar.some(h => h.id === g.id)) u.grammar.push(g); });
+  ["src", "title", "en"].forEach(k => { if (x[k]) u[k] = x[k]; });
+  u.book = Object.assign(u.book || {}, x);
+});
 const UMAP = Object.fromEntries(UNITS.map(u => [u.id, u]));
 const LEVELS = ["A1", "A2"];
 const DAY = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
@@ -31,6 +41,9 @@ function lessonsOf(u) {
   });
   if (u.grammar.length < 2) L.push({ id: "w2", type: "words", title: "Words 2", sub: `${u.vocab.length - half} words`, keys: vocabKeys(u).slice(half) });
   L.push({ id: "dlg", type: "dialogue", title: "Dialogue & phrases", sub: u.dialogue.title });
+  const b = u.book || {};
+  if (bookPractice(u).length) L.push({ id: "bk", type: "book", title: "Workbook practice", sub: "Questions, replies, transformations — exercise types from the books" });
+  if (b.read || b.write || b.form || (b.talk || []).length) L.push({ id: "rws", type: "rws", title: "Read, write & speak", sub: [b.read && "reading", b.write && "writing", b.form && "form", b.talk && "speaking"].filter(Boolean).join(" · ") });
   L.push({ id: "test", type: "test", title: "Unit test", sub: "Pass with 80% · or test out" });
   return L;
 }
@@ -145,6 +158,21 @@ function srsExercise(k) {
   return typeFor(it);
 }
 
+const TF = ["Õige (true)", "Vale (false)"];
+function bookPractice(u) {
+  const b = u.book || {}, Q = [];
+  (b.qw || []).forEach(([s, a, w]) => Q.push({ t: "mcq", kind: "Which question asks about the bold part?", html: esc(s).replace(/\*([^*]+)\*/g, "<b class=\"hl\">$1</b>"), options: shuffle([a, ...w]), answer: a }));
+  (b.reply || []).forEach(([q, o, c]) => Q.push({ t: "mcq", kind: "Choose the right reply", prompt: "— " + q, say: q, options: shuffle(o), answer: o[c] }));
+  (b.signs || []).length > 3 && pick(b.signs, 4).forEach(([et, en]) => Q.push({ t: "mcq", kind: "What does this sign mean?", html: `<span class="sign">${esc(et)}</span>`, options: shuffle([en, ...pick(b.signs.filter(x => x[1] !== en), 3).map(x => x[1])]), answer: en }));
+  (b.odd || []).forEach(([w, i, why]) => Q.push({ t: "mcq", kind: "Odd one out — which word doesn't belong?", prompt: w.join(" · "), options: shuffle(w), answer: w[i], note: why }));
+  (b.tf || []).forEach(([s, v, why]) => Q.push({ t: "mcq", kind: "True or false? (õige või vale)", prompt: s, say: s, options: TF, answer: TF[v ? 0 : 1], note: why }));
+  (b.match || []).forEach(([l, r]) => Q.push({ t: "mcq", kind: (b.match[0][1].length < 8 && !b.match[0][1].includes(" ")) ? "Which part completes the word?" : "Match: which goes with it?", prompt: l + " + ?", options: shuffle([r, ...pick(b.match.filter(x => x[1] !== r), 3).map(x => x[1])]), answer: r, note: `${l} + ${r}` }));
+  (b.scramble || []).forEach(w => { let s; do s = shuffle(w.split("")).join(""); while (s === w && w.length > 2); Q.push({ t: "type", kind: "Unscramble the word", prompt: s.split("").join(" "), answers: [w] }); });
+  (b.tr || []).forEach(([src, ans, ins, en]) => Q.push({ t: "type", kind: "Change the sentence", prompt: src, hint: ins, after: en, answers: ans.split("|") }));
+  (b.qbuild || []).forEach(([ws, a]) => Q.push({ t: "type", kind: "Make a question from these words", prompt: ws.join(" · "), hint: "change the forms as needed", answers: [a] }));
+  if (b.order) Q.push({ t: "tiles", block: true, kind: b.order.title, en: "Tap the steps in the right order", tiles: shuffle(b.order.steps), words: b.order.steps, et: b.order.steps.join(" → "), cmp: true });
+  return Q;
+}
 function buildLesson(u, L) {
   const Q = [];
   if (L.type === "words") {
@@ -168,6 +196,14 @@ function buildLesson(u, L) {
     phraseKeys(u).forEach(k => Q.push({ t: "learn", key: k }));
     phraseKeys(u).forEach(k => Q.push(mcFor(item(k), "et")));
     shuffle(u.dialogue.lines).map(l => tilesFor(l[1], l[2], u)).filter(Boolean).slice(0, 2).forEach(t => Q.push(t));
+  } else if (L.type === "book") {
+    bookPractice(u).forEach(e => Q.push(e));
+  } else if (L.type === "rws") {
+    const b = u.book;
+    if (b.read) { Q.push({ t: "read", title: b.read.title, text: b.read.text, en: b.read.en || "" }); b.read.qs.forEach(q => Q.push({ t: "mcq", kind: "Reading — " + b.read.title, prompt: q[0], options: shuffle(q[1]), answer: q[1][q[2]] })); }
+    (b.talk || []).forEach(([q, a]) => Q.push({ t: "talk", q, a }));
+    if (b.form) Q.push({ t: "form", title: b.form.title, fields: b.form.fields });
+    (b.write || []).forEach(w => Q.push({ t: "write", task: w.task, model: w.model, check: w.check, uid: u.id }));
   } else if (L.type === "test") {
     const vs = pick(vocabKeys(u), 5).map(item);
     vs.forEach((it, i) => Q.push(i % 2 || it.et.split(" ").length > 4 ? mcFor(it, i % 3 ? "et" : "en") : typeFor(it)));
@@ -175,6 +211,7 @@ function buildLesson(u, L) {
     ds.forEach(k => { const c = clozeFor(k, "type"); if (c) Q.push(c); });
     const tl = shuffle(u.vocab.filter(r => r[3]).map(r => tilesFor(r[3], r[4], u)).filter(Boolean))[0]; if (tl) Q.push(tl);
     const q = u.dialogue.qs[0]; Q.push({ t: "mcq", prompt: q[0], options: shuffle(q[1]), answer: q[1][q[2]] });
+    pick(bookPractice(u).filter(e => e.t === "mcq" || e.t === "type"), 3).forEach(e => Q.push(e));
   }
   return Q;
 }
@@ -311,13 +348,26 @@ function exHTML(e) {
   }
   if (e.t === "note") return `<div class="kind">Grammar</div><div class="card notes"><h2 style="margin-top:0">${esc(e.g.title)}</h2><div class="scroll">${e.g.body}</div></div><button class="btn wide" data-act="next">Practise it</button>`;
   if (e.t === "dialogue") return `<div class="kind">Dialogue — read it, listen, tap a line to see the translation</div><div class="card dlg"><h3>${esc(e.u.dialogue.title)}</h3>${dlgHTML(e.u, false)}</div><div class="row"><button class="btn ghost" data-act="showen">Show all translations</button><button class="btn" style="flex:1" data-act="next">Continue</button></div>`;
+  if (e.t === "read") return `<div class="kind">Read the text</div><div class="card dlg"><h3>${esc(e.title)} ${sayBtn(e.text)}</h3><p style="white-space:pre-line;font-size:18px;line-height:1.55">${esc(e.text)}</p>${e.en ? `<p class="small mute en" hidden style="white-space:pre-line">${esc(e.en)}</p>` : ""}</div><div class="row">${e.en ? `<button class="btn ghost" data-act="showen">Show translation</button>` : ""}<button class="btn" style="flex:1" data-act="next">Answer questions</button></div>`;
+  if (e.t === "talk") {
+    const open = P.state !== "ask";
+    return `<div class="kind">Speaking — answer out loud (in full sentences), then compare</div><div class="card"><div class="big" style="font-size:22px">${esc(e.q)} ${sayBtn(e.q)}</div>${open ? `<div class="ex"><div class="small mute">One possible answer — change it to fit your life:</div><div style="font-size:18px">${esc(e.a)} ${sayBtn(e.a)}</div></div>` : ""}</div>${open ? `<button class="btn wide" data-act="next">Continue</button>` : `<button class="btn wide" data-act="reveal">I said it — show a sample answer</button>`}`;
+  }
+  if (e.t === "form") {
+    const v = P.formv || {};
+    return `<div class="kind">${esc(e.title)}</div><div class="card form">${e.fields.map(([f, en], k) => `<label><span>${esc(f)} <small class="mute">${esc(en)}</small></span><input class="inp fld" data-fk="${k}" autocomplete="off" value="${esc(v[k] || "")}" ${P.state !== "ask" ? "disabled" : ""}></label>`).join("")}</div>${P.state === "ask" ? `<button class="btn wide" data-act="formcheck">Check</button>` : `<div class="fb ${P.result === "ok" ? "ok" : "warn"}"><div class="fbin"><h3>${P.result === "ok" ? "Väga hea!" : "Almost"}</h3><p style="margin:0">${esc(P.formmsg)}</p><button class="btn wide ok" style="margin-top:12px" data-act="next">Continue</button></div></div>`}`;
+  }
+  if (e.t === "write") {
+    const done = P.state !== "ask";
+    return `<div class="kind">Writing task</div><div class="card"><p style="font-size:18px;margin-top:0">${esc(e.task)}</p><textarea class="inp" id="wr" rows="7" placeholder="Kirjuta siia… (aim for 4–6 sentences)" ${done ? "disabled" : ""}>${esc(P.typed || (S.writing[e.uid + ":" + e.task.slice(0, 20)] || ""))}</textarea>${charBar()}${done ? `<p class="small">${e.check.map(c => `<span class="tag" style="margin:2px">${P.found.includes(c) ? "✓" : "○"} ${esc(c.split("|")[0])}</span>`).join("")}</p><div class="ex"><div class="small mute">Model answer:</div><div style="white-space:pre-line">${esc(e.model)}</div></div>` : ""}</div>${done ? `<button class="btn wide" data-act="next">Continue</button>` : `<button class="btn wide" data-act="writecheck">Compare with a model answer</button>`}`;
+  }
   let body = "";
   if (e.t === "mc" || e.t === "mcq" || e.t === "listen") {
-    const kind = e.t === "listen" ? "Listen and choose the meaning" : e.t === "mcq" ? "Dialogue question" : e.dir === "en" ? "What does this mean?" : "Choose the Estonian";
-    const promptHTML = e.t === "listen" ? `<button class="btn" data-say="${esc(e.prompt)}">▶ Play</button>` : `<div class="big">${esc(e.prompt)} ${e.say ? sayBtn(e.say) : ""}</div>`;
+    const kind = e.kind || (e.t === "listen" ? "Listen and choose the meaning" : e.t === "mcq" ? "Dialogue question" : e.dir === "en" ? "What does this mean?" : "Choose the Estonian");
+    const promptHTML = e.t === "listen" ? `<button class="btn" data-say="${esc(e.prompt)}">▶ Play</button>` : `<div class="big">${e.html || esc(e.prompt)} ${e.say ? sayBtn(e.say) : ""}</div>`;
     body = `<div class="kind">${kind}</div>${promptHTML}<div class="opts">${e.options.map((o, k) => `<button class="opt ${optCls(e, o)}" data-opt="${k}" ${P.state !== "ask" ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
   } else if (e.t === "type") {
-    body = `<div class="kind">Write in Estonian</div><div class="big">${esc(e.prompt)}</div><input class="inp" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Eesti keeles…" ${P.state !== "ask" ? "disabled" : ""} value="${esc(P.typed || "")}">${charBar()}`;
+    body = `<div class="kind">${esc(e.kind || "Write in Estonian")}</div><div class="big">${esc(e.prompt)}</div>${e.hint && !test ? (P.hint || P.state !== "ask" ? `<div class="hint">Hint: ${esc(e.hint)}</div>` : `<button class="hintbtn" data-act="hint">Show hint</button>`) : ""}<input class="inp" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Eesti keeles…" ${P.state !== "ask" ? "disabled" : ""} value="${esc(P.typed || "")}">${charBar()}`;
   } else if (e.t === "cloze") {
     const [sent, , hint, en] = e.d; const parts = sent.split(/_{3}(?:\s_{3})*/);
     const capA = parts[0] === "" ? e.answer.charAt(0).toUpperCase() + e.answer.slice(1) : e.answer;
@@ -327,7 +377,7 @@ function exHTML(e) {
     else body += `<input class="inp" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the missing word(s)" ${P.state !== "ask" ? "disabled" : ""} value="${esc(P.typed || "")}">${charBar()}`;
   } else if (e.t === "tiles") {
     const ch = P.tiles || [];
-    body = `<div class="kind">Build the sentence in Estonian</div><div class="big" style="font-size:22px">${esc(e.en)}</div><div class="tiles" id="built">${ch.map((ti, k) => `<button class="tl" data-un="${k}">${esc(e.tiles[ti])}</button>`).join("")}</div><div class="tiles pool">${e.tiles.map((w, k) => `<button class="tl ${ch.includes(k) ? "used" : ""}" data-tile="${k}">${esc(w)}</button>`).join("")}</div>`;
+    body = `<div class="kind">${esc(e.kind || "Build the sentence in Estonian")}</div><div class="big" style="font-size:22px">${esc(e.en)}</div><div class="tiles ${e.block ? "block" : ""}" id="built">${ch.map((ti, k) => `<button class="tl" data-un="${k}">${esc(e.tiles[ti])}</button>`).join("")}</div><div class="tiles pool ${e.block ? "block" : ""}">${e.tiles.map((w, k) => `<button class="tl ${ch.includes(k) ? "used" : ""}" data-tile="${k}">${esc(w)}</button>`).join("")}</div>`;
   }
   return body + fbHTML(e);
 }
@@ -345,13 +395,15 @@ function fbHTML(e) {
   const r = P.result, correct = e.t === "tiles" ? e.et : (e.answers ? e.answers[0] : e.answer);
   const it = e.key && item(e.key);
   const extra = it && it.t !== "g" ? `<p class="small" style="margin:4px 0 0">${esc(it.et)} — ${esc(it.en)}${it.forms ? ` · <span class="mute">${esc(it.forms)}</span>` : ""}</p>` : e.t === "cloze" ? `<p class="small" style="margin:4px 0 0">${esc(e.d[0].replace(/_{3}(?:\s_{3})*/, e.answer).replace(/\s*\([^)]*\)\s*$/, ""))}</p>` : "";
+  const more = (e.note ? `<p class="small" style="margin:4px 0 0">${esc(e.note)}</p>` : "") + (e.after ? `<p class="small" style="margin:4px 0 0">${esc(e.after)}</p>` : "");
   const title = r === "ok" ? "Õige! Correct" : r === "almost" ? "Almost — check the letters" : "Not quite";
-  return `<div class="fb ${r === "ok" ? "ok" : r === "almost" ? "warn" : "bad"}"><div class="fbin"><h3>${title}</h3>${r !== "ok" ? `<p style="margin:0">Correct answer: <b>${esc(correct)}</b> ${sayBtn(correct)}</p>` : ""}${extra}<button class="btn wide ${r === "bad" ? "bad" : "ok"}" style="margin-top:12px" data-act="next">Continue</button></div></div>`;
+  return `<div class="fb ${r === "ok" ? "ok" : r === "almost" ? "warn" : "bad"}"><div class="fbin"><h3>${title}</h3>${r !== "ok" ? `<p style="margin:0">Correct answer: <b>${esc(correct)}</b> ${sayBtn(correct)}</p>` : ""}${extra}${more}<button class="btn wide ${r === "bad" ? "bad" : "ok"}" style="margin-top:12px" data-act="next">Continue</button></div></div>`;
 }
 function doCheck(skip) {
   const e = P.q[P.i]; let r;
   if (skip) r = "bad";
   else if (e.t === "type" || (e.t === "cloze" && e.mode === "type")) { const v = ($("#ans") || {}).value || ""; P.typed = v; r = check(v, e.answers); }
+  else if (e.t === "tiles" && e.cmp) { r = (P.tiles || []).map(k => e.tiles[k]).join("\n") === e.words.join("\n") ? "ok" : "bad"; }
   else if (e.t === "tiles") { const s = (P.tiles || []).map(k => e.tiles[k]).join(" "); r = check(s, [e.words.join(" ")]); }
   else r = norm(P.sel) === norm(e.answer) ? "ok" : "bad";
   P.result = r; P.state = "shown"; const good = r !== "bad";
@@ -366,7 +418,7 @@ function doCheck(skip) {
 function advance() {
   const e = P.q[P.i];
   if (e && e.t === "learn") { srsAdd(e.key, 1); }
-  P.i++; P.hint = false; P.state = "ask"; P.sel = null; P.typed = ""; P.tiles = []; P.result = null; persist(); render();
+  P.i++; P.hint = false; P.state = "ask"; P.sel = null; P.typed = ""; P.tiles = []; P.result = null; P.formv = {}; P.found = []; persist(); render();
   const inp = $("#ans"); if (inp) inp.focus();
 }
 function vDone() {
@@ -439,7 +491,7 @@ document.addEventListener("click", ev => {
   if (d.listen != null) { const r = window.__EXAM.listening[+d.listen]; if (tts) { tts.speak(r.lines.map((l, i) => ({ text: l[1], voice: ["buttery", "airy", "glassy", "rounded"][i % 2 ? 1 : 0], language: "et" }))).catch(() => { }); } else speak(r.lines.map(l => l[1]).join(" ")); return; }
   if (d.eq) { const [id, j, k] = d.eq.split("|"); const E = window.__EXAM; const set = id[0] === "r" ? E.reading : E.listening; const q = set[+id.slice(1)].qs[+j]; const box = b.parentElement; box.querySelectorAll(".opt").forEach((o, i) => { o.disabled = true; if (i === q[2]) o.classList.add("right"); else if (i === +k) o.classList.add("wrong"); }); if (+k === q[2]) addXP(5); return; }
   if (d.timer != null) { const el = $("#tm" + d.timer); let s = 60; clearInterval(b._t); el.textContent = "60s"; b._t = setInterval(() => { s--; el.textContent = s > 0 ? s + "s" : "Time!"; if (s <= 0) clearInterval(b._t); }, 1000); return; }
-  if (d.ch) { const i = $("#ans"); if (i) { const p = i.selectionStart ?? i.value.length; i.value = i.value.slice(0, p) + d.ch + i.value.slice(i.selectionEnd ?? p); i.focus(); i.setSelectionRange(p + 1, p + 1); } return; }
+  if (d.ch) { const i = $("#ans") || $("#wr"); if (i) { const p = i.selectionStart ?? i.value.length; i.value = i.value.slice(0, p) + d.ch + i.value.slice(i.selectionEnd ?? p); i.focus(); i.setSelectionRange(p + 1, p + 1); } return; }
   if (P && view.name === "player") {
     const e = P.q[P.i];
     if (d.opt != null && P.state === "ask") { P.sel = e.options[+d.opt]; render(); return; }
@@ -450,6 +502,17 @@ document.addEventListener("click", ev => {
     case "next": advance(); break;
     case "hint": { P.hint = true; const v = ($("#ans") || {}).value; if (v != null) P.typed = v; render(); const i = $("#ans"); if (i) i.focus(); break; }
     case "check": doCheck(false); break;
+    case "reveal": P.state = "shown"; P.xp += 5; addXP(5); persist(); render(); break;
+    case "formcheck": {
+      const e = P.q[P.i], v = {}; document.querySelectorAll(".fld").forEach(x => v[x.dataset.fk] = x.value.trim()); P.formv = v;
+      const vals = Object.values(v), empty = e.fields.length - vals.filter(Boolean).length, lower = vals.some(x => /[a-zõäöüšž]/.test(x) && !/@/.test(x));
+      P.result = !empty && !lower ? "ok" : "warn";
+      P.formmsg = empty ? `${empty} field(s) still empty — on a real form every field counts.` : lower ? "Täitke trükitähtedega! Forms in Estonia often ask for BLOCK CAPITALS (e-mail can stay lowercase)." : "All fields filled in, in capitals. Exactly how an Estonian form wants it.";
+      P.state = "shown"; P.total++; if (P.result === "ok") { P.right++; P.xp += 10; addXP(10); } persist(); render(); break; }
+    case "writecheck": {
+      const e = P.q[P.i], t = ($("#wr") || {}).value || ""; P.typed = t; S.writing[e.uid + ":" + e.task.slice(0, 20)] = t;
+      const n = norm(t); P.found = e.check.filter(c => c.split("|").some(w => n.includes(norm(w))));
+      P.state = "shown"; const x = Math.min(20, 5 + P.found.length * 4 + Math.min(5, Math.floor(t.split(/\s+/).length / 10))); P.xp += x; addXP(x); save(); persist(); render(); break; }
     case "skip": doCheck(true); break;
     case "showen": document.querySelectorAll(".dlg .en").forEach(x => x.hidden = false); break;
     case "quit": P = null; go(view.unit ? "unit" : "home"); break;

@@ -1,0 +1,21 @@
+const fs=require('fs');const html=fs.readFileSync(process.env.HOME+'/work/dist/index.html','utf8');
+const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+global.window=global; eval(scripts[0]);
+let err=0; const bad=(...a)=>{console.log(...a);err++};
+const ids=new Set(window.__UNITS.map(u=>u.id)); const seen={};
+for(const [id,x] of window.__X){ if(!ids.has(id)) bad('no unit',id); if(seen[id]) bad('dup X',id); seen[id]=1;
+ (x.vocabAdd||[]).forEach(r=>{ if(r.length!==5||!r[0]||!r[1]) bad(id,'vocab',r); if(r[3]&&!r[4]) bad(id,'ex no en',r[0]); });
+ (x.phrasesAdd||[]).forEach(r=>{ if(r.length!==2) bad(id,'phrase',r)});
+ (x.grammarAdd||[]).forEach(g=>g.drills.forEach(d=>{ if(d.length!==4||!/___/.test(d[0])) bad(id,'drill',d)}));
+ (x.qw||[]).forEach(q=>{ if(!/\*[^*]+\*/.test(q[0])||q[2].length<2||q[2].includes(q[1])) bad(id,'qw',q)});
+ (x.reply||[]).forEach(q=>{ if(q[2]>=q[1].length||new Set(q[1]).size!==q[1].length) bad(id,'reply',q)});
+ (x.odd||[]).forEach(q=>{ if(q[0].length!==4||q[1]>3) bad(id,'odd',q)});
+ (x.tf||[]).forEach(q=>{ if(typeof q[1]!=='boolean') bad(id,'tf',q)});
+ (x.tr||[]).forEach(q=>{ if(q.length!==4) bad(id,'tr',q)});
+ (x.talk||[]).forEach(q=>{ if(q.length!==2) bad(id,'talk',q)});
+ if(x.read) x.read.qs.forEach(q=>{ if(q[2]>=q[1].length) bad(id,'read q',q)});
+ (x.qbuild||[]).forEach(q=>{ if(!Array.isArray(q[0])) bad(id,'qbuild',q)});
+ (x.write||[]).forEach(w=>{ if(!w.task||!w.model||!w.check) bad(id,'write')});
+ for(const k of Object.keys(x)) if(!['src','title','en','vocabAdd','phrasesAdd','grammarAdd','qw','reply','odd','tf','tr','talk','read','qbuild','write','order','signs','form','match','scramble'].includes(k)) bad(id,'unknown key',k);
+}
+console.log('X units',window.__X.length,'errors',err);

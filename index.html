@@ -129,10 +129,20 @@ label.cb{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
 label.cb input{width:20px;height:20px;margin-top:2px}
 details summary{cursor:pointer;font-weight:600;padding:6px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.hl{background:var(--blue2);color:var(--blue);padding:0 4px;border-radius:5px}
+.sign{display:inline-block;padding:10px 18px;border:3px solid currentColor;border-radius:8px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:var(--paper)}
+.tiles.block{flex-direction:column;align-items:stretch}
+.tiles.block .tl{text-align:left}
+.tiles.block .tl.used{display:none}
+.card.form{display:grid;gap:10px}
+.card.form label{display:grid;gap:4px;font-weight:600}
+.card.form .inp{margin:0;text-transform:none}
+textarea.inp{font:inherit;resize:vertical;min-height:140px}
 </style></head><body>
 <header class="top"><div class="in"><button class="brand" data-go="home">Eesti keel <small>A1 → A2</small></button><button class="pill" id="who" data-act="switch" aria-label="Switch learner">…</button><span class="pill" id="streak">0 🔥</span><span class="pill" id="xp">0 XP</span></div><nav class="tabs" id="tabs"></nav></header>
 <main id="app"><p class="mute">Laen… Loading…</p></main>
-<script>var U=function(u){(window.__UNITS=window.__UNITS||[]).push(u)};var EXAM;
+<script>var U=function(u){(window.__UNITS=window.__UNITS||[]).push(u)};var EXAM;var X=function(id,x){(window.__X=window.__X||[]).push([id,x])};
 // A1 units 1–5. Vocab rows: [estonian, english, forms, example, example_en]
 // Drill rows: [sentence with ___, answer(s) "|"-separated, hint, english]
 U({
@@ -2398,6 +2408,881 @@ dialogue:{title:"Lost in the old town", lines:[
 phrases:[["Kuidas ma saan …-le / …-sse?","How do I get to …?"],["Kas see on kaugel?","Is it far?"],["Ma eksisin ära.","I got lost."],["Kas te saaksite mulle kaardil näidata?","Could you show me on the map?"]]
 });
 
+// Book-based additions for A1 units. X(id, {...}) merges into the unit.
+// qw: [sentence with *asked part*, correct question, [wrong questions]]   (Tere!: "Esitage paksus kirjas oleva sõna kohta küsimus")
+// reply: [what you hear, [options], correctIndex]                      (Tere!/E nagu Eesti: choose the right reply)
+// odd: [[4 words], indexOfOddOne, why]                                   (E nagu Eesti: odd one out)
+// tr: [source sentence, target answer(s) "|", instruction, english]      (transformation drills)
+// talk: [question, sample answer]                                        (speaking prompts from the books)
+// read: {title, text, en?, qs:[[q, options, correct]]}                   (short reading texts modelled on the books)
+X("a1-01", {
+src:["Tere! ch. 1","E nagu Eesti pp. 2–13","Teach Yourself unit 1"],
+vocabAdd:[
+["tervist","hi (also: bless you!)","","Tervist! Kuidas läheb?","Hi! How's it going?"],
+["nägemiseni","see you","","Nägemiseni! Homme näeme.","See you! See you tomorrow."],
+["kohtumiseni","see you (until we meet)","","Kohtumiseni reedel!","See you on Friday!"],
+["kõike head","all the best","","Kõike head ja nägemist!","All the best and bye!"],
+["head päeva","have a nice day","","Aitäh ja head päeva!","Thanks and have a nice day!"],
+["head õhtut","have a nice evening","","Head õhtut!","Have a nice evening!"],
+["sekretär","secretary","sekretär, sekretäri, sekretäri","Ta on sekretär.","She's a secretary."],
+["kuulama","to listen","kuulama, kuulata, kuulan","Kuulake ja korrake!","Listen and repeat!"],
+["tõesti","really","","Kas tõesti?","Really?"],
+["sündima","to be born","sündima, sündida, sünnin","Ma olen sündinud Bakuus.","I was born in Baku."]
+],
+phrasesAdd:[["Kuulake ja korrake!","Listen and repeat! (classroom)"],["Homseni!","See you tomorrow!"],["Kas tõesti?","Really?"],["Kus te olete sündinud?","Where were you born?"]],
+qw:[["*Kadri* on õpetaja.","Kes on õpetaja?",["Mis on õpetaja?","Kus on õpetaja?"]],
+["Ma olen *Tallinnas*.","Kus sa oled?",["Kes sa oled?","Kuidas sa oled?"]],
+["Nad on *õpilased*.","Kes nad on?",["Kus nad on?","Kuidas nad on?"]]],
+reply:[["Tere hommikust!",["Tere hommikust!","Head ööd!","Pole midagi."],0],
+["Kuidas läheb?",["Hästi, aitäh!","Tere!","Ma olen Elshan."],0],
+["Väga meeldiv!",["Minul samuti!","Head isu!","Ei ole."],0],
+["Head aega!",["Nägemist!","Tere päevast!","Kuidas palun?"],0]],
+odd:[[["hommik","päev","õhtu","õpetaja"],3,"the others are times of day"],[["mees","naine","laps","tere"],3,"the others are people"]],
+tr:[["Ma olen õpetaja. (→ negative)","Ma ei ole õpetaja.|Ma pole õpetaja.","ei ole / pole","I'm not a teacher."],
+["Ta on kodus. (→ negative, spoken)","Ta pole kodus.","pole","He's not at home."],
+["Sina oled õpilane. (→ short pronoun)","Sa oled õpilane.","long → short","You are a student."]],
+talk:[["Tere! Kes sa oled?","Tere! Mina olen Elshan."],["Kus sa elad?","Ma elan Tallinnas."],["Kus sa oled sündinud?","Ma olen sündinud Bakuus."],["Kas sa oled õpetaja või õpilane?","Ma olen õpilane."]],
+read:{title:"Laine tutvustab ennast", text:"Tere! Minu nimi on Laine. Ma elan Põlvas. Põlva asub Lõuna-Eestis. Põlva on ilus linn, aga ma ei ole siin sündinud. Ma olen sündinud Haapsalus. Haapsalu asub Lääne-Eestis. Ma olen õpetaja.",
+en:"Hi! My name is Laine. I live in Põlva. Põlva is in southern Estonia. Põlva is a beautiful town, but I wasn't born here. I was born in Haapsalu. Haapsalu is in western Estonia. I'm a teacher.",
+qs:[["Where does Laine live?",["in Põlva","in Haapsalu","in Tallinn"],0],["Where was she born?",["in Haapsalu","in Põlva","in Võru"],0],["What is she?",["a teacher","a student","a doctor"],0]]}
+});
+
+X("a1-02", {
+src:["Tere! ch. 2","E nagu Eesti pp. 2–5","Teach Yourself unit 1"],
+vocabAdd:[
+["pole tänu väärt","don't mention it","","— Aitäh! — Pole tänu väärt.","— Thanks! — Don't mention it."],
+["võta heaks / võtke heaks","you're welcome","","— Tänan! — Võtke heaks!","— Thank you! — You're welcome!"],
+["anna andeks / andke andeks","forgive me, sorry","","Anna andeks, ma hilinesin.","Sorry, I was late."],
+["võtma","to take","võtma, võtta, võtan","Võta palun!","Take it, please!"],
+["tore","great, nice","tore, toreda, toredat","Väga tore!","Very nice!"],
+["midagi","something, anything","","Kas veel midagi?","Anything else?"],
+["isu","appetite","isu, isu, isu","Head isu!","Enjoy your meal!"]
+],
+phrasesAdd:[["Pole tänu väärt.","Don't mention it."],["Võtke heaks!","You're welcome!"],["Andke andeks!","Forgive me!"],["Tervist! (after a sneeze)","Bless you!"]],
+reply:[["Aitäh!",["Palun! / Pole midagi.","Head isu!","Tervist!"],0],["Atsihh!",["Tervist!","Aitäh!","Head ööd!"],0],["Anna andeks!",["Pole midagi.","Head aega!","Kuidas palun?"],0],["Head isu!",["Aitäh!","Pole tänu väärt.","Vabandust!"],0]],
+odd:[[["rääkima","tegema","andma","aitäh"],3,"the others are verbs"]],
+tr:[["Ma räägin. (→ negative)","Ma ei räägi.","ei + stem","I don't speak."],["Nad teevad. (→ negative)","Nad ei tee.","ei + stem","They don't do it."],["Ma saan aru. (→ negative)","Ma ei saa aru.","ei + stem","I don't understand."],["rääkima → rääkida → ?  (I-form)","räägin","3 key forms","I speak"],["andma → anda → ?  (I-form)","annan","3 key forms","I give"]],
+talk:[["Kuidas on eesti keeles 'thank you very much'?","Suur tänu! / Suur aitäh!"],["Mida sa ütled, kui sa ei saa aru?","Vabandust, ma ei saa aru. Palun korrake!"],["Mida sa ütled, kui keegi aevastab (sneezes)?","Tervist!"]]
+});
+
+X("a1-03", {
+src:["Tere! ch. 3","E nagu Eesti pp. 6–13","Teach Yourself unit 2"],
+vocabAdd:[
+["vabalt","fluently","","Ma räägin vabalt inglise keelt.","I speak English fluently."],
+["veidi","a little (= natuke)","","Ma räägin veidi eesti keelt.","I speak a little Estonian."],
+["alles","only (just), still","","Ma alles õpin.","I'm only learning."],
+["halvasti","badly, poorly","","Ma saan aru, aga väga halvasti.","I understand, but very poorly."],
+["kerge","easy","kerge, kerge, kerget","Vene keel on nii kerge!","Russian is so easy!"],
+["muidugi","of course","","Jah, muidugi!","Yes, of course!"],
+["ise","myself, yourself","","Ma ise õpetan vene keelt.","I teach Russian myself."],
+["emakeel","mother tongue","emakeel, emakeele, emakeelt","Minu emakeel on aserbaidžaani keel.","My mother tongue is Azerbaijani."],
+["pealinn","capital","pealinn, pealinna, pealinna","Eesti pealinn on Tallinn.","Estonia's capital is Tallinn."],
+["rahvus","nationality","rahvus, rahvuse, rahvust","Mis rahvusest sa oled?","What nationality are you?"],
+["kahju","pity","","Oi, kui kahju!","Oh, what a pity!"]
+],
+phrasesAdd:[["Räägime parem eesti keeles.","Let's speak in Estonian instead."],["Oi, kui kahju!","Oh, what a pity!"],["Ma saan aru, aga ei räägi.","I understand but don't speak."],["Kuidas on eesti keeles …?","How do you say … in Estonian?"],["Eriti raske on grammatika.","Grammar is especially hard."]],
+qw:[["Ma räägin *inglise keelt*.","Mis keelt sa räägid?",["Kus sa räägid?","Kes räägib?"]],
+["Ta on pärit *Soomest*.","Kust ta pärit on?",["Kus ta elab?","Kuhu ta läheb?"]],
+["Ma elan *Tartus*.","Kus sa elad?",["Kust sa oled?","Mis sa teed?"]],
+["*Jah*, ma oskan saksa keelt.","Kas sa oskad saksa keelt?",["Kes oskab saksa keelt?","Mis keelt sa oskad?"]]],
+reply:[["Kas te räägite eesti keelt?",["Jah, natuke räägin.","Ma elan Tallinnas.","Tere!"],0],["Kas te oskate vene keelt?",["Kahjuks ei oska.","Aitäh!","See on vene keel."],0],["Kust te pärit olete?",["Aserbaidžaanist.","Aserbaidžaanis.","Aserbaidžaani."],0]],
+odd:[[["Eesti","Läti","Leedu","Pariis"],3,"Paris is a city, the others are countries"],[["eestlane","soomlane","rootslane","keel"],3,"keel is not a nationality"]],
+tr:[["Sa räägid eesti keelt. (→ question)","Kas sa räägid eesti keelt?","kas …?","Do you speak Estonian?"],["Ta oskab soome keelt. (→ question)","Kas ta oskab soome keelt?","kas …?","Does she know Finnish?"]],
+talk:[["Mis keeli sa räägid?","Ma räägin aserbaidžaani, türgi ja inglise keelt. Eesti keelt ma räägin natuke."],["Kust sa pärit oled?","Ma olen pärit Aserbaidžaanist."],["Mis on sinu emakeel?","Minu emakeel on aserbaidžaani keel."],["Kas eesti keel on raske?","Jah, eriti raske on grammatika, aga eesti keel on ilus."]],
+read:{title:"Inge ja Mauno", text:"Tere päevast! Mina olen Inge Tamm. Ma olen sekretär. Eesti keelt ma räägin vabalt, sest see on minu emakeel. Vene keelt ma ei oska hästi: ma saan aru, aga ei räägi. Inglise keeles ma kirjutan, loen ja räägin vabalt. Minu kolleeg Mauno õpetab soome keelt. Vene keelt ta oskab natuke, sest ta alles õpib.",
+en:"Good afternoon! I'm Inge Tamm. I'm a secretary. I speak Estonian fluently, because it's my mother tongue. I don't know Russian well: I understand but don't speak. In English I write, read and speak fluently. My colleague Mauno teaches Finnish. He knows a little Russian, because he's only learning.",
+qs:[["Why does Inge speak Estonian fluently?",["it's her mother tongue","she studied it at school","her colleague taught her"],0],["How is Inge's Russian?",["she understands but doesn't speak","fluent","she doesn't understand anything"],0],["What does Mauno teach?",["Finnish","Russian","English"],0]]}
+});
+
+X("a1-04", {
+src:["Tere! ch. 4","E nagu Eesti pp. 14–19","Teach Yourself unit 2"],
+vocabAdd:[
+["tuttav","acquaintance","tuttav, tuttava, tuttavat","See on minu hea tuttav.","This is a good acquaintance of mine."],
+["töökaaslane","colleague","töökaaslane, töökaaslase, töökaaslast","Saage tuttavaks, see on minu töökaaslane.","Let me introduce my colleague."],
+["kolleeg","colleague","kolleeg, kolleegi, kolleegi",null,null],
+["naaber","neighbour","naaber, naabri, naabrit","Meie naaber on väga tore.","Our neighbour is very nice."],
+["ülemus","boss","ülemus, ülemuse, ülemust","Minu ülemus on Janno.","My boss is Janno."],
+["sõbranna","(female) friend","sõbranna, sõbranna, sõbrannat",null,null],
+["kott","bag","kott, koti, kotti","Kelle kott see on?","Whose bag is this?"],
+["pank","bank","pank, panga, panka",null,null],
+["meeldiv","pleasant, nice","meeldiv, meeldiva, meeldivat","Väga meeldiv!","Nice to meet you!"],
+["tänav","street","tänav, tänava, tänavat","Mis tänavas sa elad?","What street do you live on?"],
+["oma","own; (see on X-i oma) it's X's","","See on arsti oma.","It's the doctor's."]
+],
+phrasesAdd:[["Saage tuttavaks, see on …","Let me introduce …"],["Minul samuti!","Me too!"],["Teie nimi, palun?","Your name, please?"],["Kelle oma see on?","Whose is it?"],["Kuidas seda kirjutatakse?","How is it spelled?"]],
+qw:[["See on *ema* kott.","Kelle kott see on?",["Mis kott see on?","Kus kott on?"]],
+["Minu nimi on *Liina*.","Mis su nimi on?",["Kes sa oled?","Kus su nimi on?"]],
+["Need on *minu sõbrad*.","Kes need on?",["Mis need on?","Kus nad on?"]],
+["Minu perekonnanimi on *Saar*.","Mis on sinu perekonnanimi?",["Kes on Saar?","Kus on Saar?"]]],
+reply:[["Saage tuttavaks, see on minu kolleeg Tiina.",["Väga meeldiv!","Head aega!","Pole viga."],0],["Väga meeldiv!",["Minul samuti!","Palun!","Kuidas palun?"],0],["Kelle telefon see on?",["See on minu oma.","See on telefon.","Jah, on küll."],0]],
+odd:[[["naaber","ülemus","kolleeg","kontor"],3,"kontor is a place, not a person"]],
+tr:[["See on kott. (→ plural)","Need on kotid.","see → need; -d","These are bags."],["See on arsti oma. (→ plural owner: arstid)","See on arstide oma.","plural genitive","It's the doctors'."],["Kelle raamat see on? (→ plural)","Kelle raamatud need on?","see → need","Whose books are these?"]],
+talk:[["Mis su nimi on? Kuidas seda kirjutatakse?","Minu nimi on Elshan. E-L-S-H-A-N."],["Tutvusta oma sõpra või kolleegi!","Saage tuttavaks, see on minu kolleeg Laura. Ta on väga tore."],["Mis on sinu aadress?","Minu aadress on … tänav …"]]
+});
+
+X("a1-05", {
+src:["Tere! ch. 5","E nagu Eesti pp. 20–24, 36–40","Teach Yourself unit 3"],
+vocabAdd:[
+["tulema","to come","tulema, tulla, tulen","Mis kell sa tuled?","What time are you coming?"],
+["kohtuma","to meet","kohtuma, kohtuda, kohtun","Millal me kohtume?","When shall we meet?"],
+["arvama","to think","arvama, arvata, arvan","Ma arvan, et umbes kell kaks.","I think around two."],
+["umbes / kuskil","about, around","","Kell on umbes kaks.","It's about two."],
+["ainult","only","","Ainult mina tulen.","Only I am coming."],
+["alles","only (= not until)","","Ma tulen alles kell kümme.","I'm only coming at ten."],
+["juba","already","","Kell on juba üks!","It's already one!"],
+["veel","else, more, still","","Kes veel tuleb?","Who else is coming?"],
+["olgu","OK, all right","","Olgu, teeme nii.","OK, let's do that."],
+["armastama","to love","armastama, armastada, armastan","Ma armastan ainult sind.","I love only you."],
+["mind / sind / teda","me / you / him-her (partitive)","","Kas sa näed teda?","Do you see him?"]
+],
+phrasesAdd:[["Ma ei tea.","I don't know."],["Alles üks!","Only one o'clock!"],["Kell on juba üks!","It's already one!"],["Kes veel tuleb? — Ainult mina.","Who else is coming? — Only me."],["Kui vana sa oled?","How old are you?"]],
+qw:[["Me tuleme *kell viis*.","Mis kell te tulete?",["Kus te tulete?","Kes tuleb?"]],
+["Mul on *neli* pastakat.","Mitu pastakat sul on?",["Kelle pastakad need on?","Kus pastakad on?"]],
+["Ma olen *28 aastat* vana.","Kui vana sa oled?",["Mitu aastat sa elad?","Millal sa oled?"]],
+["Ma saan *pool seitse* kokku.","Mis kell sa kokku saad?",["Kellega sa kokku saad?","Kus sa kokku saad?"]]],
+reply:[["Vabandage, mis kell on?",["Kell on veerand kolm.","Kell kolm.","Ma ei ole kell."],0],["Mis kell me kohtume?",["Kohtume pool kuus.","Kell on pool kuus.","Ma ei kohtu."],0],["Kes veel tuleb?",["Ainult mina.","Ainult kell kaks.","Alles mina."],0]],
+odd:[[["veerand","pool","kolmveerand","kell"],3,"the others are parts of an hour"]],
+tr:[["Mul on kaks pastakat. (→ one)","Mul on üks pastakas.","1 → nominative","I have one pen."],["Mul on auto. (→ negative)","Mul ei ole autot.|Mul pole autot.","negative → partitive","I don't have a car."],["Sekretär on siin. (→ negative)","Sekretäri ei ole siin.|Sekretäri pole siin.","negative → partitive","The secretary isn't here."]],
+talk:[["Mis kell praegu on?","Kell on pool kuus."],["Mis kell sa hommikul tööle lähed?","Ma lähen tööle kell üheksa."],["Kui vana sa oled?","Ma olen … aastat vana."],["Mitu last / venda / õde sul on?","Mul ei ole lapsi. Mul on üks vend."]]
+});
+
+X("a1-06", {
+src:["Tere! ch. 6","E nagu Eesti pp. 133–140","Teach Yourself unit 2"],
+vocabAdd:[
+["suurepäraselt","great, excellently","","— Kuidas läheb? — Suurepäraselt!","— How's it going? — Great!"],
+["korras","in order, OK","","Kõik on korras.","Everything is OK."],
+["enam-vähem","more or less","",null,null],
+["nagu alati","as always","","Nagu alati!","As always!"],
+["õigus","right (to be right)","õigus, õiguse, õigust","Teil on õigus.","You are right."],
+["hea meel","glad (lit. good mood)","","Mul on hea meel!","I'm glad!"],
+["palavik","fever","palavik, palaviku, palavikku","Mul on palavik.","I have a fever."],
+["köha","cough","köha, köha, köha",null,null],
+["nohu","cold, runny nose","nohu, nohu, nohu",null,null],
+["valutama","to ache","valutama, valutada, valutab","Mul valutab pea.","I have a headache."],
+["kurk","throat","kurk, kurgu, kurku","Mul valutab kurk.","I have a sore throat."],
+["kliendikaart","loyalty card","kliendikaart, -kaardi, -kaarti","Kas teil kliendikaart on?","Do you have a loyalty card?"]
+],
+phrasesAdd:[["Aitäh küsimast, hästi!","Thanks for asking, fine!"],["Kõik on korras.","Everything's fine."],["Mis sul viga on?","What's wrong with you?"],["Kas teil partnerkaart / kliendikaart on?","Do you have a loyalty card? (at the till)"],["Teil on õigus.","You're right."]],
+qw:[["*Mul* on palavik.","Kellel on palavik?",["Kus on palavik?","Mis on palavik?"]],
+["Mul läheb *hästi*.","Kuidas sul läheb?",["Kus sa lähed?","Kellel läheb hästi?"]],
+["*Õhtul* me õpime eesti keelt.","Millal te eesti keelt õpite?",["Kus te õpite?","Mis keelt te õpite?"]]],
+reply:[["Kuidas teil läheb?",["Aitäh küsimast, pole viga.","Mul on kaks last.","Ma lähen koju."],0],["Mis sul viga on?",["Mul valutab pea.","Mul on viga.","Pole tänu väärt."],0],["Kas teil kliendikaart on?",["Jah, on küll!","Jah, kaardiga.","Ei, aitäh."],0],["Ma olen täna haige.",["Oi, kui kahju!","Väga meeldiv!","Tore!"],0]],
+odd:[[["palavik","köha","nohu","õigus"],3,"the others are illnesses"]],
+tr:[["Minul on raha. (→ short form)","Mul on raha.","minul → mul","I have money."],["Arst on haige. (→ 'the doctor has a fever')","Arstil on palavik.","arst → arstil","The doctor has a fever."],["Meil on aega. (→ negative)","Meil ei ole aega.|Meil pole aega.","ei ole + partitive","We don't have time."]],
+talk:[["Kuidas sul täna läheb?","Aitäh küsimast, pole viga! Aga sinul?"],["Mis sul on (näiteks kotis või kodus)?","Mul on kodus kass, arvuti ja palju raamatuid."],["Millal sa tavaliselt õpid?","Ma õpin tavaliselt õhtul."]],
+read:{title:"Kohvikus", text:"Maire: Tere! Head isu!\nPaula: Oi, tere! Aitäh!\nMaire: Kuidas läheb?\nPaula: Aitäh küsimast, pole viga. Aga ma olen veel natuke haige. Atsihh!\nMaire: Tervist! Kas sul on palavik?\nPaula: Ei ole, aga mul on nohu ja köha.\nMaire: Kas sa tead, mis kell praegu on?\nPaula: Täpselt ei tea, aga ma arvan, et umbes pool üks.\nMaire: Juba? Head aega!",
+en:"Maire: Hi! Enjoy your meal! / Paula: Oh hi! Thanks! / Maire: How's it going? / Paula: Thanks for asking, not bad. But I'm still a bit ill. Achoo! / Maire: Bless you! Do you have a fever? / Paula: No, but I have a runny nose and a cough. / Maire: Do you know what time it is? / Paula: Not exactly, but I think about half past twelve. / Maire: Already? Bye!",
+qs:[["What's wrong with Paula?",["runny nose and cough","fever","headache"],0],["What does Maire say after the sneeze?",["Tervist!","Head isu!","Pole viga!"],0],["What time is it about?",["12:30","13:30","11:30"],0]]}
+});
+
+X("a1-07", {
+src:["Tere! ch. 7","E nagu Eesti pp. 30–32, 40–45","Teach Yourself unit 6"],
+vocabAdd:[
+["argipäev","weekday","argipäev, -päeva, -päeva",null,null],
+["puhkepäev","day off","puhkepäev, -päeva, -päeva","Pühapäev on puhkepäev.","Sunday is a day off."],
+["üleeile","the day before yesterday","",null,null],
+["ülehomme","the day after tomorrow","","Ülehomme on laupäev.","The day after tomorrow is Saturday."],
+["kinni","busy; closed","","Ma olen jälle kinni.","I'm busy again."],
+["algama","to begin","algama, alata, algab","Mis kell tund algab?","What time does the lesson start?"],
+["lõppema","to end","lõppema, lõppeda, lõpeb","Tund lõpeb kell 17.30.","The lesson ends at 5:30."],
+["toimuma","to take place","toimuma, toimuda, toimub","Mis päeval see üritus toimub?","On which day is the event?"],
+["üritus","event","üritus, ürituse, üritust",null,null],
+["koolitus","training (course)","koolitus, koolituse, koolitust",null,null],
+["mõni","some","mõni, mõne, mõnda","Saame mõni päev kokku!","Let's meet some day!"],
+["näiteks","for example","","Näiteks reedel.","On Friday, for example."]
+],
+phrasesAdd:[["Mida sa järgmisel nädalal teed? — Mitte midagi.","What are you doing next week? — Nothing."],["Millal sa vaba oled?","When are you free?"],["Esmaspäeval ma ei saa.","I can't on Monday."],["Teeme nii!","Let's do that!"],["Mis päeviti meil eesti keel on?","On which days do we have Estonian?"]],
+grammarAdd:[{id:"ti", title:"On Mondays = esmaspäeviti (habit)", body:`
+<p>For something that happens <b>regularly</b> on a day or time of day, add <b>-ti</b> to the basic form:</p>
+<table><tr><th>once</th><th>regularly</th></tr>
+<tr><td>esmaspäeval (on Monday)</td><td>esmaspäev<b>iti</b> (on Mondays)</td></tr><tr><td>reedel</td><td>reede<b>ti</b></td></tr><tr><td>hommikul</td><td>hommiku<b>ti</b> (in the mornings)</td></tr><tr><td>õhtul</td><td>õhtu<b>ti</b></td></tr><tr><td>nädalavahetusel</td><td>nädalavahetuse<b>ti</b></td></tr><tr><td>suvel</td><td>suvi<b>ti</b></td></tr></table>
+<p><i>Esmaspäeviti ja kolmapäeviti on meil eesti keel.</i> — We have Estonian on Mondays and Wednesdays.</p>`,
+drills:[["___ on meil eesti keel. (on Mondays)","esmaspäeviti","habit: -ti","We have Estonian on Mondays."],["Ma käin ___ jooksmas. (in the mornings)","hommikuti","habit: -ti","I go running in the mornings."],["___ ma ei tööta. (on Saturdays)","laupäeviti","habit: -ti","I don't work on Saturdays."],["Ma kohtun temaga ___. (this Friday, once)","reedel","once: -l","I'm meeting him on Friday."],["Ta töötab ___. (in the evenings)","õhtuti","habit: -ti","She works in the evenings."]]}],
+qw:[["Täna on *kolmapäev*.","Mis päev täna on?",["Millal täna on?","Mitmes täna on?"]],
+["See üritus algab *kell seitse*.","Mis kell see üritus algab?",["Kus see üritus algab?","Mis päeval see üritus on?"]],
+["Mul on inglise keel *reedeti*.","Mis päeviti sul inglise keel on?",["Mis kell sul inglise keel on?","Kus sul inglise keel on?"]],
+["Eile oli *pühapäev*.","Mis päev eile oli?",["Mis päev homme on?","Millal oli eile?"]]],
+reply:[["Saame mõni päev kokku!",["Hea mõte! Millal sa vaba oled?","Täna on reede.","Nägemist!"],0],["Kas reede sobib?",["Jah, reedel sobib.","Jah, reede on.","Täna on reede."],0],["Mida sa nädalavahetusel teed?",["Mitte midagi erilist.","Nädalavahetus on laupäev ja pühapäev.","Ma ei ole nädalavahetus."],0]],
+odd:[[["esmaspäev","reede","pühapäev","mai"],3,"mai is a month"],[["esimene","teine","kolmas","neli"],3,"neli is not an ordinal"]],
+tr:[["Täna on neljapäev. (→ yesterday)","Eile oli kolmapäev.","eile oli …","Yesterday was Wednesday."],["Ma töötan esmaspäeval. (→ every Monday)","Ma töötan esmaspäeviti.","-ti","I work on Mondays."]],
+talk:[["Mis päev täna on? Aga homme?","Täna on … Homme on …"],["Mis päeviti sa töötad?","Ma töötan esmaspäevast reedeni. Nädalavahetuseti ma puhkan."],["Millal sa vaba oled? Saame kokku!","Ma olen vaba laupäeval. Saame kokku kell kaks!"]],
+read:{title:"Hansu nädal", text:"Tere! Mina olen Hans ja ma olen sakslane. Ma olen saksa keele õpetaja, aga ma olen ka õpilane — ma õpin eesti keelt. Kolmapäeval ja neljapäeval õpetan ma saksa keelt. Esmaspäeviti, teisipäeviti ja reedeti õpin ise eesti keelt. Laupäeviti ja pühapäeviti ma ei tee midagi, siis ma olen vaba. Täna on reede ja mul on eesti keel, aga ma istun kahjuks kodus, sest ma olen haige.",
+en:"Hi! I'm Hans and I'm German. I'm a German teacher, but I'm also a student — I'm learning Estonian. On Wednesday and Thursday I teach German. On Mondays, Tuesdays and Fridays I learn Estonian myself. On Saturdays and Sundays I do nothing, then I'm free. Today is Friday and I have Estonian, but unfortunately I'm sitting at home because I'm ill.",
+qs:[["When does Hans teach German?",["Wednesday and Thursday","Mondays and Fridays","at the weekend"],0],["When is he free?",["Saturdays and Sundays","Wednesdays","Fridays"],0],["Why isn't he in class today?",["he's ill","it's the weekend","he's teaching"],0]]}
+});
+
+X("a1-08", {
+src:["Tere! ch. 8","E nagu Eesti pp. 30–32, 40–45","Teach Yourself unit 6"],
+vocabAdd:[
+["aastaaeg","season","aastaaeg, -aja, -aega","Mis aastaaeg praegu on?","What season is it now?"],
+["puhkama","to rest, to have a holiday","puhkama, puhata, puhkan","Millal sa puhkad?","When do you have your holiday?"],
+["puhkus","holiday, vacation","puhkus, puhkuse, puhkust","Mul on puhkus augustis.","My holiday is in August."],
+["tavaliselt","usually","",null,null],
+["sageli / tihti","often","",null,null],
+["harva","rarely","",null,null],
+["mitte kunagi","never (with ei)","","Ma ei puhka mitte kunagi jaanuaris.","I never take holiday in January."],
+["kord aastas / kuus / nädalas","once a year / month / week","","Ma käin kinos kord kuus.","I go to the cinema once a month."],
+["välismaa","abroad","välismaa, välismaa, välismaad","Ma puhkan välismaal.","I holiday abroad."],
+["turg","market","turg, turu, turgu","Ma käin laupäeviti turul.","I go to the market on Saturdays."],
+["juures","at (someone's place)","","Ma olen arsti juures.","I'm at the doctor's."]
+],
+phrasesAdd:[["Mis kuus on sinu sünnipäev?","What month is your birthday in?"],["Mitu nädalat sa puhkad?","How many weeks' holiday do you take?"],["Kui kaua sa puhkad?","How long is your holiday?"],["Kus sa iga päev käid?","Where do you go every day?"]],
+grammarAdd:[{id:"kaima", title:"käima + where (Ma käin tööl)", body:`
+<p><b>käima</b> = to go somewhere regularly (and come back). It takes the <b>where?</b> case (-s / -l), not "where to":</p>
+<p><i>Ma käin iga päev <b>tööl</b>.</i> (I go to work every day.) · <i>Ta käib <b>poes</b>.</i> · <i>Me käime laupäeviti <b>turul</b>.</i> · <i>Kas sa käid <b>trennis</b>?</i></p>
+<p>Compare: <i>Ma lähen <b>tööle</b>.</i> (I'm going to work — right now.)</p>
+<p>At someone's place: <b>X juures</b> — <i>Ma olen arsti juures. Ta on Aleksandri juures.</i></p>
+<p>How often: <i>iga päev, kord nädalas, kaks korda kuus, harva, sageli, mitte kunagi</i>.</p>`,
+drills:[["Ma käin iga päev ___. (töö)","tööl","käima + kus?","I go to work every day."],["Ta käib laupäeviti ___. (turg)","turul","käima + kus?","She goes to the market on Saturdays."],["Kas sa käid tihti ___? (kino)","kinos","käima + kus?","Do you often go to the cinema?"],["Ma olen praegu arsti ___.","juures","X juures","I'm at the doctor's now."],["Ma lähen praegu ___. (pood, short)","poodi","minema + kuhu?","I'm going to the shop now."]]}],
+qw:[["Minu sünnipäev on *aprillis*.","Mis kuus on sinu sünnipäev?",["Mis päeval on sinu sünnipäev?","Kus on sinu sünnipäev?"]],
+["Ma puhkan tavaliselt *suvel*.","Millal sa tavaliselt puhkad?",["Kus sa puhkad?","Kui kaua sa puhkad?"]],
+["Anu on *arsti juures*.","Kus Anu on?",["Kuhu Anu läheb?","Kelle juures Anu on?"]],
+["Suvel ma puhkan *kolm nädalat*.","Mitu nädalat sa suvel puhkad?",["Millal sa puhkad?","Kus sa puhkad?"]]],
+reply:[["Millal on sinu sünnipäev?",["Märtsis.","Märts.","Märtsi."],0],["Kui tihti sa kinos käid?",["Umbes kord kuus.","Kinos.","Kino on kesklinnas."],0]],
+odd:[[["talv","kevad","suvi","detsember"],3,"detsember is a month"],[["sageli","tihti","harva","täna"],3,"täna is not a frequency"]],
+tr:[["Ma lähen tööle. (→ every day: käima)","Ma käin iga päev tööl.","käima + -l","I go to work every day."],["Jaanuar (→ in January)","jaanuaris","month + -s","in January"]],
+talk:[["Millal on sinu sünnipäev?","Minu sünnipäev on …"],["Millal sa tavaliselt puhkad? Kus?","Ma puhkan tavaliselt suvel. Me sõidame Istanbuli või maale."],["Kus sa iga päev käid? Aga kord kuus?","Iga päev käin ma tööl. Kord kuus käin ma kinos."],["Mis aastaaeg sulle meeldib?","Mulle meeldib suvi, sest siis on soe."]]
+});
+
+X("a1-09", {
+title:"Kus sa praegu oled?", en:"Where are you now?",
+src:["Tere! ch. 9 (pp. 81–89)","E nagu Eesti pp. 8–9, 14–16","Teach Yourself unit 5"],
+vocabAdd:[
+["kesklinn","city centre","kesklinn, kesklinna, kesklinna","Ma töötan kesklinnas.","I work in the city centre."],
+["kaubamaja","department store","kaubamaja, -maja, -maja",null,null],
+["ülikool","university","ülikool, ülikooli, ülikooli",null,null],
+["keeltekool","language school","keeltekool, -kooli, -kooli","Ma õpin keeltekoolis eesti keelt.","I study Estonian at a language school."],
+["üliõpilane","university student","üliõpilane, üliõpilase, üliõpilast",null,null],
+["ettekandja","waiter, waitress","ettekandja, ettekandja, ettekandjat",null,null],
+["töötu","unemployed","","Ta on hetkel töötu.","He's unemployed at the moment."],
+["koduperenaine","housewife","",null,null],
+["asuma","to be located","asuma, asuda, asub","Kus see kohvik asub?","Where is this café located?"],
+["koosolek","meeting","koosolek, koosoleku, koosolekut","Ta on koosolekul.","She's at a meeting."],
+["samal ajal","at the same time","","Ma õpin ja samal ajal töötan.","I study and work at the same time."]
+],
+phrasesAdd:[["Kas sa töötad või õpid?","Do you work or study?"],["Aga sina ise?","And you yourself?"],["Kus see asub?","Where is it located?"],["Nüüd on teie kord.","Now it's your turn."],["Ma ütlen talle edasi.","I'll pass it on to him/her."]],
+qw:[["Ma elan *Lasnamäel*.","Kus sa elad?",["Kuhu sa elad?","Kust sa elad?"]],
+["Ta töötab *haiglas*.","Kus ta töötab?",["Kellena ta töötab?","Kuhu ta läheb?"]],
+["Ma helistan *emale*.","Kellele sa helistad?",["Kellega sa räägid?","Kus sa helistad?"]]],
+reply:[["Kas sa töötad või õpid?",["Ma töötan ja samal ajal õpin.","Ma elan Tallinnas.","Jah, töötan või õpin."],0],["Kus see kohvik asub?",["Kesklinnas, Viru tänaval.","See on kohvik.","Kohvik on lahti."],0]],
+odd:[[["Tallinnas","Tartus","Narvas","Saaremaal"],3,"Saaremaal uses -l, the others -s"]],
+tr:[["Ma elan Tartu. (→ correct ending)","Ma elan Tartus.","-s","I live in Tartu."],["Ma elan Lasnamäe. (→ correct ending)","Ma elan Lasnamäel.","-l (mägi-places)","I live in Lasnamäe."]],
+talk:[["Kus sa elad? Mis linnaosas?","Ma elan Tallinnas, …"],["Kus sa töötad või õpid?","Ma töötan kodus. Ma olen vabakutseline."],["Kus sa praegu oled?","Ma olen praegu kodus."]],
+read:{title:"Uus õpetaja", text:"Õpetaja: Tere! Kas kõik on kohal? Mina olen teie uus eesti keele õpetaja ja ma töötan keeltekoolis. Nüüd on teie kord.\nAlan: Mina olen Alan. Ma töötan haiglas ja olen arst.\nJenny: Minu nimi on Jenny. Ma töötan kohvikus, olen ettekandja.\nMari: Mina hetkel ei tööta. Ma olen koduperenaine.\nMaks: Mina olen Maks. Ma töötan ülikoolis, ma õpetan inglise keelt.",
+en:"Teacher: Hello! Is everyone here? I'm your new Estonian teacher and I work at the language school. Now it's your turn. / Alan: I'm Alan. I work at a hospital and I'm a doctor. / Jenny: My name is Jenny. I work at a café, I'm a waitress. / Mari: I'm not working at the moment. I'm a housewife. / Maks: I'm Maks. I work at the university, I teach English.",
+qs:[["Where does the teacher work?",["at a language school","at the university","at a hospital"],0],["Who is a waitress?",["Jenny","Mari","Alan"],0],["What does Maks teach?",["English","Estonian","nothing"],0]]}
+});
+
+X("a1-10", {
+title:"Hallo! Kas Pille on kodus?", en:"Hello! Is Pille at home?",
+src:["Tere! ch. 10 (pp. 90–103)","E nagu Eesti pp. 20–22","Teach Yourself unit 8"],
+vocabAdd:[
+["kutsuma","to call (someone over), invite","kutsuma, kutsuda, kutsun","Üks hetk, kohe kutsun.","One moment, I'll call her."],
+["kuulma","to hear","kuulma, kuulda, kuulen","Jah, ma kuulen.","Yes, speaking (lit. I hear)."],
+["küsima","to ask","küsima, küsida, küsin","Kes teda küsib?","Who's asking for him?"],
+["väljas","out, outside","","Ta on hetkel väljas.","He's out at the moment."],
+["tagasi helistama","to call back","","Ma helistan sulle hiljem tagasi.","I'll call you back later."],
+["võib-olla","maybe","","Võib-olla umbes kell neli.","Maybe around four."],
+["panema","to put","panema, panna, panen","Kuhu ma panen?","Where shall I put it?"],
+["raamatukogu","library","raamatukogu, -kogu, -kogu",null,null],
+["selge","clear; I see","","Selge, aitäh!","I see, thanks!"]
+],
+phrasesAdd:[["Kas Pille kuuleb? — Jah, ma kuulen.","Is that Pille? — Yes, speaking."],["Kes küsib?","Who's asking?"],["Üks hetk, kohe kutsun.","One moment, I'll get him/her."],["Teda ei ole. Ta on veel tööl.","He's not here. He's still at work."],["Las ta helistab mulle.","Let him/her call me."],["Kas ma ütlen midagi edasi?","Can I take a message?"],["Ei midagi erilist.","Nothing special."]],
+qw:[["Ma lähen *kinno*.","Kuhu sa lähed?",["Kus sa oled?","Kust sa tuled?"]],
+["Ma lähen *arsti juurde*.","Kelle juurde sa lähed?",["Kus sa oled?","Kellega sa lähed?"]],
+["Pille on *kodus*.","Kus Pille on?",["Kuhu Pille läheb?","Kellel on Pille?"]]],
+reply:[["Hallo! Kas Pille on kodus?",["Ei ole, ta on veel tööl.","Pille on hallo.","Jah, ma lähen koju."],0],["Kas ma ütlen midagi edasi?",["Ei, aitäh, ma helistan hiljem.","Jah, edasi.","Ma ütlen."],0],["Kes küsib?",["Elshan siin.","Mina küsin teda.","Kes on kodus?"],0],["Mida sa täna õhtul teed?",["Ei midagi erilist.","Täna on õhtu.","Ma teen õhtu."],0]],
+odd:[[["kinno","linna","kooli","kodus"],3,"kodus = at home; the others are 'to'"]],
+tr:[["Ma olen kinos. (→ going there)","Ma lähen kinno.","kus → kuhu","I'm going to the cinema."],["Ma olen tööl. (→ going there)","Ma lähen tööle.","-l → -le","I'm going to work."],["Ma olen kodus. (→ going there)","Ma lähen koju.","irregular","I'm going home."]],
+talk:[["Helista sõbrale ja küsi, kas ta on kodus.","Tere! Kas Pille on kodus?"],["Sõber ei saa praegu rääkida. Mida sa ütled?","Selge, ma helistan hiljem tagasi."],["Kuhu sa täna lähed?","Täna ma lähen poodi ja õhtul jõusaali."]]
+});
+
+// Book-based additions, Tere! chapters 11–20 (+ E nagu Eesti, Teach Yourself)
+X("a1-11", {
+src:["Tere! ch. 11","E nagu Eesti pp. 20–24","Teach Yourself unit 3"],
+vocabAdd:[
+["kassa","ticket office, till","kassa, kassa, kassat","Pileteid müüakse kassas.","Tickets are sold at the ticket office."],
+["täispilet","full-price ticket","täispilet, -pileti, -piletit","Palun üks täispilet Tartusse.","One full ticket to Tartu, please."],
+["sooduspilet","discount ticket","sooduspilet, -pileti, -piletit","Üliõpilastele on sooduspilet.","Students get a discount ticket."],
+["pensionär","pensioner","pensionär, pensionäri, pensionäri",null,null],
+["eelkooliealine","pre-school child","",
+"Eelkooliealine laps sõidab tasuta.","A pre-school child travels free."],
+["sularaha","cash","sularaha, -raha, -raha","Meil saab maksta ainult sularahas.","You can only pay cash here."],
+["kokku","in total; together","","Kokku kaksteist eurot.","Twelve euros in total."],
+["lähim","nearest","lähim, lähima, lähimat","Millal läheb lähim buss?","When does the next (nearest) bus go?"],
+["järgmine","next","järgmine, järgmise, järgmist","Järgmine buss väljub kell 16.35.","The next bus leaves at 16:35."],
+["välja müüdud","sold out","","Piletid on välja müüdud.","Tickets are sold out."],
+["autojuht","driver","autojuht, -juhi, -juhti",null,null],
+["siit / sinna","from here / to there","","Kui kaua siit Pärnusse sõita on?","How long is it from here to Pärnu?"]
+],
+phrasesAdd:[["Kas Tartusse on pileteid?","Are there tickets to Tartu?"],["Kas kaardiga saab maksta? — Ei saa.","Can I pay by card? — No."],["Nii kallis pilet!","Such an expensive ticket!"],["See buss täna ei välju.","This bus doesn't leave today."],["Aitäh info eest!","Thanks for the info!"],["16.35 Pärnu, üks üliõpilane, palun.","16:35 to Pärnu, one student, please. (ticket-office shorthand)"]],
+grammarAdd:[{id:"towns", title:"To Pärnu = Pärnusse, to Narva = Narva (town names)", body:`
+<p>Town names take <b>kuhu?</b> forms you mostly have to learn. The book's list:</p>
+<table><tr><th>-sse</th><th>short (stem change)</th><th>-le</th></tr>
+<tr><td>Tartu<b>sse</b>, Pärnu<b>sse</b>, Viljandi<b>sse</b>, Paide<b>sse</b>, Tallinna<b>sse</b></td><td>Kuressaar<b>de</b>, Rakver<b>re</b>, Haapsal<b>lu</b>, Narva, Valka</td><td>Jõgeva<b>le</b>, Kohtla-Järve<b>le</b>, Saaremaa<b>le</b>, Hiiumaa<b>le</b>, Sillamäe<b>le</b></td></tr></table>
+<p>From there: <i>Tartu<b>st</b>, Narva<b>st</b>, Saaremaa<b>lt</b>, Sillamäe<b>lt</b></i>. At someone's: <b>juurde</b> (to) · <b>juures</b> (at) · <b>juurest</b> (from): <i>Ma tulen arsti juurest.</i></p>`,
+drills:[["Palun üks pilet ___. (Pärnu)","Pärnusse","-sse","One ticket to Pärnu, please."],["Millal läheb buss ___? (Haapsalu)","Haapsallu","short form","When does the bus to Haapsalu go?"],["Me sõidame ___. (Saaremaa)","Saaremaale","-le","We're driving to Saaremaa."],["Ma tulen just arsti ___.","juurest","juurest = from","I'm just coming from the doctor's."],["Buss ___ hilineb. (from Narva)","Narvast","-st","The bus from Narva is late."],["Ta sõitis ___. (Rakvere)","Rakverre","short form","She went to Rakvere."]]}],
+qw:[["Buss väljub *kell 16.35*.","Mis kell buss väljub?",["Kust buss väljub?","Kuhu buss sõidab?"]],
+["Täispilet maksab *kaheksa eurot*.","Kui palju täispilet maksab?",["Kus täispilet on?","Kellele on täispilet?"]],
+["Buss väljub *kolmandalt platvormilt*.","Kust buss väljub?",["Kuhu buss läheb?","Millal buss väljub?"]],
+["Ma tulen *töölt*.","Kust sa tuled?",["Kuhu sa lähed?","Kus sa oled?"]]],
+reply:[["Kas kaardiga saab maksta?",["Kahjuks ei saa, ainult sularahas.","Jah, kaart on siin.","Kaardiga sõidan."],0],["Kas Tartusse on veel pileteid?",["Kahjuks on kõik välja müüdud.","Tartu on suur linn.","Ma sõidan Tartusse."],0],["Mis kell läheb järgmine buss Narva?",["Kell 14.20.","Narvas.","Narvast."],0]],
+tf:[["Eelkooliealine laps maksab täispileti.",false,"In the book's dialogue the pre-school child travels free (tasuta)."],["Üliõpilane saab sooduspileti.",true,"Students get a discount ticket."]],
+odd:[[["rong","buss","tramm","pilet"],3,"pilet is not a vehicle"]],
+tr:[["Ma olen tööl. (→ coming from there)","Ma tulen töölt.","-l → -lt","I'm coming from work."],["Ma olen poes. (→ coming from there)","Ma tulen poest.","-s → -st","I'm coming from the shop."],["Ma lähen arsti juurde. (→ coming back)","Ma tulen arsti juurest.","juurde → juurest","I'm coming from the doctor's."]],
+talk:[["Osta piletiautomaadi asemel kassast pilet Tartusse.","Tere! Palun üks täispilet Tartusse, kell 15.00. Kas kaardiga saab maksta?"],["Küsi, millal läheb järgmine buss Pärnusse.","Vabandage, millal läheb järgmine buss Pärnusse?"],["Kust sa praegu tuled?","Ma tulen praegu töölt / poest."]],
+read:{title:"Bussijaamas", text:"Ivo on bussijuht. Ta sõidab iga päev Tallinnast Pärnusse ja tagasi. Täna on tema bussis palju inimesi. Mart on üliõpilane, tal on sooduspilet. Vanaema Linda on pensionär ja tal on ka sooduspilet. Linda lapselaps Raul on viieaastane — eelkooliealine laps sõidab tasuta. Buss väljub kolmandalt platvormilt kell 16.35.",
+en:"Ivo is a bus driver. He drives every day from Tallinn to Pärnu and back. Today there are many people on his bus. Mart is a university student; he has a discount ticket. Grandma Linda is a pensioner and she also has a discount ticket. Linda's grandson Raul is five — a pre-school child travels free. The bus leaves from platform three at 16:35.",
+qs:[["Where does Ivo drive?",["Tallinn–Pärnu","Tallinn–Tartu","Pärnu–Narva"],0],["Who travels free?",["Raul","Linda","Mart"],0],["Which platform?",["third","first","fifth"],0]]}
+});
+
+X("a1-12", {
+src:["Tere! ch. 12","E nagu Eesti pp. 113–120","Teach Yourself unit 3"],
+vocabAdd:[
+["raudteejaam","railway station","raudteejaam, -jaama, -jaama",null,null],
+["bussijaam","bus station","bussijaam, -jaama, -jaama",null,null],
+["peenraha","small change","peenraha, -raha, -raha","Mul ei ole peenraha.","I don't have small change."],
+["võlgnema","to owe","võlgnema, võlgneda, võlgnen","Kui palju ma võlgnen?","How much do I owe?"],
+["kohal","here, present (arrived)","","Takso on kohe kohal.","The taxi will be there right away."],
+["nimele","in the name of","","Kelle nimele?","In whose name?"],
+["täpselt","exactly","","Siin on täpselt.","Here's the exact amount."],
+["kena","nice, kind","kena, kena, kena","Väga kena!","Very kind!"],
+["kilomeeter","kilometre","kilomeeter, kilomeetri, kilomeetrit",null,null],
+["vaba","free (not occupied)","vaba, vaba, vaba","Kas te olete vaba?","Are you free? (to a taxi driver)"]
+],
+phrasesAdd:[["Soovin taksot tellida.","I'd like to order a taxi."],["Kelle nimele? — Elshani nimele.","In whose name? — For Elshan."],["Takso tuleb kümne minuti pärast. Kas sobib?","The taxi will come in 10 minutes. OK?"],["Teile tuleb kollane Toyota, number 456 NGY.","A yellow Toyota, number 456 NGY, is coming for you."],["Kui palju ma võlgnen?","How much do I owe?"],["Tagasi pole vaja.","Keep the change."],["Kas teil väiksemat raha ei ole?","Don't you have smaller money?"]],
+qw:[["Takso tuleb *kümne minuti pärast*.","Millal takso tuleb?",["Kuhu takso tuleb?","Mis takso tuleb?"]],
+["Ma sõidan *lennujaama*.","Kuhu te sõidate?",["Kus te olete?","Kust te tulete?"]],
+["Sõit maksab *15 eurot*.","Kui palju sõit maksab?",["Kui kaua sõit kestab?","Kuhu sõit on?"]]],
+reply:[["Taksofirma, tere!",["Tere! Soovin taksot tellida.","Tere! Kas te olete takso?","Aitäh, head aega!"],0],["Mis aadressile?",["Punane tänav 37.","Punasel tänaval.","Punaselt tänavalt."],0],["Kui palju ma võlgnen?",["Kaksteist eurot, palun.","Teil on võlg.","Ei, aitäh."],0],["Palun, 20 eurot.",["Aitäh! Tagasi pole vaja.","Väga meeldiv!","Pole midagi."],0]],
+tr:[["Sa ootad. (→ command, sa)","Oota!","I-form − n","Wait!"],["Te ootate. (→ command, te)","Oodake!","-ke/-ge","Wait!"],["Oota! (→ negative)","Ära oota!","ära + sa-command","Don't wait!"],["Oodake! (→ negative)","Ärge oodake!","ärge + -ge/-ke","Don't wait!"],["Sa lähed. (→ command)","Mine!","irregular","Go!"],["Te kirjutate. (→ command, te)","Kirjutage!","-ge","Write!"]],
+order:{title:"Taxi from start to finish (order the steps)", steps:["Võta telefon ja helista taksofirmasse!","Ütle oma nimi ja aadress!","Oota, kuni takso tuleb!","Istu taksosse ja ütle, kuhu sa sõidad!","Küsi, kui palju sa võlgned!","Maksa ja ütle: \"Tagasi pole vaja!\""]},
+talk:[["Helista taksofirmasse ja telli takso kella kuueks.","Tere! Soovin taksot tellida kella kuueks. Aadress on …"],["Küsi taksojuhilt hinda lennujaama.","Kui palju maksab sõit lennujaama?"],["Sa tahad, et juht sõidaks aeglasemalt. Mida sa ütled?","Palun sõitke aeglasemalt!"]]
+});
+
+X("a1-13", {
+src:["Tere! ch. 13","E nagu Eesti pp. 107–113"],
+vocabAdd:[
+["vajutama","to press","vajutama, vajutada, vajutan","Vajutage nuppu ja võtke pilet!","Press the button and take a ticket!"],
+["nupp","button","nupp, nupu, nuppu",null,null],
+["keelatud","forbidden","","Läbisõit keelatud.","No through traffic."],
+["lubatud","allowed","","Parkimine lubatud klientidele 30 minutit.","Parking allowed for customers for 30 minutes."],
+["tasuline","paid, with a fee","tasuline, tasulise, tasulist","Parkimine on tasuline.","Parking is paid."],
+["kohalik elanik","local resident","","Välja arvatud kohalik elanik.","Except local residents."],
+["ettevaatust","caution, careful","","Ettevaatust! Libe!","Caution! Slippery!"],
+["ohtlik","dangerous","ohtlik, ohtliku, ohtlikku","Ohtlik ala!","Danger zone!"],
+["uks","door","uks, ukse, ust","Uks on lahti.","The door is open."],
+["parkima","to park","parkima, parkida, pargin","Kus ma saan parkida?","Where can I park?"],
+["kõigepealt","first of all","","Kõigepealt pean ma poodi minema.","First I have to go to the shop."],
+["seejärel","after that","",null,null],
+["õnneks","luckily","",null,null],
+["proovima","to try","proovima, proovida, proovin",null,null]
+],
+phrasesAdd:[["Tõmmake! / Lükake!","Pull! / Push!"],["Sisse / Välja","Entrance / Exit"],["Lõuna 12–13","Lunch break 12–1"],["Maksmine kassas","Pay at the till"],["Parkimine tasuta","Free parking"],["Hoia vahet!","Keep your distance!"]],
+signs:[["Tõmmake","Pull"],["Lükake","Push"],["Avatud","Open"],["Suletud","Closed"],["Sissepääs","Entrance"],["Väljapääs","Exit"],["Läbisõit keelatud","No through traffic"],["Parkimine tasuline","Paid parking"],["Ettevaatust!","Caution!"],["Ohtlik ala","Danger zone"],["Lõuna 12–13","Lunch break 12–13"],["Kaalutakse kassas","Weighed at the till"]],
+reply:[["Kas pood on lahti?",["Ei, praegu on lõuna, kell üks avatakse.","Pood on suur.","Jah, ma lähen poodi."],0]],
+odd:[[["avatud","lahti","suletud","sisse"],3,"the others describe open/closed"],[["tahtma","soovima","oskama","pidama"],3,"pidama takes the ma-infinitive"]],
+tr:[["Ma tahan lugeda. (→ pean)","Ma pean lugema.","pidama + ma","I have to read."],["Ta peab sööma. (→ tahab)","Ta tahab süüa.","tahtma + da","He wants to eat."],["Ma lähen ujuma. (→ oskan)","Ma oskan ujuda.","oskama + da","I can swim."]],
+talk:[["Mida sa pead täna tegema?","Kõigepealt pean ma tööle minema, seejärel pean poodi minema ja õhtul pean süüa tegema."],["Mida sa tahad nädalavahetusel teha?","Ma tahan puhata ja raamatut lugeda."],["Mida tähendab silt \"Lükake\"?","See tähendab, et ust tuleb lükata (push)."]]
+});
+
+X("a1-14", {
+src:["Tere! ch. 14","E nagu Eesti pp. 126–133","Teach Yourself unit 8"],
+vocabAdd:[
+["tülitama","to bother","tülitama, tülitada, tülitan","Vabandust, et tülitan.","Sorry to bother you."],
+["eksima","to be mistaken, err","eksima, eksida, eksin","Te eksisite vist numbriga.","I think you've got the wrong number."],
+["juhtuma","to happen","juhtuma, juhtuda, juhtub","Mis juhtus?","What happened?"],
+["kuulutus","advertisement","kuulutus, kuulutuse, kuulutust","Helistan kuulutuse peale.","I'm calling about the ad."],
+["mõte","idea, thought","mõte, mõtte, mõtet","See on väga hea mõte!","That's a great idea!"],
+["vist","probably, I think","",null,null],
+["sellepärast","because of that","","Sellepärast ma helistasingi.","That's why I called."],
+["hõivatud","busy, engaged","","Number on hetkel hõivatud.","The number is busy right now."],
+["välja lülitatud","switched off","",null,null],
+["hilinema","to be late","hilinema, hilineda, hilinen","Vabandust, et ma hilinesin.","Sorry I was late."]
+],
+phrasesAdd:[["Kas ma saaksin Toomas Kasega rääkida?","Could I speak to Toomas Kask?"],["Kas teil on hetk aega?","Do you have a moment?"],["Teid tülitab Inge Kotkas.","This is Inge Kotkas (formal, lit. 'Inge K. is bothering you')."],["Asi on selles, et …","The thing is that …"],["Kas te saate praegu rääkida? — Hästi ei saa.","Can you talk now? — Not really."],["Jään ootama.","I'll wait (for your call)."],["Aitäh, et helistasite!","Thanks for calling!"],["Number ei ole kasutusel.","The number is not in use."],["Teile vastatakse esimesel võimalusel.","You'll be answered as soon as possible."]],
+reply:[["Kas ma saaksin Toomasega rääkida?",["Üks hetk, kohe kutsun.","Ma saan rääkida.","Toomas on nimi."],0],["Kas te saate praegu rääkida?",["Hästi ei saa, ma helistan tagasi.","Ma räägin eesti keelt.","Jah, ma sain."],0],["Kas Mari on kodus?",["Te eksisite vist numbriga, siin ei ole Marit.","Mari on kodu.","Ma olen Mari juures."],0],["Lähme reedel teatrisse!",["Teater on väga hea mõte!","Teater oli eile.","Ma ei läinud."],0]],
+odd:[[["helistasin","vaatasin","ostsin","ostan"],3,"ostan is present, the others are past"]],
+tr:[["Ma helistan. (→ past)","Ma helistasin.","-si-","I called."],["Ta vaatab filmi. (→ past)","Ta vaatas filmi.","-s","He watched a film."],["Ma maksan. (→ negative past)","Ma ei maksnud.","maksta → maksnud","I didn't pay."],["Nad ootavad. (→ negative past)","Nad ei oodanud.","oodata → oodanud","They didn't wait."],["Me õpime. (→ past)","Me õppisime.","-si-","We studied."]],
+talk:[["Helista kuulutuse peale ja küsi, kas korter on veel vaba.","Tere! Helistan kuulutuse peale. Kas korter on veel vaba?"],["Sul ei ole praegu aega rääkida. Mida sa ütled?","Vabandust, ma ei saa praegu rääkida. Ma helistan sulle kohe tagasi."],["Mida sa eile tegid?","Eile ma töötasin, siis käisin poes ja õhtul vaatasin filmi."]]
+});
+
+X("a1-15", {
+title:"Vaata hinda!", en:"Look at the price! (supermarket & shopping)",
+src:["Tere! ch. 15 (pp. 141–149)","E nagu Eesti pp. 50–55","Teach Yourself unit 6"],
+vocabAdd:[
+["toidupood","grocery shop","toidupood, -poe, -poodi",null,null],
+["kontrollkaal","check scale","",null,null],
+["maitseained","spices","",
+"Sool on seal, kus on maitseained.","The salt is where the spices are."],
+["küpsised","biscuits","küpsis, küpsise, küpsist",null,null],
+["karastusjook","soft drink","karastusjook, -joogi, -jooki",null,null],
+["maiustused","sweets","",null,null],
+["kommid","candies","komm, kommi, kommi",null,null],
+["jäätis","ice cream","jäätis, jäätise, jäätist",null,null],
+["konservid","canned food","konserv, konservi, konservi","Vaata, kui odavad konservid!","Look how cheap the tins are!"],
+["jahu","flour","jahu, jahu, jahu",null,null],
+["sool","salt","sool, soola, soola","Vabandage, kus teil sool on?","Excuse me, where's the salt?"],
+["parim enne","best before","","Vaata, kas \"parim enne\" ei ole möödas.","Check whether the best-before date has passed."],
+["möödas","past, over","",null,null],
+["pakkumine","offer","pakkumine, pakkumise, pakkumist","Nädalalõpu pakkumine!","Weekend offer!"],
+["külmkapp","fridge","külmkapp, külmkapi, külmkappi","Piim on külmkapis.","The milk is in the fridge."],
+["kilogramm / gramm","kilo / gram","",
+"Üks kilogramm kartuleid, palun.","A kilo of potatoes, please."]
+],
+phrasesAdd:[["Kaalutakse kassas.","Weighed at the till."],["Pöörduge järgmisse kassasse.","Please go to the next till."],["Palun võtke järjekorranumber.","Please take a queue number."],["Hullud päevad / Allahindlus","Crazy days / Sale"],["Mis kus on? — Kapis on …, laual on …","What's where? — In the cupboard is …, on the table is …"]],
+qw:[["Sool on *seal, kus on maitseained*.","Kus sool on?",["Mis sool on?","Kui palju sool maksab?"]],["Piim maksab *üks euro*.","Kui palju piim maksab?",["Kus piim on?","Mis piim see on?"]]],
+reply:[["Vabandage, kus teil köögiviljad on?",["Seal, vasakul, puuviljade kõrval.","Köögiviljad on tervislikud.","Jah, on küll."],0],["Kas teil kilekotti on vaja?",["Ei, aitäh, mul on oma kott.","Kott on kilekott.","Jah, ma olen."],0]],
+odd:[[["sool","suhkur","jahu","jope"],3,"jope is clothing, the others are groceries"],[["kapis","laual","külmkapis","kapp"],3,"kapp is basic form, the others say 'where'"]],
+tr:[["Ma teen süüa. (→ negative past)","Ma ei teinud süüa.","tegema → teinud","I didn't cook."],["Ta tuleb. (→ negative past)","Ta ei tulnud.","tulema → tulnud","She didn't come."],["Me sööme. (→ negative past)","Me ei söönud.","sööma → söönud","We didn't eat."],["Ma joon. (→ negative past)","Ma ei joonud.","jooma → joonud","I didn't drink."]],
+talk:[["Mida sa tavaliselt poest ostad?","Ma ostan tavaliselt leiba, piima, juustu, köögivilju ja puuvilju."],["Mis sinu külmkapis praegu on?","Külmkapis on piim, juust, munad ja natuke salatit."],["Küsi poes, kus on riis.","Vabandage, kus teil riis on?"]],
+read:{title:"Miina sünnipäev", text:"Täna saab Miina kolmkümmend. Hommikul läks ta toidupoodi ja ostis palju: leiba, juustu, köögivilju, puuvilju, jäätist ja kooki. Kogu päeva helistasid sõbrad ja ütlesid: \"Palju õnne!\" Miina ei jõudnud süüa teha, sest telefon helises kogu aeg. Kell kuus helises uksekell — külalised olid kohal, aga toit oli veel kottides!",
+en:"Today Miina turns thirty. In the morning she went to the grocery shop and bought a lot: bread, cheese, vegetables, fruit, ice cream and cake. All day friends called and said 'Happy birthday!' Miina didn't manage to cook, because the phone was ringing all the time. At six the doorbell rang — the guests had arrived, but the food was still in the bags!",
+qs:[["How old is Miina today?",["30","20","40"],0],["Why didn't she cook?",["the phone kept ringing","she was ill","she had no food"],0],["Where was the food at six?",["still in the bags","on the table","in the oven"],0]]}
+});
+
+X("a1-16", {
+src:["Tere! ch. 16","E nagu Eesti pp. 61–78","Teach Yourself units 4 & 7"],
+vocabAdd:[
+["hapukoor","sour cream","hapukoor, -koore, -koort","Mulle maitseb hapukoor.","I like sour cream."],
+["kohupiim","curd (quark)","kohupiim, -piima, -piima",null,null],
+["kohuke","curd snack bar","kohuke, kohukese, kohukest",null,null],
+["vahukoor","whipped cream","",null,null],
+["pirukas","pie, pasty","pirukas, piruka, pirukat",null,null],
+["pannkook","pancake","pannkook, -koogi, -kooki",null,null],
+["kana","chicken","kana, kana, kana",null,null],
+["lõhe","salmon","lõhe, lõhe, lõhet",null,null],
+["kilu","sprat","kilu, kilu, kilu",null,null],
+["maasikas","strawberry","maasikas, maasika, maasikat",null,null],
+["mustikas","blueberry","mustikas, mustika, mustikat",null,null],
+["pirn","pear","pirn, pirni, pirni","Mulle maitsevad pirnid.","I like pears."],
+["kapsas","cabbage","kapsas, kapsa, kapsast",null,null],
+["porgand","carrot","porgand, porgandi, porgandit",null,null],
+["sibul","onion","sibul, sibula, sibulat",null,null],
+["küüslauk","garlic","küüslauk, -laugu, -lauku",null,null],
+["mesi","honey","mesi, mee, mett","Tee meega.","Tea with honey."],
+["jalgsi / jala","on foot","","Ma käin tööl jala.","I walk to work."]
+],
+phrasesAdd:[["Mulle maitsevad pirnid. (plural → plural verb)","I like pears."],["Mulle üldse ei maitse õunad.","I don't like apples at all."],["Vesi gaasiga või gaasita?","Sparkling or still water?"],["Kallis! Mine palun poodi ja osta …","Darling! Please go to the shop and buy …"]],
+qw:[["Ma käin tööl *bussiga*.","Millega sa tööl käid?",["Kellega sa tööl käid?","Kus sa tööl käid?"]],["Ma lähen kinno *sõbraga*.","Kellega sa kinno lähed?",["Millega sa kinno lähed?","Kuhu sa lähed?"]],["Ma joon kohvi *piimaga*.","Millega sa kohvi jood?",["Kellega sa kohvi jood?","Kus sa kohvi jood?"]]],
+reply:[["Kas sa võtad kohvi suhkruga?",["Ei, ilma suhkruta, aitäh.","Jah, suhkur.","Kohv on kuum."],0],["Mis sulle maitseb?",["Mulle maitsevad kala ja köögiviljad.","Mulle maitseb kala ja köögiviljad.","Ma maitsen kala."],0]],
+odd:[[["kapsas","pirn","porgand","peet"],1,"pirn is a fruit, the others are vegetables"],[["lõhe","kilu","räim","kana"],3,"kana is not a fish"]],
+tr:[["kohv + koor (→ coffee with cream)","kohv koorega","-ga","coffee with cream"],["vesi + gaas (→ still water)","vesi gaasita","-ta","still water"],["Ma ei saa elada sina. (→ correct)","Ma ei saa elada sinuta.","-ta","I can't live without you."]],
+talk:[["Mis sulle maitseb? Mis ei maitse?","Mulle maitsevad kala ja köögiviljad. Mulle ei maitse kohupiim."],["Mida sa hommikuks sööd?","Ma söön putru ja joon teed meega."],["Millega sa tööl või koolis käid?","Ma käin tööl bussiga / jala."]],
+read:{title:"Hommikusöök", text:"Imbi pere hommikusöök on alati lõbus. Abikaasa Peeter tahab kohvi koorega ja võileiba juustuga. Tütar Liisa sööb ainult jogurtit ja mustikaid. Poeg Martin joob kakaod ja sööb pannkooke moosiga. Imbi ise joob teed sidruniga. Siis lähevad kõik: Peeter sõidab tööle autoga, Liisa läheb kooli jala ja Martin sõidab ülikooli bussiga.",
+en:"Imbi's family breakfast is always fun. Her husband Peeter wants coffee with cream and a cheese sandwich. Daughter Liisa eats only yoghurt and blueberries. Son Martin drinks cocoa and eats pancakes with jam. Imbi herself drinks tea with lemon. Then everyone goes: Peeter drives to work by car, Liisa walks to school and Martin takes the bus to the university.",
+qs:[["How does Peeter take his coffee?",["with cream","with sugar","black"],0],["What does Liisa eat?",["yoghurt and blueberries","pancakes","a sandwich"],0],["How does Martin get to university?",["by bus","on foot","by car"],0]]}
+});
+
+X("a1-17", {
+src:["Tere! ch. 17","E nagu Eesti pp. 86–90","Teach Yourself units 4 & 13"],
+vocabAdd:[
+["päevapakkumine","daily special","",
+"Kas teil päevapakkumine ka on?","Do you have a daily special?"],
+["majavein","house wine","",null,null],
+["kartulisalat","potato salad","",null,null],
+["seapraad","roast pork","",null,null],
+["vaarikakook","raspberry cake","",null,null],
+["välja tegema","to treat (pay for others)","","Ma teen täna välja!","It's on me today!"],
+["eraldi","separately","","Kas maksate koos või eraldi?","Are you paying together or separately?"],
+["koos","together","",null,null],
+["kaasa","to take away","","Kas kaasa või siin?","Take away or eat in?"],
+["tualett","toilet","tualett, tualeti, tualetti","Kus siin tualett on?","Where's the toilet here?"],
+["pigem","rather","","Ma jooks pigem kohvi kui teed.","I'd rather drink coffee than tea."],
+["hea meelega","gladly","","Ma joon teed hea meelega.","I'll gladly have tea."]
+],
+phrasesAdd:[["Kas teil vabu kohti on?","Do you have free tables?"],["Palun tooge menüü.","Please bring the menu."],["Me mõtleme veel natuke.","We're still thinking."],["Kes tellis kana?","Who ordered the chicken?"],["Kui palju meil läks?","How much did it come to?"],["Las mina jätan jootraha.","Let me leave the tip."],["Külastage meid jälle!","Visit us again!"]],
+reply:[["Kas toon kohe midagi juua?",["Jah, palun kaks klaasi vett.","Jah, kohe.","Ma ei joo kunagi."],0],["Kas kaasa või siin?",["Siin, palun.","Kaasa on hea.","Ma olen siin."],0],["Kas maksate koos või eraldi?",["Koos, mina teen välja.","Eraldi on kallis.","Jah, maksame."],0],["Kes tellis seapraadi?",["Mina, aitäh!","Seapraad on maitsev.","Ta tellis."],0]],
+odd:[[["eelroog","pearoog","magustoit","ettekandja"],3,"ettekandja is a person"]],
+tr:[["Ma tahan puhata. (→ would)","Ma tahaks puhata.","-ks","I'd like to rest."],["Me ostame selle maja. (→ would)","Me ostaks selle maja.","-ks","We'd buy this house."],["Ma tulen, kui ma saan. (→ would)","Ma tuleks, kui ma saaks.","-ks","I'd come if I could."]],
+talk:[["Telli kohvikus jook ja kook.","Palun üks kohv koorega ja vaarikakook vahukoorega."],["Küsi arvet ja maksa kaardiga.","Palun arve. Kas kaardiga saab maksta?"],["Mida sa jooks pigem — kohvi või teed?","Ma jooks pigem teed."]]
+});
+
+X("a1-18", {
+src:["Tere! ch. 18","E nagu Eesti pp. 36–40","Teach Yourself unit 6"],
+vocabAdd:[
+["vend","brother","vend, venna, venda",null,null],
+["õde","sister","õde, õe, õde",null,null],
+["lapselaps","grandchild","lapselaps, -lapse, -last",null,null],
+["tädipoeg / täditütar","cousin (m/f)","",null,null],
+["ämm","mother-in-law","ämm, ämma, ämma",null,null],
+["äi","father-in-law","äi, äia, äia",null,null],
+["minia","daughter-in-law","minia, minia, miniat",null,null],
+["väimees","son-in-law","",null,null],
+["mõlemad","both","","Mõlemad lapsed elavad Tartus.","Both children live in Tartu."],
+["lahku minema","to split up","","Nad läksid eelmisel aastal lahku.","They split up last year."],
+["koristaja","cleaner","",null,null],
+["politseinik","police officer","",null,null],
+["nunnu","cute","","Neil on väike nunnu tütar.","They have a cute little daughter."]
+],
+phrasesAdd:[["Kalle naise nimi on Deivi.","Kalle's wife's name is Deivi."],["Kuidas su vend elab?","How's your brother doing?"],["Ta oli lapsena palju haige.","He was ill a lot as a child."]],
+qw:[["Ta töötab *müüjana*.","Kellena ta töötab?",["Kus ta töötab?","Kellega ta töötab?"]],["Kalle naise nimi on *Deivi*.","Mis on Kalle naise nimi?",["Kes on Kalle?","Kelle naine on Deivi?"]],["Minu vend elab *Bakuus*.","Kus sinu vend elab?",["Kuhu sinu vend läheb?","Kes elab Bakuus?"]]],
+reply:[["Kas sul on vendi või õdesid?",["Mul on üks vend ja kaks õde.","Mul on vend ja õde on.","Vend on mees."],0],["Liisul ja Svenil sündis tütar!",["Oi, kui tore! Palju õnne!","Kahju!","Pole viga."],0]],
+odd:[[["ema","isa","vend","naaber"],3,"naaber is not a relative"]],
+tr:[["Ta on õpetaja. (→ works as)","Ta töötab õpetajana.","-na","She works as a teacher."],["Kalle naine; nimi on Deivi. (→ one sentence)","Kalle naise nimi on Deivi.","genitive chain","Kalle's wife's name is Deivi."]],
+talk:[["Räägi oma perest.","Minu pere on väike: mina, mu naine ja meie kass Agla. Minu vanemad elavad Aserbaidžaanis."],["Kellena sa töötad?","Ma töötan turundusspetsialistina."],["Kes sinu sugulastest elab kõige kaugemal?","Minu sugulased elavad Aserbaidžaanis."]]
+});
+
+X("a1-19", {
+src:["Tere! ch. 19","E nagu Eesti pp. 14–19, 100–106","Teach Yourself unit 11"],
+vocabAdd:[
+["trükitähed","block capitals","trükitäht, -tähe, -tähte","Täitke trükitähtedega!","Fill in in block capitals!"],
+["tähthaaval","letter by letter","","Palun öelge oma nimi tähthaaval.","Please spell your name."],
+["sugu","sex, gender (on forms)","sugu, soo, sugu",null,null],
+["postiindeks","postcode","",null,null],
+["maakond","county","maakond, maakonna, maakonda",null,null],
+["vald","rural municipality","vald, valla, valda",null,null],
+["kontaktisik","contact person","",null,null],
+["perekonnaseis","marital status","",null,null],
+["haridus","education","haridus, hariduse, haridust",null,null],
+["pangakonto","bank account","",null,null],
+["kuupäev","date","kuupäev, -päeva, -päeva",null,null],
+["vabaabielus","in a civil partnership","",null,null],
+["lahutatud","divorced","",null,null],
+["ät","@ (at sign)","","elshan ät mail punkt ee","elshan@mail.ee"]
+],
+phrasesAdd:[["Palun öelge tähthaaval: J nagu Jaan, A nagu Ants …","Please spell it: J as in Jaan, A as in Ants …"],["Palun korrake!","Please repeat!"],["Pidin teile tagasi helistama.","I was supposed to call you back."],["Kohe räägin teiega edasi.","I'll be right with you."]],
+form:{title:"Fill in the form (in capitals!)", fields:[["Eesnimi","first name"],["Perekonnanimi","surname"],["Sünniaeg","date of birth"],["Sünnikoht","place of birth"],["Kodakondsus","citizenship"],["Postiaadress","postal address"],["Postiindeks","postcode"],["E-post","e-mail"],["Amet","occupation"],["Perekonnaseis","marital status"],["Kuupäev","date"],["Allkiri","signature"]]},
+match:[["sünni","aeg"],["isiku","kood"],["posti","indeks"],["panga","konto"],["perekonna","seis"],["kontakt","isik"]],
+scramble:["maja","kodakondsus","haridus","allkiri","postiindeks"],
+reply:[["Teie nimi, palun?",["Elshan. E nagu Eesti, L nagu Liis …","Minu nimi on hea.","Jah, palun."],0],["Mis on teie perekonnaseis?",["Abielus.","Eesti.","Kõrgharidus."],0],["Mis haridus teil on?",["Kõrgharidus.","Abielus.","Tallinnas."],0]],
+talk:[["Öelge oma nimi tähthaaval.","E nagu Eesti, L nagu Liis, S nagu Sass, H nagu Hans, A nagu Ants, N nagu Nora."],["Mis on teie e-posti aadress?","… ät gmail punkt com"],["Mis on teie perekonnaseis?","Ma olen abielus."]]
+});
+
+X("a1-20", {
+src:["Tere! ch. 20","E nagu Eesti pp. 30–32, 40–45","Teach Yourself unit 13"],
+vocabAdd:[
+["jõululaupäev","Christmas Eve","",null,null],
+["emadepäev","Mother's Day","",null,null],
+["sõbrapäev","Valentine's/Friendship Day (14.02)","",null,null],
+["Kivi kotti!","Good luck! (lit. a stone in the bag)","",null,null],
+["pöialt hoidma","to keep fingers crossed","","Hoian sulle pöialt!","I'll keep my fingers crossed for you!"],
+["tervitama","to greet, say hi","tervitama, tervitada, tervitan","Tervitage Antonit! — Tervitan kindlasti.","Say hi to Anton! — I will."],
+["armas","dear, sweet","armas, armsa, armsat","Aitäh, armsad sõbrad!","Thanks, dear friends!"],
+["edu","success","edu, edu, edu","Soovin sulle edu!","I wish you success!"],
+["kelleks?","(to become) what?","","Kelleks sa tahtsid lapsena saada?","What did you want to be as a child?"]
+],
+phrasesAdd:[["Head uut aastat! — Sulle ka!","Happy New Year! — You too!"],["Häid jõule!","Merry Christmas!"],["Head iseseisvuspäeva! (24.02)","Happy Independence Day!"],["Ilusat jaanipäeva!","Happy Midsummer!"],["Palju õnne sünnipäevaks!","Happy birthday!"],["Tere tulemast!","Welcome!"]],
+reply:[["Kivi kotti!",["Aitäh!","Sulle ka!","Kivi on kotis."],0],["Tervitage Antonit!",["Tervitan kindlasti!","Tere, Anton!","Pole viga."],0],["Häid pühi!",["Aitäh, teile ka!","Pühad on detsembris.","Head isu!"],0],["Mul on homme eksam.",["Hoian sulle pöialt!","Head uut aastat!","Väga meeldiv!"],0]],
+odd:[[["jõulud","jaanipäev","uusaasta","sünnipäev"],3,"birthday is personal, the others are public holidays"]],
+tr:[["Pood on lahti kella seitse. (→ until)","Pood on lahti kella seitsmeni.","-ni","The shop is open until seven."],["Ma töötan esmaspäev … reede. (from … to)","Ma töötan esmaspäevast reedeni.","-st … -ni","I work Monday to Friday."],["Ma pean tööl olema kell kaheksa. (→ by)","Ma pean kella kaheksaks tööl olema.","-ks","I have to be at work by eight."]],
+talk:[["Mida sa ütled sõbrale sünnipäeval?","Palju õnne sünnipäevaks! Soovin sulle palju tervist ja edu!"],["Mis on sinu lemmikpüha ja miks?","Mulle meeldib uusaasta, sest siis on terve pere koos."],["Kelleks sa tahtsid lapsena saada?","Lapsena tahtsin ma saada …ks."]]
+});
+
+// Book-based additions for A2 units — Tere jälle! I–VIII, Teach Yourself 5–14, E nagu Eesti
+X("a2-01", {
+src:["Tere jälle! I.1–5","Teach Yourself unit 12","E nagu Eesti pp. 144–150"],
+vocabAdd:[
+["äärelinn","suburbs","äärelinn, -linna, -linna","Me elame äärelinnas.","We live in the suburbs."],
+["elamurajoon","residential district","",
+"Nad elavad uues elamurajoonis.","They live in a new residential district."],
+["eramaja","private house","",null,null],
+["ridaelamu","terraced house","ridaelamu, ridaelamu, ridaelamut",null,null],
+["paarismaja","semi-detached house","",null,null],
+["ühiselamu (ühikas)","dormitory","",null,null],
+["puumaja / kivimaja / paneelmaja","wooden / stone / panel house","",null,null],
+["küte","heating","küte, kütte, kütet","Mis küte teil on?","What heating do you have?"],
+["keskküte","central heating","",null,null],
+["ahiküte","stove heating","",null,null],
+["põrandaküte","underfloor heating","","Vannitoas on põrandaküte.","The bathroom has underfloor heating."],
+["õhksoojuspump","air heat pump","",null,null],
+["kelder","cellar","kelder, keldri, keldrit",null,null],
+["rõdu","balcony","rõdu, rõdu, rõdu",null,null],
+["üldpind","total floor area","üldpind, -pinna, -pinda","Korteri üldpind on 60 ruutmeetrit.","The flat's total area is 60 m²."],
+["ruutmeeter","square metre","ruutmeeter, -meetri, -meetrit",null,null],
+["avar","spacious","avar, avara, avarat",null,null],
+["kitsas","cramped, narrow","kitsas, kitsa, kitsast",null,null],
+["mänguväljak","playground","",
+"Me saame mänguväljaku juures kokku.","We'll meet by the playground."]
+],
+phrasesAdd:[["Mitmetoaline korter see on?","How many rooms does the flat have?"],["See on kõigest kolmekorruseline.","It's only three storeys."],["Ma elan temaga ühel korrusel.","I live on the same floor as him."],["Meie maja kõrval on pood.","There's a shop next to our house."]],
+grammarAdd:[{id:"floor", title:"On the 3rd floor vs on one floor", body:`
+<p><b>Which floor?</b> — ordinal + <b>-l</b>: <i>esimesel, teisel, kolmandal, kahekümne esimesel korrusel</i>.</p>
+<p><b>How many floors / the same floor</b> — cardinal: <i>Ma elan temaga <b>ühel</b> korrusel</i> (on the same floor). <i>Büroo on <b>kahel</b> korrusel</i> (occupies two floors). <i>Selles hotellis on 29 korrust.</i></p>
+<p>And the adjective goes into the same case as the noun: <i>suur vana maja → suur<b>es</b> vana<b>s</b> maja<b>s</b> → suur<b>de</b> vana<b>sse</b> majja → suur<b>est</b> vana<b>st</b> maja<b>st</b></i>.</p>`,
+drills:[["Ma elan ___ korrusel. (5th)","viiendal","ordinal + -l","I live on the fifth floor."],["Me elame naabriga ___ korrusel. (same floor)","ühel","cardinal","We live on the same floor as the neighbour."],["Nad elavad ___ majas. (suur vana)","suures vanas","adjective agrees","They live in a big old house."],["Ma kolin ___ korterisse. (uus avar)","uude avarasse","adjective agrees","I'm moving into a new spacious flat."],["Ta tuli ___ majast. (väike kitsas)","väikesest kitsast|väiksest kitsast","adjective agrees","He came from a small cramped house."]]}],
+qw:[["Ma elan *kesklinnas*.","Kus sa elad?",["Kuhu sa kolid?","Kuidas sa elad?"]],["Meil on *keskküte*.","Mis küte teil on?",["Kus küte on?","Kui palju küte maksab?"]],["Korter asub *neljandal* korrusel.","Mitmendal korrusel korter asub?",["Mitu korrust majas on?","Kus korter on?"]]],
+reply:[["Kas teie majas lift ka on?",["Ei ole, maja on ainult kolmekorruseline.","Lift on suur.","Jah, ma elan."],0],["Kui suur on sinu korteri üldpind?",["Umbes 55 ruutmeetrit.","Kolm tuba.","Viiendal korrusel."],0]],
+odd:[[["ridaelamu","eramaja","paarismaja","keskküte"],3,"keskküte is heating, not a house type"]],
+tr:[["kaks tuba → (adjective: two-room)","kahetoaline","-toaline","two-room"],["viis korrust → (adjective)","viiekorruseline","-korruseline","five-storey"],["sada aastat → (adjective)","saja-aastane","-aastane","hundred-year-old"]],
+talk:[["Kas sa elad linnas või maal, kesklinnas või uues elamurajoonis?","Ma elan Tallinnas, …"],["Kirjelda oma korterit (toad, korrus, küte, rõdu).","Meil on kahetoaline korter viiendal korrusel. Meil on keskküte ja väike rõdu."],["Mis on sinu maja lähedal?","Minu maja lähedal on pood, park ja bussipeatus."]],
+read:{title:"Kes kus elab?", text:"Riina ja Raivo elavad äärelinnas ridaelamus. Nende maja on kahekorruseline ja neljatoaline, üldpind on 90 ruutmeetrit. Neil on õhkküte ja garaaž, aga sauna ei ole. Ants elab kesklinnas neljakorruselises kivimajas, viietoalises korteris. Tema õde on üliõpilane ja elab ühiselamus — tuba on väike ja kitsas, aga odav.",
+en:"Riina and Raivo live in a terraced house in the suburbs. Their house has two floors and four rooms; the total area is 90 m². They have air heating and a garage, but no sauna. Ants lives in the city centre in a four-storey stone building, in a five-room flat. His sister is a student and lives in a dormitory — the room is small and cramped, but cheap.",
+qs:[["What doesn't Riina and Raivo's house have?",["a sauna","a garage","heating"],0],["Where does Ants live?",["in the centre, stone building","in a terraced house","in a dormitory"],0],["What's good about the dorm room?",["it's cheap","it's big","it's in the centre"],0]]}
+});
+
+X("a2-02", {
+src:["Tere jälle! I.6–8","Teach Yourself unit 12","E nagu Eesti pp. 144–150"],
+vocabAdd:[
+["korteriühistu (KÜ)","housing association","",
+"Kas teie majal on korteriühistu?","Does your building have a housing association?"],
+["haldus ja hooldus","management and maintenance","",null,null],
+["prügivedu","rubbish collection","",null,null],
+["kanalisatsioon","sewage","",null,null],
+["remondifond","repair fund","",null,null],
+["võlg","debt","võlg, võla, võlga",null,null],
+["viivis","late-payment fine","viivis, viivise, viivist",null,null],
+["tasumise tähtaeg","due date","","Tasumise tähtaeg on 15. kuupäev.","The due date is the 15th."],
+["kuulub tasumisele","amount due","",null,null],
+["üürile andma / võtma","to rent out / to rent","","Kas te annate korterit üürile?","Do you rent out the flat?"],
+["maakler","estate agent","maakler, maakleri, maaklerit",null,null],
+["seisukord","condition","seisukord, -korra, -korda","Korter on heas seisukorras.","The flat is in good condition."],
+["kapitaalremont","major renovation","","Korter vajab kapitaalremonti.","The flat needs major renovation."],
+["möbleeritud / möbleerimata","furnished / unfurnished","",null,null],
+["trepikoda","stairwell","",
+"Trepikoda on lukus.","The stairwell is locked."],
+["fonolukk","door intercom","",null,null],
+["kommunaalmaksed","utility costs","",
+"Kui suured on kommunaalmaksed?","How big are the utility costs?"],
+["kolima","to move (house)","kolima, kolida, kolin","Eelmisel nädalal kolisime uude korterisse.","Last week we moved into a new flat."],
+["soolaleivapidu","housewarming party","",null,null]
+],
+phrasesAdd:[["Ma sooviksin teada, kus teie korter täpselt asub.","I'd like to know where exactly your flat is."],["Millal ma võiksin korterit vaatama tulla?","When could I come and see the flat?"],["Kas seal saab autot parkida?","Can you park a car there?"],["Kui palju sa vee eest maksad? — Umbes 25 eurot kuus.","How much do you pay for water? — About €25 a month."],["Tõsiselt või?","Seriously?"]],
+reply:[["Kas korter on möbleeritud?",["Osaliselt: köök on sisustatud, toad on tühjad.","Jah, korter on.","Möbel on uus."],0],["Mis seisukorras korter on?",["Heas, aknad on hiljuti vahetatud.","Korter on kolmandal korrusel.","Seisukord on korter."],0],["Kui suured on kommunaalmaksed talvel?",["Umbes 150 eurot kuus.","Talvel on külm.","Kommunaalmaksed on arved."],0]],
+tf:[["Viivis on raha, mida maksad, kui arve on hilinenud.",true,"viivis = late-payment fine"],["Möbleerimata korteris on palju mööblit.",false,"möbleerimata = unfurnished"]],
+tr:[["Keegi ehitas maja 50 aastat tagasi. (→ -tud)","Maja on ehitatud 50 aastat tagasi.","-tud participle","The house was built 50 years ago."],["Keegi vahetas aknad. (→ -tud)","Aknad on vahetatud.","-tud participle","The windows have been replaced."],["Keegi müüs korteri. (→ -tud)","Korter on müüdud.","-tud participle","The flat has been sold."]],
+write:[{task:"E-mail a friend: you moved last week. Say where, what the flat is like, and invite them to your housewarming (soolaleivapidu).",model:"Tere, Kadri!\n\nAsi on selles, et eelmisel nädalal kolisime uude korterisse. Korter asub Kristiines, kolmandal korrusel. See on kahetoaline ja avar, rõduga. Ootan sind meie soolaleivapeole laupäeval kell kuus!\n\nTervitades\nElshan",check:["kolisime|kolisin","korter","peole|pidu","tervitades|tervitusega"]}],
+talk:[["Helista maaklerile ja küsi korteri kohta 3 küsimust.","Tere! Helistan kuulutuse peale. Kus korter täpselt asub? Mis seisukorras see on? Kui suured on kommunaalmaksed?"],["Kui palju sa maksad kuus üüri ja kommunaalmakseid?","Üür on … eurot ja kommunaalmaksed umbes … eurot kuus."],["Milline peab olema sinu ideaalne üürikorter?","Kahetoaline, rõduga, kesklinna lähedal ja heas seisukorras."]]
+});
+
+X("a2-03", {
+src:["Tere jälle! I.9–11","Teach Yourself unit 13","E nagu Eesti pp. 86–90, 157–165"],
+vocabAdd:[
+["edasi astuma","to step in","","Astuge edasi!","Come on in!"],
+["istet võtma","to take a seat","","Võtke palun istet!","Please take a seat!"],
+["jalanõud","footwear","",
+"Võite jalanõud jalga jätta.","You can keep your shoes on."],
+["sussid","slippers","suss, sussi, sussi",null,null],
+["lauda katma","to lay the table","","Kes katab lauda?","Who's laying the table?"],
+["tolmu imema","to vacuum","","Ma imen tolmu ära.","I'll do the vacuuming."],
+["nõusid pesema","to wash the dishes","",null,null],
+["triikima","to iron","triikima, triikida, triigin",null,null],
+["salvrätik","napkin","",null,null],
+["kahvel","fork","kahvel, kahvli, kahvlit",null,null],
+["nuga","knife","nuga, noa, nuga",null,null],
+["lusikas","spoon","lusikas, lusika, lusikat",null,null],
+["jaksama","to have strength (to eat more)","jaksama, jaksata, jaksan","Rohkem ei jaksa!","I can't eat any more!"],
+["häbenema","to be shy, ashamed","häbenema, häbeneda, häbenen","Võtke juurde, ärge häbenege!","Have some more, don't be shy!"]
+],
+phrasesAdd:[["Tundke end nagu kodus!","Make yourselves at home!"],["Kas sa soovid midagi jalga?","Would you like slippers? (lit. something for your feet)"],["Palun kõiki lauda!","Everyone to the table, please!"],["Istuge, kuhu soovite!","Sit wherever you like!"],["Võtame sinu uue kodu terviseks!","To your new home!"],["Ole hea, anna leiba!","Pass the bread, please!"],["Kõht on täis!","I'm full!"],["Aitäh toreda õhtu eest!","Thanks for a lovely evening!"],["Kahjuks pean minema hakkama.","Unfortunately I have to get going."],["Järgmise korrani!","Until next time!"]],
+reply:[["Astuge edasi! Tundke end nagu kodus!",["Aitäh! Teil on väga ilus kodu.","Head aega!","Ma olen kodus."],0],["Palun võtke juurde!",["Aitäh, aga rohkem ei jaksa, kõht on täis!","Jah, ma võtsin.","Palun!"],0],["Aitäh, et saite tulla!",["Aitäh kutsumast, oli väga tore õhtu!","Pole midagi.","Ma ei saanud."],0],["Kas ma võin sinu kõrvale istuda?",["Muidugi, palun!","Kõrval on tool.","Ma istun."],0]],
+order:{title:"Guests are coming! Put the evening in order", steps:["Koristame toad ja imeme tolmu.","Katame laua.","Külalised tulevad: \"Astuge edasi!\"","Palun kõiki lauda!","Võtame uue kodu terviseks!","\"Rohkem ei jaksa, kõht on täis!\"","\"Aitäh toreda õhtu eest! Järgmise korrani!\""]},
+tr:[["Ma loen raamatut. (→ finished: läbi)","Ma loen raamatu läbi.","total object (genitive)","I'll read the book through."],["Ta pesi nõusid. (→ finished)","Ta pesi nõud ära.","plural total object (nominative)","She washed the dishes (all)."],["Me koristasime tuba. (→ finished)","Me koristasime toa ära.","total object","We cleaned the room (completely)."]],
+talk:[["Sa oled võõrustaja. Mida sa ütled, kui külalised tulevad?","Tere tulemast! Astuge edasi! Võite riided siia panna. Tundke end nagu kodus!"],["Mida sa ütled lauas, kui sa tahad soola?","Ole hea, anna mulle soola!"],["Mida sa pead tegema, enne kui külalised tulevad?","Ma pean toad ära koristama, nõud ära pesema ja laua katma."]]
+});
+
+X("a2-04", {
+src:["Tere jälle! II.1–4","Teach Yourself unit 9","E nagu Eesti pp. 133–147"],
+vocabAdd:[
+["haigeks jääma","to fall ill","","Ta jäi eile haigeks.","She fell ill yesterday."],
+["terveks saama","to get well","","Saage ruttu terveks!","Get well soon!"],
+["külma saama","to catch a cold","","Ma sain külma.","I caught a cold."],
+["puuduma","to be absent","puuduma, puududa, puudun","Kai puudub, ta on haige.","Kai is absent, she's ill."],
+["retseptiravim","prescription medicine","",
+"Mul on retseptiravim kätte saada.","I have a prescription to pick up."],
+["välja kirjutama","to prescribe","","Arst kirjutas mulle rohtu välja.","The doctor prescribed me medicine."],
+["köhasiirup","cough syrup","",null,null],
+["imemistabletid","lozenges","",null,null],
+["plaaster","plaster","plaaster, plaastri, plaastrit",null,null],
+["kraadiklaas","thermometer","",null,null],
+["valveapteek","on-duty pharmacy","",null,null],
+["infoleht","package leaflet","",
+"Enne kasutamist lugege hoolikalt infolehte.","Read the leaflet carefully before use."],
+["annus","dose","annus, annuse, annust",null,null],
+["kõrvaltoime","side effect","",null,null],
+["kinnine / lahtine köha","dry / chesty cough","","Kas teil on kinnine või lahtine köha?","Do you have a dry or chesty cough?"]
+],
+phrasesAdd:[["On teil midagi peavalu vastu?","Do you have anything for a headache?"],["Kas enne või pärast sööki?","Before or after meals?"],["Siirupina või tablettidena?","As a syrup or tablets?"],["Seda ravimit meil hetkel ei ole, aga me võime tellida.","We don't have this medicine right now, but we can order it."],["Kas teil odavamat ei ole?","Don't you have anything cheaper?"],["Hoida laste eest varjatud kohas.","Keep out of reach of children."],["1 tablett iga 4 tunni järel","1 tablet every 4 hours"]],
+reply:[["On teil midagi kurguvalu vastu?",["Jah, need imemistabletid on väga head.","Kurk on kael.","Ei ole valu."],0],["Kas teil on kinnine või lahtine köha?",["Kinnine, eriti öösiti.","Köha on haigus.","Jah, mul on."],0],["Kas te tšekki ka soovite?",["Ei, aitäh.","Tšekk on paber.","Ma maksan."],0]],
+match:[["kõrvavalu","kõrvatilgad"],["köha","köhasiirup"],["haav","plaastrid"],["kurguvalu","imemistabletid"],["peavalu","peavalutabletid"],["lihasvalu","geel"]],
+tf:[["\"Hoida külmikus\" tähendab, et ravim peab olema külmkapis.",true,"külmik = külmkapp"],["Valveapteek on suletud öösel.",false,"valveapteek = on-duty (open late) pharmacy"]],
+tr:[["Ta jäi haigeks. (→ opposite)","Ta sai terveks.","jääma ↔ saama","He got well."]],
+talk:[["Mida sa teed, kui sul valutab pea?","Ma joon vett, puhkan ja vajadusel võtan peavalutableti."],["Mida sa ostad apteegist, kui sul on köha ja nohu?","Köhasiirupit ja ninaspreid."],["Millal sa viimati apteegis käisid? Mida sa ostsid?","Ma käisin apteegis eelmisel nädalal ja ostsin vitamiine."]]
+});
+
+X("a2-05", {
+src:["Tere jälle! II.5–10","Teach Yourself unit 9","E nagu Eesti pp. 133–140"],
+vocabAdd:[
+["perearst","family doctor (GP)","",null,null],
+["registratuur","reception (clinic)","registratuur, registratuuri, registratuuri",null,null],
+["vastu võtma","to receive patients","","Millal doktor vastu võtab?","When does the doctor see patients?"],
+["saatekiri","referral","saatekiri, -kirja, -kirja","Kas teil saatekiri on?","Do you have a referral?"],
+["haigusleht","sick note","",null,null],
+["visiiditasu","visit fee","",null,null],
+["ajast loobuma","to cancel an appointment","","Soovin oma ajast loobuda.","I'd like to cancel my appointment."],
+["kiirabi","ambulance","kiirabi, kiirabi, kiirabi","Kiirabi number on 112.","The ambulance number is 112."],
+["hommikupoole / õhtupoole","in the morning / later in the day","",null,null],
+["riidehoid","cloakroom","",null,null],
+["kabinet","(doctor's) room","kabinet, kabineti, kabinetti","Minge kolmandale korrusele, kabinet 301.","Go to the third floor, room 301."],
+["peast teadma","to know by heart","","Ma ei tea oma isikukoodi peast.","I don't know my ID code by heart."],
+["meelde tulema","to come to mind","","Arsti nimi ei tule meelde.","I can't remember the doctor's name."]
+],
+phrasesAdd:[["Soovin aega hambaarsti juurde.","I'd like an appointment with the dentist."],["Kas täiskasvanule või lapsele?","For an adult or a child?"],["Kas teile järgmine teisipäev sobib?","Does next Tuesday suit you?"],["Kas natuke varem ei saaks?","Couldn't it be a bit earlier?"],["Sellel nädalal on kõik ajad kinni.","All slots are booked this week."],["Kas te olete meil varem käinud? — Ei, ma olen esimest korda.","Have you been here before? — No, it's my first time."],["Mul on selline mure, et …","My problem is that …"],["Perearsti nõuandetelefon 1220","GP advice line 1220"]],
+reply:[["Kelle juurde te soovite?",["Dr Piiri juurde, kui võimalik.","Ma soovin juurde.","Hambaarst."],0],["Kas teile sobib reede kell 15.40?",["Jah, see oleks hea.","Reede on nädala lõpus.","Ma sobin."],0],["Kas teil saatekiri on?",["Jah, perearst andis mulle saatekirja.","Ei, mul on kiri.","Saatekiri on paber."],0],["Millal te haigeks jäite?",["Üleeile õhtul.","Ma olen haige.","Homme."],0]],
+qbuild:[[["kas","sina","saatekiri","olema"],"Kas sul on saatekiri?"],[["millal","doktor","vastu võtma"],"Millal doktor vastu võtab?"],[["kas","te","meil","varem","käima"],"Kas te olete meil varem käinud?"]],
+tr:[["Ta ei helistanud tagasi. (→ perfect)","Ta ei ole tagasi helistanud.|Ta pole tagasi helistanud.","ei ole + -nud","He hasn't called back."],["Ma käisin Tartus. (→ perfect: ever)","Ma olen Tartus käinud.","olen + -nud","I have been to Tartu."],["Ma elan Tallinnas 3 aastat (and still do). (→ perfect)","Ma olen elanud Tallinnas 3 aastat.","perfect = still true","I have lived in Tallinn for 3 years."]],
+talk:[["Helista registratuuri ja küsi aega perearsti juurde.","Tere! Soovin aega perearsti juurde. Mul on selline mure, et mul on kolm päeva palavik."],["Sa ei saa homme arsti juurde minna. Mida sa ütled?","Mul oli homme aeg dr Abeli juurde, aga ma ei saa tulla. Sooviksin uut aega järgmisel nädalal."],["Kas sa oled kunagi helistanud numbril 112?","Ei, ma ei ole kunagi helistanud. / Jah, kord helistasin, kui …"]]
+});
+
+X("a2-06", {
+src:["Tere jälle! II.3","E nagu Eesti pp. 71–78","Teach Yourself unit 10"],
+reply:[["Milline geel on kõige parem?",["Ei oska täpselt öelda, aga see on odavam.","Geel on parem.","Kõige geel."],0]],
+tr:[["See geel on hea. Teine on veel ___. (→ comparative)","See geel on hea, aga teine on parem.","hea → parem","This gel is good, but the other is better."],["Karl on vana. Ants on ___ ja Priit on ___.","Ants on vanem ja Priit on kõige vanem.","-m / kõige","Ants is older and Priit is the oldest."],["Tallinn on suur. Tartu on Tallinnast … (→ smaller)","Tartu on Tallinnast väiksem.|Tartu on väiksem kui Tallinn.","elative + comparative","Tartu is smaller than Tallinn."]],
+talk:[["Võrdle kahte poodi (Rimi ja Selver) — kumb on odavam, suurem, lähemal?","Minu arvates on Rimi odavam, aga Selver on suurem."],["Võrdle Bakuud ja Tallinna.","Baku on Tallinnast suurem ja soojem, aga Tallinn on rahulikum."]]
+});
+
+X("a2-07", {
+src:["Tere jälle! III.1–5","Teach Yourself unit 5","E nagu Eesti pp. 61–70"],
+vocabAdd:[
+["lemmiktegevus","favourite activity","",null,null],
+["seenel käima","to go mushroom picking","","Sügisel käime seenel.","In autumn we go mushroom picking."],
+["kalal käima","to go fishing","",null,null],
+["marjul käima","to go berry picking","",null,null],
+["tegelema (+ -ga)","to do, be engaged in","tegelema, tegeleda, tegelen","Millega sa tegeled? — Ma tegelen jooksmisega.","What do you do? — I run."],
+["tugitoolisportlane","armchair sportsman","",null,null],
+["tervisesportlane","recreational athlete","",null,null],
+["ujula","swimming pool","ujula, ujula, ujulat",null,null],
+["jäähall","ice rink","",null,null],
+["uisutama","to skate","uisutama, uisutada, uisutan",null,null],
+["male","chess","male, male, malet",null,null],
+["viitsima","to bother, feel like","viitsima, viitsida, viitsin","Ma ei viitsi täna midagi teha.","I don't feel like doing anything today."],
+["hakkama saama","to manage","","Kuidas sa hakkama saad?","How do you manage?"],
+["lõõgastav","relaxing","",
+"Koeraga jalutamine on lõõgastav.","Walking the dog is relaxing."],
+["tüütu","boring, tiresome","",null,null],
+["vormis hoidma","to keep fit","","Ma hoian ennast vormis.","I keep myself fit."]
+],
+phrasesAdd:[["Kõige rohkem meeldib mulle …","What I like most is …"],["Nii ja naa.","So-so."],["Mõnikord meeldib, mõnikord mitte.","Sometimes yes, sometimes no."],["Isegi väga!","Very much so!"],["Ausalt öeldes mitte millegagi.","To be honest, nothing at all."],["Igaüks peab ise oma tervise eest hoolitsema.","Everyone has to look after their own health."]],
+reply:[["Kas sulle meeldib seenel käia?",["Isegi väga! Käin igal sügisel.","Seened on metsas.","Ma käisin seenel."],0],["Millega sa vabal ajal tegeled?",["Ma tegelen ujumisega.","Ma tegelen ujuma.","Ma tegelen ujumine."],0]],
+qw:[["Ta tegeleb *jooksmisega*.","Millega ta tegeleb?",["Kellega ta tegeleb?","Kus ta tegeleb?"]],["Ma käin *kaks korda nädalas* ujumas.","Kui tihti sa ujumas käid?",["Kus sa ujumas käid?","Millal sa ujud?"]]],
+odd:[[["ujula","jäähall","staadion","male"],3,"male is a game, the others are places"]],
+tr:[["Ma lähen ujuma. (→ I'm coming back from)","Ma tulen ujumast.","-mast","I'm coming from swimming."],["Ma lähen poodi sisseoste tegema. (→ regularly: käin)","Ma käin poes sisseoste tegemas.","-mas","I go shopping."],["Ta jookseb. (→ tegeleb + ?)","Ta tegeleb jooksmisega.","-mine + -ga","She does running."]],
+talk:[["Mis on sinu lemmiktegevus vabal ajal?","Mulle meeldib kõige rohkem lugeda ja jalutada."],["Millega sa tegelesid lapsepõlves? Aga praegu?","Lapsepõlves tegelesin jalgpalliga. Praegu käin kaks korda nädalas jõusaalis."],["Mida sa eriti ei viitsi teha, aga pead?","Ma ei viitsi triikida, aga pean."]],
+read:{title:"Leila päev", text:"Leila on kodune, sest tema poeg Markus on alles üheaastane. Leila mees Marek töötab ehitusel. Leilal on käed-jalad kogu aeg tegemist. Ta ütleb, et kokkamine on tema jaoks lõõgastav, aga koristamine on tüütu. Telekat nad vaatavad harva, sest seal on liiga palju reklaame. Õhtuti jalutavad nad koeraga ja kord kuus käivad teatris. Neile meeldib rohkem külalisi vastu võtta kui ise külas käia.",
+en:"Leila stays at home because her son Markus is only one. Her husband Marek works in construction. Leila's hands are always full. She says cooking is relaxing for her, but cleaning is tiresome. They rarely watch TV because there are too many ads. In the evenings they walk the dog, and once a month they go to the theatre. They prefer receiving guests to visiting others.",
+qs:[["Why is Leila at home?",["her son is one year old","she is ill","she lost her job"],0],["What does Leila find tiresome?",["cleaning","cooking","walking the dog"],0],["What do they prefer?",["receiving guests","visiting others","watching TV"],0]]}
+});
+
+X("a2-08", {
+src:["Tere jälle! V.1–2","Teach Yourself unit 10","E nagu Eesti pp. 79–86"],
+vocabAdd:[
+["ülikond","suit","ülikond, ülikonna, ülikonda",null,null],
+["triiksärk","dress shirt","",null,null],
+["lips","tie","lips, lipsu, lipsu",null,null],
+["teksad","jeans","teksad, tekside, tekse",null,null],
+["seelik","skirt","seelik, seeliku, seelikut",null,null],
+["kampsun","sweater","kampsun, kampsuni, kampsunit",null,null],
+["mantel","coat","mantel, mantli, mantlit",null,null],
+["sall","scarf","sall, salli, salli",null,null],
+["kindad","gloves","kinnas, kinda, kinnast",null,null],
+["saapad","boots","saabas, saapa, saabast",null,null],
+["pigistama","to pinch (be tight)","pigistama, pigistada, pigistab","See saabas pigistab natuke.","This boot pinches a little."],
+["paras","just right (size)","paras, paraja, parajat","Need kingad on mulle täpselt parajad.","These shoes fit me perfectly."],
+["kinni panema","to reserve (an item)","","Ma sooviks seda särki kinni panna.","I'd like to reserve this shirt."],
+["ümber vahetama","to exchange","","Ma tahaksin neid kõrvarõngaid ümber vahetada.","I'd like to exchange these earrings."],
+["alles hoidma","to keep","","Hoidke tšekk alles!","Keep the receipt!"],
+["kinkekaart","gift card","",null,null],
+["soodustus","discount","soodustus, soodustuse, soodustust","Kliendikaardiga saate 5% soodustust.","With the loyalty card you get 5% off."]
+],
+phrasesAdd:[["Kas ma saan teid kuidagi aidata? — Ei, aitäh, ma lihtsalt vaatan.","Can I help you? — No thanks, I'm just looking."],["Kas teil on seda suuremat numbrit?","Do you have this in a bigger size?"],["Mis suurust te kannate? — Tavaliselt M-i.","What size do you wear? — Usually M."],["Öelge ausalt, kuidas on?","Tell me honestly, how is it?"],["See pluus sobib teile ideaalselt.","This blouse suits you perfectly."],["Kas allahindlust saab?","Can I get a discount?"],["Kas te kinkekotti ka soovite?","Would you like a gift bag too?"]],
+reply:[["Kas ma saan teid kuidagi aidata?",["Ei, aitäh, ma lihtsalt vaatan.","Jah, ma aitan.","Aidake!"],0],["Kuidas kingad on?",["Natuke pigistavad, kas teil on numbri võrra suuremaid?","Kingad on jalas.","Ma kannan."],0],["Teil on täna väga ilus kleit seljas!",["Aitäh komplimendi eest!","Jah, mul on.","Kleit on poes."],0]],
+qw:[["Tal on *mantel* seljas.","Mis tal seljas on?",["Kus tal mantel on?","Kellel on mantel?"]],["Mul on *saapad* jalas.","Mis sul jalas on?",["Mis sul seljas on?","Kus saapad on?"]]],
+odd:[[["müts","kaabu","kübar","kindad"],3,"kindad go on the hands; the others on the head"]],
+tr:[["kleit + selg (→ she's wearing a dress)","Tal on kleit seljas.","seljas","She's wearing a dress."],["kindad + käsi (→ he's wearing gloves)","Tal on kindad käes.","käes","He's wearing gloves."],["prillid + nina (→ she's wearing glasses)","Tal on prillid ees.|Tal on prillid ninal.","ees","She's wearing glasses."]],
+talk:[["Mis sul täna seljas ja jalas on?","Mul on täna teksad jalas, kampsun seljas ja botased jalas."],["Sa otsid kingitust oma naisele. Räägi müüjaga.","Tere! Ma otsin kingitust oma naisele. Tal on roheline käekott — kas teil on midagi sobivat?"],["Sa tahad kingad ümber vahetada. Mida sa ütled?","Ma ostsin need kingad eile, aga need pigistavad. Kas ma saan neid ümber vahetada? Tšekk on mul olemas."]]
+});
+
+X("a2-09", {
+src:["Tere jälle! VI","Teach Yourself units 11 & 14","E nagu Eesti pp. 33–36, 113–120"],
+vocabAdd:[
+["vaatamisväärsus","sight, attraction","",
+"Linnas on palju vaatamisväärsusi.","There are many sights in the city."],
+["majutus","accommodation","majutus, majutuse, majutust",null,null],
+["broneering","booking","broneering, broneeringu, broneeringut","Mul on broneering nimele Elshan.","I have a booking under Elshan."],
+["ühe- / kaheinimesetuba","single / double room","",null,null],
+["kavatsema","to intend","kavatsema, kavatseda, kavatsen","Kui kauaks te kavatsete jääda?","How long do you intend to stay?"],
+["väljasõit","departure (of a trip)","",null,null],
+["merehaige","seasick","",null,null],
+["mugavus","comfort","",
+"Kõigi mugavustega buss","A bus with all comforts"],
+["puhkusel olema","to be on holiday","","Olen puhkusel kuni 27.07.","I'm on holiday until 27 July."],
+["esimesel võimalusel","as soon as possible","","Vastan esimesel võimalusel.","I'll reply as soon as possible."]
+],
+phrasesAdd:[["Tänan teid kirja eest.","Thank you for your e-mail."],["Olen tagasi kontoris 31. märtsil.","I'll be back in the office on 31 March."],["Oma e-kirju ma ei loe.","I won't be reading my e-mails."],["Kiireloomuliste küsimuste korral pöörduge …","For urgent matters please contact …"],["Ma ei kujutanud ette, et …","I couldn't imagine that …"]],
+reply:[["Kus sa sel suvel käisid?",["Käisin vanematel külas Bakuus.","Ma käin suvel.","Suvi oli soe."],0],["Kui kauaks te kavatsete jääda?",["Kolmeks ööks.","Kolm ööd tagasi.","Kolmandal ööl."],0]],
+write:[{task:"Write an out-of-office auto-reply: you're on holiday until 15 August, you won't read e-mails, for urgent matters contact a colleague.",model:"Tere!\n\nTänan teid kirja eest. Olen puhkusel kuni 15. augustini ja oma e-kirju ma ei loe. Vastan esimesel võimalusel pärast puhkust. Kiireloomuliste küsimuste korral palun pöörduge minu kolleegi Laura poole: laura@firma.ee.\n\nParimate soovidega\nElshan",check:["puhkusel","kuni","vastan","pöörduge|kirjutage"]}],
+talk:[["Kus sa eelmisel suvel käisid? Mis sulle kõige rohkem meeldis?","Eelmisel suvel käisin …"],["Telli hotellituba kolmeks ööks.","Tere! Sooviksin broneerida kaheinimesetoa kolmeks ööks, alates reedest."],["Kuhu sa tahaksid järgmisena reisida ja miks?","Ma tahaksin reisida Jaapanisse, sest …"]]
+});
+
+X("a2-10", {
+src:["Tere jälle! VII","E nagu Eesti pp. 165–193","Teach Yourself unit 14"],
+vocabAdd:[
+["udune","foggy","",null,null],
+["selge","clear","",
+"Taevas on selge.","The sky is clear."],
+["päikesepaisteline","sunny","",null,null],
+["tormine","stormy","",null,null],
+["tuiskama","to blow snow (blizzard)","tuiskama, tuisata, tuiskab","Sajab lund ja tuiskab.","It's snowing and there's a blizzard."],
+["sula","thaw","sula, sula, sula","On sula ja väga libe.","It's thawing and very slippery."],
+["libe","slippery","libe, libeda, libedat",null,null],
+["lörts","sleet","lörts, lörtsi, lörtsi",null,null],
+["rahe","hail","rahe, rahe, rahet","Sajab rahet.","It's hailing."],
+["põhjatuul / lõunatuul","north / south wind","","Puhub jahe põhjatuul.","A cool north wind is blowing."],
+["pilves selgimistega","cloudy with clear spells","",null,null],
+["vahelduv pilvisus","variable cloud","",null,null],
+["sademeteta","without precipitation","",null,null],
+["äike","thunderstorm","äike, äikese, äikest",null,null],
+["koerailm","dog's weather (terrible weather)","",null,null]
+],
+phrasesAdd:[["Ega sa ei tea, mis ilma homseks lubati?","You don't know what weather they forecast for tomorrow?"],["Homseks lubati lund ja 15 kraadi külma.","Snow and minus 15 were forecast for tomorrow."],["Väljas on udu — olge ettevaatlikud!","It's foggy outside — be careful!"],["Taevas on pilves, varsti hakkab sadama.","It's cloudy, it'll start raining soon."]],
+reply:[["Väljas sajab lund!",["Lähme suusatama!","Lähme päevitama!","Lähme ujuma!"],0],["Täna on nii päikesepaisteline!",["Lähme randa!","Võta vihmavari!","Pane kindad kätte!"],0],["Väljas on väga udune.",["Kui sa sõidad autoga, ole ettevaatlik!","Võta päikeseprillid!","Lähme päevitama!"],0]],
+odd:[[["udune","selge","tormine","tuul"],3,"tuul is a noun, the others are adjectives"]],
+tr:[["Kohvikus joovad inimesed kohvi. (→ impersonal)","Kohvikus juuakse kohvi.","-takse/-dakse","Coffee is drunk in the café."],["Eile müüsid nad turul kala. (→ impersonal past)","Eile müüdi turul kala.","-ti/-di","Fish was sold at the market yesterday."],["Selles poes ei müü nad õlut. (→ impersonal)","Selles poes ei müüda õlut.","ei + -ta/-da","Beer isn't sold in this shop."],["Tunnis nad rääkisid loodusest. (→ impersonal past)","Tunnis räägiti loodusest.","-ti","Nature was discussed in class."]],
+talk:[["Milline ilm täna on?","Täna on pilves ja puhub külm tuul. Vihma ei saja."],["Mis ilma homseks lubati?","Homseks lubati …"],["Sa oled puhkusel. Helista sõbrale ja räägi ilmast.","Tere! Ma olen Alpides. Ilm on suurepärane — päike paistab ja lund on palju!"]],
+read:{title:"Ilmateade", text:"Homme on Eestis pilves selgimistega ilm. Hommikul on kohati udu. Päeval sajab mitmel pool lund, saartel tuiskab. Puhub tugev põhjatuul 6–12 m/s. Õhutemperatuur on öösel –8 kuni –12, päeval –3 kuni –6 kraadi. Ülehomme on vahelduva pilvisusega ja sademeteta.",
+en:"Tomorrow in Estonia: cloudy with clear spells. In the morning there's fog in places. During the day it'll snow in many places, with blizzards on the islands. A strong north wind of 6–12 m/s. Night temperature –8 to –12, day –3 to –6. The day after tomorrow: variable cloud and dry.",
+qs:[["Where will there be a blizzard?",["on the islands","in Tallinn","nowhere"],0],["What wind?",["strong north wind","weak south wind","no wind"],0],["The day after tomorrow?",["variable cloud, dry","heavy snow","rain"],0]]}
+});
+
+X("a2-11", {
+src:["Tere jälle! VIII","Teach Yourself unit 5","E nagu Eesti pp. 45–60, 100–106"],
+vocabAdd:[
+["ametikoht","position, post","",
+"Kui kaua te olete sellel ametikohal töötanud?","How long have you worked in this position?"],
+["seisnema","to consist (in)","seisnema, seisneda, seisneb","Milles teie töö seisneb?","What does your work consist of?"],
+["suhtlema","to communicate","suhtlema, suhelda, suhtlen","Kellega te tööl kõige rohkem suhtlete?","Who do you communicate with most at work?"],
+["kohusetundlik","conscientious","",null,null],
+["tähelepanelik","attentive","",null,null],
+["enesekindel","self-confident","",null,null],
+["põhiharidus","basic education","",null,null],
+["kutseharidus","vocational education","",null,null],
+["kõrgharidus","higher education","",null,null],
+["õppeasutus","educational institution","",null,null],
+["FIE","sole trader (füüsilisest isikust ettevõtja)","",null,null],
+["OÜ / AS","private limited / public limited company","",null,null],
+["MTÜ","non-profit (mittetulundusühing)","",null,null],
+["ülemus","boss","",
+"Kas teil on range ülemus?","Do you have a strict boss?"],
+["palgasoov","salary expectation","",null,null],
+["töötukassa","unemployment insurance fund","",null,null],
+["ühendust võtma","to get in touch","","Võtame teiega kindlasti ühendust.","We'll definitely get in touch with you."],
+["kandidaat","candidate","kandidaat, kandidaadi, kandidaati",null,null]
+],
+phrasesAdd:[["Milles teie töö seisneb?","What does your work involve?"],["Mis õppeasutuse te olete lõpetanud?","Which school/university did you graduate from?"],["Miks just teie sobiksite sellele ametikohale?","Why exactly would you suit this position?"],["Kellena te kujutate ennast ette kolme aasta pärast?","Where do you see yourself in three years?"],["Äkki te soovite midagi küsida või lisada?","Would you like to ask or add anything?"],["Mis kell töö algab ja lõpeb?","What time does work start and finish?"],["Sa ei kujuta ette, keda ma täna nägin!","You can't imagine who I saw today!"]],
+reply:[["Milles teie töö seisneb?",["Ma planeerin e-posti kampaaniaid ja analüüsin tulemusi.","Ma töötan.","Töö on hea."],0],["Miks just teie sobiksite sellele ametikohale?",["Mul on viie aasta kogemus ja ma olen kohusetundlik.","Ma tahan palka.","Ametikoht on vaba."],0],["Äkki te soovite midagi küsida?",["Jah — mitu vaba päeva on nädalas?","Ei, aitäh, head aega.","Jah, ma soovin."],0]],
+qw:[["Marina töötab *raamatupidajana*.","Kellena Marina töötab?",["Kus Marina töötab?","Kellega Marina töötab?"]],["Ta töötab *keelekeskuses*.","Kus ta töötab?",["Kellena ta töötab?","Kuhu ta läheb?"]]],
+tf:[["FIE on suur aktsiaselts.",false,"FIE = sole trader"],["MTÜ on mittetulundusühing.",true,"MTÜ = non-profit association"]],
+write:[{task:"E-mail your Estonian teacher: you changed jobs. Why, where the new job is and how you like it.",model:"Tere, õpetaja!\n\nMul on uudis: ma vahetasin töökohta. Vana töö oli huvitav, aga palk oli väike ja kontor oli kodust kaugel. Nüüd töötan turundusspetsialistina ühes IT-firmas kesklinnas. Kolleegid on toredad ja tööaeg on paindlik. Mulle meeldib uus töö väga!\n\nParimate soovidega\nElshan",check:["vahetasin","töötan","sest|aga","meeldib"]}],
+talk:[["Kellena ja kus te töötate? Kui kaua?","Ma töötan turundusspetsialistina. Olen sellel ametikohal töötanud …"],["Mis haridus teil on?","Mul on kõrgharidus."],["Milline peab olema hea õpetaja / arst?","Hea arst peab olema tähelepanelik, rahulik ja kohusetundlik."],["Mis on teie unistuste töö?","Minu unistuste töö on …, sest …"]]
+});
+
+X("a2-12", {
+src:["Teach Yourself unit 14","E nagu Eesti pp. 107–113","Tere! ch. 11–12"],
+phrasesAdd:[["Vabandage, kas te teate, kus siin on lähim apteek?","Excuse me, do you know where the nearest pharmacy is?"],["Minge nendest majadest mööda.","Go past those buildings."],["Kas see peatus on Kaubamaja?","Is this stop Kaubamaja?"],["Mitmes peatus see on?","Which stop is it (counting)?"]],
+reply:[["Vabandage, kus on lähim bussipeatus?",["Minge otse ja siis teisest ristmikust vasakule.","Bussipeatus on peatus.","Ma lähen bussiga."],0]],
+talk:[["Seleta, kuidas sinu kodust jõuda lähima poeni.","Lähed majast välja, keerad paremale, lähed otse umbes 200 meetrit ja pood on vasakul pool."]]
+});
+
 // Original practice material in the format of the Harno A2 exam (reading, listening, writing, speaking).
 EXAM = {
 reading:[
@@ -2501,6 +3386,16 @@ window.__EXAM=EXAM;
 <script>{
 /* ---------- data ---------- */
 const UNITS = window.__UNITS;
+(window.__X || []).forEach(([id, x]) => {
+  const u = UNITS.find(v => v.id === id); if (!u) return;
+  const have = new Set(u.vocab.map(r => r[0].toLowerCase()));
+  (x.vocabAdd || []).forEach(r => { if (!have.has(r[0].toLowerCase())) { have.add(r[0].toLowerCase()); u.vocab.push(r); } });
+  const hp = new Set((u.phrases || []).map(r => r[0])); u.phrases = u.phrases || [];
+  (x.phrasesAdd || []).forEach(r => { if (!hp.has(r[0])) u.phrases.push(r); });
+  (x.grammarAdd || []).forEach(g => { if (!u.grammar.some(h => h.id === g.id)) u.grammar.push(g); });
+  ["src", "title", "en"].forEach(k => { if (x[k]) u[k] = x[k]; });
+  u.book = Object.assign(u.book || {}, x);
+});
 const UMAP = Object.fromEntries(UNITS.map(u => [u.id, u]));
 const LEVELS = ["A1", "A2"];
 const DAY = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
@@ -2531,6 +3426,9 @@ function lessonsOf(u) {
   });
   if (u.grammar.length < 2) L.push({ id: "w2", type: "words", title: "Words 2", sub: `${u.vocab.length - half} words`, keys: vocabKeys(u).slice(half) });
   L.push({ id: "dlg", type: "dialogue", title: "Dialogue & phrases", sub: u.dialogue.title });
+  const b = u.book || {};
+  if (bookPractice(u).length) L.push({ id: "bk", type: "book", title: "Workbook practice", sub: "Questions, replies, transformations — exercise types from the books" });
+  if (b.read || b.write || b.form || (b.talk || []).length) L.push({ id: "rws", type: "rws", title: "Read, write & speak", sub: [b.read && "reading", b.write && "writing", b.form && "form", b.talk && "speaking"].filter(Boolean).join(" · ") });
   L.push({ id: "test", type: "test", title: "Unit test", sub: "Pass with 80% · or test out" });
   return L;
 }
@@ -2645,6 +3543,21 @@ function srsExercise(k) {
   return typeFor(it);
 }
 
+const TF = ["Õige (true)", "Vale (false)"];
+function bookPractice(u) {
+  const b = u.book || {}, Q = [];
+  (b.qw || []).forEach(([s, a, w]) => Q.push({ t: "mcq", kind: "Which question asks about the bold part?", html: esc(s).replace(/\*([^*]+)\*/g, "<b class=\"hl\">$1</b>"), options: shuffle([a, ...w]), answer: a }));
+  (b.reply || []).forEach(([q, o, c]) => Q.push({ t: "mcq", kind: "Choose the right reply", prompt: "— " + q, say: q, options: shuffle(o), answer: o[c] }));
+  (b.signs || []).length > 3 && pick(b.signs, 4).forEach(([et, en]) => Q.push({ t: "mcq", kind: "What does this sign mean?", html: `<span class="sign">${esc(et)}</span>`, options: shuffle([en, ...pick(b.signs.filter(x => x[1] !== en), 3).map(x => x[1])]), answer: en }));
+  (b.odd || []).forEach(([w, i, why]) => Q.push({ t: "mcq", kind: "Odd one out — which word doesn't belong?", prompt: w.join(" · "), options: shuffle(w), answer: w[i], note: why }));
+  (b.tf || []).forEach(([s, v, why]) => Q.push({ t: "mcq", kind: "True or false? (õige või vale)", prompt: s, say: s, options: TF, answer: TF[v ? 0 : 1], note: why }));
+  (b.match || []).forEach(([l, r]) => Q.push({ t: "mcq", kind: (b.match[0][1].length < 8 && !b.match[0][1].includes(" ")) ? "Which part completes the word?" : "Match: which goes with it?", prompt: l + " + ?", options: shuffle([r, ...pick(b.match.filter(x => x[1] !== r), 3).map(x => x[1])]), answer: r, note: `${l} + ${r}` }));
+  (b.scramble || []).forEach(w => { let s; do s = shuffle(w.split("")).join(""); while (s === w && w.length > 2); Q.push({ t: "type", kind: "Unscramble the word", prompt: s.split("").join(" "), answers: [w] }); });
+  (b.tr || []).forEach(([src, ans, ins, en]) => Q.push({ t: "type", kind: "Change the sentence", prompt: src, hint: ins, after: en, answers: ans.split("|") }));
+  (b.qbuild || []).forEach(([ws, a]) => Q.push({ t: "type", kind: "Make a question from these words", prompt: ws.join(" · "), hint: "change the forms as needed", answers: [a] }));
+  if (b.order) Q.push({ t: "tiles", block: true, kind: b.order.title, en: "Tap the steps in the right order", tiles: shuffle(b.order.steps), words: b.order.steps, et: b.order.steps.join(" → "), cmp: true });
+  return Q;
+}
 function buildLesson(u, L) {
   const Q = [];
   if (L.type === "words") {
@@ -2668,6 +3581,14 @@ function buildLesson(u, L) {
     phraseKeys(u).forEach(k => Q.push({ t: "learn", key: k }));
     phraseKeys(u).forEach(k => Q.push(mcFor(item(k), "et")));
     shuffle(u.dialogue.lines).map(l => tilesFor(l[1], l[2], u)).filter(Boolean).slice(0, 2).forEach(t => Q.push(t));
+  } else if (L.type === "book") {
+    bookPractice(u).forEach(e => Q.push(e));
+  } else if (L.type === "rws") {
+    const b = u.book;
+    if (b.read) { Q.push({ t: "read", title: b.read.title, text: b.read.text, en: b.read.en || "" }); b.read.qs.forEach(q => Q.push({ t: "mcq", kind: "Reading — " + b.read.title, prompt: q[0], options: shuffle(q[1]), answer: q[1][q[2]] })); }
+    (b.talk || []).forEach(([q, a]) => Q.push({ t: "talk", q, a }));
+    if (b.form) Q.push({ t: "form", title: b.form.title, fields: b.form.fields });
+    (b.write || []).forEach(w => Q.push({ t: "write", task: w.task, model: w.model, check: w.check, uid: u.id }));
   } else if (L.type === "test") {
     const vs = pick(vocabKeys(u), 5).map(item);
     vs.forEach((it, i) => Q.push(i % 2 || it.et.split(" ").length > 4 ? mcFor(it, i % 3 ? "et" : "en") : typeFor(it)));
@@ -2675,6 +3596,7 @@ function buildLesson(u, L) {
     ds.forEach(k => { const c = clozeFor(k, "type"); if (c) Q.push(c); });
     const tl = shuffle(u.vocab.filter(r => r[3]).map(r => tilesFor(r[3], r[4], u)).filter(Boolean))[0]; if (tl) Q.push(tl);
     const q = u.dialogue.qs[0]; Q.push({ t: "mcq", prompt: q[0], options: shuffle(q[1]), answer: q[1][q[2]] });
+    pick(bookPractice(u).filter(e => e.t === "mcq" || e.t === "type"), 3).forEach(e => Q.push(e));
   }
   return Q;
 }
@@ -2811,13 +3733,26 @@ function exHTML(e) {
   }
   if (e.t === "note") return `<div class="kind">Grammar</div><div class="card notes"><h2 style="margin-top:0">${esc(e.g.title)}</h2><div class="scroll">${e.g.body}</div></div><button class="btn wide" data-act="next">Practise it</button>`;
   if (e.t === "dialogue") return `<div class="kind">Dialogue — read it, listen, tap a line to see the translation</div><div class="card dlg"><h3>${esc(e.u.dialogue.title)}</h3>${dlgHTML(e.u, false)}</div><div class="row"><button class="btn ghost" data-act="showen">Show all translations</button><button class="btn" style="flex:1" data-act="next">Continue</button></div>`;
+  if (e.t === "read") return `<div class="kind">Read the text</div><div class="card dlg"><h3>${esc(e.title)} ${sayBtn(e.text)}</h3><p style="white-space:pre-line;font-size:18px;line-height:1.55">${esc(e.text)}</p>${e.en ? `<p class="small mute en" hidden style="white-space:pre-line">${esc(e.en)}</p>` : ""}</div><div class="row">${e.en ? `<button class="btn ghost" data-act="showen">Show translation</button>` : ""}<button class="btn" style="flex:1" data-act="next">Answer questions</button></div>`;
+  if (e.t === "talk") {
+    const open = P.state !== "ask";
+    return `<div class="kind">Speaking — answer out loud (in full sentences), then compare</div><div class="card"><div class="big" style="font-size:22px">${esc(e.q)} ${sayBtn(e.q)}</div>${open ? `<div class="ex"><div class="small mute">One possible answer — change it to fit your life:</div><div style="font-size:18px">${esc(e.a)} ${sayBtn(e.a)}</div></div>` : ""}</div>${open ? `<button class="btn wide" data-act="next">Continue</button>` : `<button class="btn wide" data-act="reveal">I said it — show a sample answer</button>`}`;
+  }
+  if (e.t === "form") {
+    const v = P.formv || {};
+    return `<div class="kind">${esc(e.title)}</div><div class="card form">${e.fields.map(([f, en], k) => `<label><span>${esc(f)} <small class="mute">${esc(en)}</small></span><input class="inp fld" data-fk="${k}" autocomplete="off" value="${esc(v[k] || "")}" ${P.state !== "ask" ? "disabled" : ""}></label>`).join("")}</div>${P.state === "ask" ? `<button class="btn wide" data-act="formcheck">Check</button>` : `<div class="fb ${P.result === "ok" ? "ok" : "warn"}"><div class="fbin"><h3>${P.result === "ok" ? "Väga hea!" : "Almost"}</h3><p style="margin:0">${esc(P.formmsg)}</p><button class="btn wide ok" style="margin-top:12px" data-act="next">Continue</button></div></div>`}`;
+  }
+  if (e.t === "write") {
+    const done = P.state !== "ask";
+    return `<div class="kind">Writing task</div><div class="card"><p style="font-size:18px;margin-top:0">${esc(e.task)}</p><textarea class="inp" id="wr" rows="7" placeholder="Kirjuta siia… (aim for 4–6 sentences)" ${done ? "disabled" : ""}>${esc(P.typed || (S.writing[e.uid + ":" + e.task.slice(0, 20)] || ""))}</textarea>${charBar()}${done ? `<p class="small">${e.check.map(c => `<span class="tag" style="margin:2px">${P.found.includes(c) ? "✓" : "○"} ${esc(c.split("|")[0])}</span>`).join("")}</p><div class="ex"><div class="small mute">Model answer:</div><div style="white-space:pre-line">${esc(e.model)}</div></div>` : ""}</div>${done ? `<button class="btn wide" data-act="next">Continue</button>` : `<button class="btn wide" data-act="writecheck">Compare with a model answer</button>`}`;
+  }
   let body = "";
   if (e.t === "mc" || e.t === "mcq" || e.t === "listen") {
-    const kind = e.t === "listen" ? "Listen and choose the meaning" : e.t === "mcq" ? "Dialogue question" : e.dir === "en" ? "What does this mean?" : "Choose the Estonian";
-    const promptHTML = e.t === "listen" ? `<button class="btn" data-say="${esc(e.prompt)}">▶ Play</button>` : `<div class="big">${esc(e.prompt)} ${e.say ? sayBtn(e.say) : ""}</div>`;
+    const kind = e.kind || (e.t === "listen" ? "Listen and choose the meaning" : e.t === "mcq" ? "Dialogue question" : e.dir === "en" ? "What does this mean?" : "Choose the Estonian");
+    const promptHTML = e.t === "listen" ? `<button class="btn" data-say="${esc(e.prompt)}">▶ Play</button>` : `<div class="big">${e.html || esc(e.prompt)} ${e.say ? sayBtn(e.say) : ""}</div>`;
     body = `<div class="kind">${kind}</div>${promptHTML}<div class="opts">${e.options.map((o, k) => `<button class="opt ${optCls(e, o)}" data-opt="${k}" ${P.state !== "ask" ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
   } else if (e.t === "type") {
-    body = `<div class="kind">Write in Estonian</div><div class="big">${esc(e.prompt)}</div><input class="inp" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Eesti keeles…" ${P.state !== "ask" ? "disabled" : ""} value="${esc(P.typed || "")}">${charBar()}`;
+    body = `<div class="kind">${esc(e.kind || "Write in Estonian")}</div><div class="big">${esc(e.prompt)}</div>${e.hint && !test ? (P.hint || P.state !== "ask" ? `<div class="hint">Hint: ${esc(e.hint)}</div>` : `<button class="hintbtn" data-act="hint">Show hint</button>`) : ""}<input class="inp" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Eesti keeles…" ${P.state !== "ask" ? "disabled" : ""} value="${esc(P.typed || "")}">${charBar()}`;
   } else if (e.t === "cloze") {
     const [sent, , hint, en] = e.d; const parts = sent.split(/_{3}(?:\s_{3})*/);
     const capA = parts[0] === "" ? e.answer.charAt(0).toUpperCase() + e.answer.slice(1) : e.answer;
@@ -2827,7 +3762,7 @@ function exHTML(e) {
     else body += `<input class="inp" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the missing word(s)" ${P.state !== "ask" ? "disabled" : ""} value="${esc(P.typed || "")}">${charBar()}`;
   } else if (e.t === "tiles") {
     const ch = P.tiles || [];
-    body = `<div class="kind">Build the sentence in Estonian</div><div class="big" style="font-size:22px">${esc(e.en)}</div><div class="tiles" id="built">${ch.map((ti, k) => `<button class="tl" data-un="${k}">${esc(e.tiles[ti])}</button>`).join("")}</div><div class="tiles pool">${e.tiles.map((w, k) => `<button class="tl ${ch.includes(k) ? "used" : ""}" data-tile="${k}">${esc(w)}</button>`).join("")}</div>`;
+    body = `<div class="kind">${esc(e.kind || "Build the sentence in Estonian")}</div><div class="big" style="font-size:22px">${esc(e.en)}</div><div class="tiles ${e.block ? "block" : ""}" id="built">${ch.map((ti, k) => `<button class="tl" data-un="${k}">${esc(e.tiles[ti])}</button>`).join("")}</div><div class="tiles pool ${e.block ? "block" : ""}">${e.tiles.map((w, k) => `<button class="tl ${ch.includes(k) ? "used" : ""}" data-tile="${k}">${esc(w)}</button>`).join("")}</div>`;
   }
   return body + fbHTML(e);
 }
@@ -2845,13 +3780,15 @@ function fbHTML(e) {
   const r = P.result, correct = e.t === "tiles" ? e.et : (e.answers ? e.answers[0] : e.answer);
   const it = e.key && item(e.key);
   const extra = it && it.t !== "g" ? `<p class="small" style="margin:4px 0 0">${esc(it.et)} — ${esc(it.en)}${it.forms ? ` · <span class="mute">${esc(it.forms)}</span>` : ""}</p>` : e.t === "cloze" ? `<p class="small" style="margin:4px 0 0">${esc(e.d[0].replace(/_{3}(?:\s_{3})*/, e.answer).replace(/\s*\([^)]*\)\s*$/, ""))}</p>` : "";
+  const more = (e.note ? `<p class="small" style="margin:4px 0 0">${esc(e.note)}</p>` : "") + (e.after ? `<p class="small" style="margin:4px 0 0">${esc(e.after)}</p>` : "");
   const title = r === "ok" ? "Õige! Correct" : r === "almost" ? "Almost — check the letters" : "Not quite";
-  return `<div class="fb ${r === "ok" ? "ok" : r === "almost" ? "warn" : "bad"}"><div class="fbin"><h3>${title}</h3>${r !== "ok" ? `<p style="margin:0">Correct answer: <b>${esc(correct)}</b> ${sayBtn(correct)}</p>` : ""}${extra}<button class="btn wide ${r === "bad" ? "bad" : "ok"}" style="margin-top:12px" data-act="next">Continue</button></div></div>`;
+  return `<div class="fb ${r === "ok" ? "ok" : r === "almost" ? "warn" : "bad"}"><div class="fbin"><h3>${title}</h3>${r !== "ok" ? `<p style="margin:0">Correct answer: <b>${esc(correct)}</b> ${sayBtn(correct)}</p>` : ""}${extra}${more}<button class="btn wide ${r === "bad" ? "bad" : "ok"}" style="margin-top:12px" data-act="next">Continue</button></div></div>`;
 }
 function doCheck(skip) {
   const e = P.q[P.i]; let r;
   if (skip) r = "bad";
   else if (e.t === "type" || (e.t === "cloze" && e.mode === "type")) { const v = ($("#ans") || {}).value || ""; P.typed = v; r = check(v, e.answers); }
+  else if (e.t === "tiles" && e.cmp) { r = (P.tiles || []).map(k => e.tiles[k]).join("\n") === e.words.join("\n") ? "ok" : "bad"; }
   else if (e.t === "tiles") { const s = (P.tiles || []).map(k => e.tiles[k]).join(" "); r = check(s, [e.words.join(" ")]); }
   else r = norm(P.sel) === norm(e.answer) ? "ok" : "bad";
   P.result = r; P.state = "shown"; const good = r !== "bad";
@@ -2866,7 +3803,7 @@ function doCheck(skip) {
 function advance() {
   const e = P.q[P.i];
   if (e && e.t === "learn") { srsAdd(e.key, 1); }
-  P.i++; P.hint = false; P.state = "ask"; P.sel = null; P.typed = ""; P.tiles = []; P.result = null; persist(); render();
+  P.i++; P.hint = false; P.state = "ask"; P.sel = null; P.typed = ""; P.tiles = []; P.result = null; P.formv = {}; P.found = []; persist(); render();
   const inp = $("#ans"); if (inp) inp.focus();
 }
 function vDone() {
@@ -2939,7 +3876,7 @@ document.addEventListener("click", ev => {
   if (d.listen != null) { const r = window.__EXAM.listening[+d.listen]; if (tts) { tts.speak(r.lines.map((l, i) => ({ text: l[1], voice: ["buttery", "airy", "glassy", "rounded"][i % 2 ? 1 : 0], language: "et" }))).catch(() => { }); } else speak(r.lines.map(l => l[1]).join(" ")); return; }
   if (d.eq) { const [id, j, k] = d.eq.split("|"); const E = window.__EXAM; const set = id[0] === "r" ? E.reading : E.listening; const q = set[+id.slice(1)].qs[+j]; const box = b.parentElement; box.querySelectorAll(".opt").forEach((o, i) => { o.disabled = true; if (i === q[2]) o.classList.add("right"); else if (i === +k) o.classList.add("wrong"); }); if (+k === q[2]) addXP(5); return; }
   if (d.timer != null) { const el = $("#tm" + d.timer); let s = 60; clearInterval(b._t); el.textContent = "60s"; b._t = setInterval(() => { s--; el.textContent = s > 0 ? s + "s" : "Time!"; if (s <= 0) clearInterval(b._t); }, 1000); return; }
-  if (d.ch) { const i = $("#ans"); if (i) { const p = i.selectionStart ?? i.value.length; i.value = i.value.slice(0, p) + d.ch + i.value.slice(i.selectionEnd ?? p); i.focus(); i.setSelectionRange(p + 1, p + 1); } return; }
+  if (d.ch) { const i = $("#ans") || $("#wr"); if (i) { const p = i.selectionStart ?? i.value.length; i.value = i.value.slice(0, p) + d.ch + i.value.slice(i.selectionEnd ?? p); i.focus(); i.setSelectionRange(p + 1, p + 1); } return; }
   if (P && view.name === "player") {
     const e = P.q[P.i];
     if (d.opt != null && P.state === "ask") { P.sel = e.options[+d.opt]; render(); return; }
@@ -2950,6 +3887,17 @@ document.addEventListener("click", ev => {
     case "next": advance(); break;
     case "hint": { P.hint = true; const v = ($("#ans") || {}).value; if (v != null) P.typed = v; render(); const i = $("#ans"); if (i) i.focus(); break; }
     case "check": doCheck(false); break;
+    case "reveal": P.state = "shown"; P.xp += 5; addXP(5); persist(); render(); break;
+    case "formcheck": {
+      const e = P.q[P.i], v = {}; document.querySelectorAll(".fld").forEach(x => v[x.dataset.fk] = x.value.trim()); P.formv = v;
+      const vals = Object.values(v), empty = e.fields.length - vals.filter(Boolean).length, lower = vals.some(x => /[a-zõäöüšž]/.test(x) && !/@/.test(x));
+      P.result = !empty && !lower ? "ok" : "warn";
+      P.formmsg = empty ? `${empty} field(s) still empty — on a real form every field counts.` : lower ? "Täitke trükitähtedega! Forms in Estonia often ask for BLOCK CAPITALS (e-mail can stay lowercase)." : "All fields filled in, in capitals. Exactly how an Estonian form wants it.";
+      P.state = "shown"; P.total++; if (P.result === "ok") { P.right++; P.xp += 10; addXP(10); } persist(); render(); break; }
+    case "writecheck": {
+      const e = P.q[P.i], t = ($("#wr") || {}).value || ""; P.typed = t; S.writing[e.uid + ":" + e.task.slice(0, 20)] = t;
+      const n = norm(t); P.found = e.check.filter(c => c.split("|").some(w => n.includes(norm(w))));
+      P.state = "shown"; const x = Math.min(20, 5 + P.found.length * 4 + Math.min(5, Math.floor(t.split(/\s+/).length / 10))); P.xp += x; addXP(x); save(); persist(); render(); break; }
     case "skip": doCheck(true); break;
     case "showen": document.querySelectorAll(".dlg .en").forEach(x => x.hidden = false); break;
     case "quit": P = null; go(view.unit ? "unit" : "home"); break;
