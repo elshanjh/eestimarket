@@ -11,6 +11,76 @@ const UNITS = window.__UNITS;
   ["src", "title", "en"].forEach(k => { if (x[k]) u[k] = x[k]; });
   u.book = Object.assign(u.book || {}, x);
 });
+UNITS.forEach(u => { u.dialogues = [u.dialogue, ...(window.__D || []).filter(d => d[0] === u.id).map(d => d[1])]; });
+
+/* ---------- tap-a-word dictionary ---------- */
+const LEXM = new Map(), STEM = new Map(), VSTEM = new Map();
+const FUNC = { ma: "I", mina: "I", sa: "you", sina: "you", ta: "he / she", tema: "he / she", me: "we", meie: "we", te: "you (plural / polite)", teie: "you (plural / polite)", nad: "they", nemad: "they", mu: "my", minu: "my, of me", su: "your", sinu: "your", tema: "he / she; his / her", meie: "we; our", teie: "you; your", nende: "their", mul: "I have (at me)", minul: "I have", sul: "you have", sinul: "you have", tal: "he/she has", temal: "he/she has", meil: "we have", teil: "you have", neil: "they have", mulle: "to me", sulle: "to you", talle: "to him / her", meile: "to us", teile: "to you", neile: "to them", mind: "me", sind: "you", teda: "him / her", meid: "us", teid: "you", neid: "them", minust: "from / about me", sinust: "from / about you", temast: "from / about him / her", minuga: "with me", sinuga: "with you", temaga: "with him / her", ja: "and", ning: "and", aga: "but", või: "or", et: "that (conjunction)", kui: "when; if; how (+adj); than", sest: "because", siis: "then", ka: "also, too", ei: "not, no", pole: "isn't (= ei ole)", jah: "yes", on: "is, are", ole: "be (ei ole = isn't)", oli: "was", olid: "were", olin: "I was", olnud: "been", see: "this, it", need: "these", selle: "this (gen.)", seda: "this, it (part.)", seal: "there", siin: "here", sinna: "(to) there", siia: "(to) here", kes: "who", mis: "what", kus: "where", kuhu: "where to", kust: "where from", millal: "when", miks: "why", kuidas: "how", kas: "question word (yes/no question)", kelle: "whose", keda: "whom", mida: "what (part.)", mitu: "how many", palju: "a lot, much", väga: "very", natuke: "a little", veel: "still, more, else", juba: "already", ainult: "only", ka: "also", kõik: "everything, all", iga: "every", oma: "own", ise: "oneself", nii: "so", ju: "after all, you know", küll: "indeed", vist: "probably", isegi: "even", ära: "don't (sa); away/off (particle)", ärge: "don't (te)", ilma: "without", koos: "together", pärast: "after", enne: "before", kuni: "until", ilma: "without", tagasi: "back", edasi: "forward, on", kokku: "together, in total", üles: "up", alla: "down", sisse: "in", välja: "out", läbi: "through, over" };
+function lexAdd(word, base, en) { word = word.toLowerCase(); if (word && !LEXM.has(word)) LEXM.set(word, { base, en }); }
+function lexEntry(et, forms, en) {
+  et.split("/").map(x => x.trim().toLowerCase()).filter(Boolean).forEach(w => {
+    const base = w.replace(/\s*\(.*?\)/g, "").trim(); if (!base) return;
+    lexAdd(base, base, en);
+    const f = (forms || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
+    if (base.includes(" ")) { base.split(" ").forEach(x => { if (x.length > 3 && !LEXM.has(x)) lexAdd(x, base, en + " (part of: " + base + ")"); }); return; }
+    if (/m[a]$/.test(base) && f.length >= 3 && /(da|ta|a)$/.test(f[1])) {      // verb: ma, da, I-form
+      const pres = f[2].replace(/n$/, ""), mast = base.slice(0, -2), dast = f[1].replace(/(da|ta|a)$/, "");
+      f.forEach(x => lexAdd(x, base, en));
+      VSTEM.set(pres, { base, en }); VSTEM.set(mast, { base, en }); if (dast) VSTEM.set(dast, { base, en });
+    } else { f.forEach(x => lexAdd(x, base, en)); [base, f[1], f[2]].filter(Boolean).forEach(x => { if (!STEM.has(x)) STEM.set(x, { base, en }); }); }
+  });
+}
+UNITS.forEach(u => u.vocab.forEach(r => lexEntry(r[0], r[2], r[1])));
+(window.__LEX || []).forEach(r => lexEntry(r[0], r[1], r[2]));
+Object.entries(FUNC).forEach(([w, en]) => lexAdd(w, w, en));
+const IRR = { minema: "lähen läheb lähed läheme lähete lähevad lähme läks läksin läksid läksime läksite mine minge läinud mindi", tegema: "teen teeb teed teeme teete teevad tegin tegi tegid tegime tegite teinud tehakse tehti tehtud tee tehke teeks", nägema: "näen näeb näed näeme näete näevad nägin nägi nägid nägime näinud nähakse nähti näha", olema: "olen oled oleme olete olin olime olite oleks oleksin olla olge", tulema: "tulen tuleb tuled tuleme tulete tulevad tulin tuli tulid tulime tulnud tullakse tule tulge tulla", sööma: "söön sööb sööme sõin sõi sõid sõime söönud süüakse söödi süüa", jooma: "joon joob joome jõin jõi jõid jõime joonud juuakse joodi juua", panema: "panen paneb pani panin pannud pane pange panna", pidama: "pean peab peame peate peavad pidin pidi pidid pidanud pidi", võtma: "võtan võtab võtsin võttis võtnud võta võtke võtta", jääma: "jään jääb jäin jäi jäänud jää jääge jääda", saama: "saan saab saad saame saate saavad sain sai saanud saaks saaksin saada", käima: "käin käib käisin käis käinud käi käige käia" };
+Object.entries(IRR).forEach(([b, fs]) => { const h = LEXM.get(b); if (h) fs.split(" ").forEach(f => lexAdd(f, b, h.en)); });
+const PLACES = { tallinn: "Tallinn (capital of Estonia)", tartu: "Tartu (city)", pärnu: "Pärnu (city)", narva: "Narva (city)", haapsalu: "Haapsalu (town)", eesti: "Estonia; Estonian", soome: "Finland; Finnish", läti: "Latvia", leedu: "Lithuania", rootsi: "Sweden", saksamaa: "Germany", venemaa: "Russia", türgi: "Turkey; Turkish", aserbaidžaan: "Azerbaijan", istanbul: "Istanbul", ankara: "Ankara", baku: "Baku", itaalia: "Italy", inglismaa: "England", kristiine: "Kristiine (district of Tallinn)", lasnamäe: "Lasnamäe (district of Tallinn)", saaremaa: "Saaremaa (island)", hiiumaa: "Hiiumaa (island)" };
+Object.entries(PLACES).forEach(([w, en]) => { lexAdd(w, w, en); if (!STEM.has(w)) STEM.set(w, { base: w, en }); });
+Object.entries({ oi: "oh!", aa: "ah!", super: "super, great", eriti: "especially", sel: "this (short for selle)", sellel: "on this", selles: "in this", sellest: "about / from this", sellele: "to this", homseks: "for tomorrow", homseni: "until tomorrow", end: "oneself (= ennast)", ennast: "oneself", majja: "into the house (maja)" }).forEach(([w, en]) => lexAdd(w, w, en));
+const NEND = ["iti", "ti", "dega", "tega", "desse", "tesse", "dest", "test", "dele", "tele", "delt", "telt", "del", "tel", "des", "tes", "deks", "teks", "deni", "teni", "dena", "tena", "deta", "teta", "sse", "ga", "ta", "ks", "ni", "na", "st", "lt", "le", "de", "te", "id", "s", "l", "d", "i", ""];
+const VEND = ["ksime", "ksite", "ksid", "ksin", "sime", "site", "takse", "dakse", "tud", "dud", "nud", "mata", "mast", "mas", "mine", "vad", "sid", "sin", "ksin", "ks", "me", "te", "ma", "is", "ti", "di", "n", "d", "b", "s", "ge", "ke", "da", "ta", ""];
+function lookup(w) {
+  w = w.toLowerCase(); if (LEXM.has(w)) return LEXM.get(w);
+  for (const e of NEND) if (w.endsWith(e) && w.length - e.length >= 2) { const st = w.slice(0, w.length - e.length); const h = STEM.get(st) || (e && LEXM.get(st)); if (h) return { ...h, form: true }; }
+  for (const e of NEND) if (w.endsWith(e) && w.length - e.length >= 4) { const st = w.slice(0, w.length - e.length); if (/[aeiu]$/.test(st)) { const h = LEXM.get(st.slice(0, -1)) || STEM.get(st.slice(0, -1)); if (h) return { ...h, form: true }; } }
+  for (const c of ["m", "ma", "mad", "mat", "maid", "mate", "mal", "mas", "mast", "maks"]) if (w.endsWith(c) && w.length > c.length + 3) { const st = w.slice(0, -c.length); const h = STEM.get(st) || STEM.get(st.replace(/e$/, "a")) || STEM.get(st.replace(/e$/, "")); if (h) return { ...h, form: true, en: h.en + " (comparative: more …)" }; }
+  for (const e of VEND) if (w.endsWith(e) && w.length - e.length >= 2) { const h = VSTEM.get(w.slice(0, w.length - e.length)); if (h) return { ...h, form: true }; }
+  const p = w.split("-"); if (p.length > 1) return lookup(p[p.length - 1]);
+  return null;
+}
+const WORD_RE = /[A-Za-zÕÄÖÜŠŽõäöüšž]+(?:-[A-Za-zÕÄÖÜŠŽõäöüšž]+)*/g;
+function wrapWords(root) {
+  root.querySelectorAll(".tw").forEach(el => {
+    const sel = el.dataset.twsel; const scopes = sel ? el.querySelectorAll(sel) : [el];
+    scopes.forEach(sc => {
+      const tw = document.createTreeWalker(sc, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("button,.en,.w,input,textarea,summary,.sp") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+      const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
+      nodes.forEach(n => {
+        const t = n.nodeValue; if (!WORD_RE.test(t)) return; WORD_RE.lastIndex = 0;
+        const frag = document.createDocumentFragment(); let last = 0, m;
+        while ((m = WORD_RE.exec(t))) {
+          const hit = lookup(m[0]); if (!hit) continue;
+          frag.append(t.slice(last, m.index)); const sp = document.createElement("span"); sp.className = "w"; sp.textContent = m[0]; frag.append(sp); last = m.index + m[0].length;
+        }
+        if (last) { frag.append(t.slice(last)); n.replaceWith(frag); }
+      });
+    });
+  });
+}
+function wordPop(sp) {
+  closePop(); const w = sp.textContent, h = lookup(w); if (!h) return;
+  const d = document.createElement("div"); d.className = "wpop";
+  d.innerHTML = `<b>${esc(w)}</b>${h.form || h.base !== w.toLowerCase() ? ` <span class="mute small">← ${esc(h.base)}</span>` : ""}<div>${esc(h.en)}</div><button class="say" data-say="${esc(w)}" aria-label="Listen">🔊</button>`;
+  document.body.append(d); sp.classList.add("on");
+  const r = sp.getBoundingClientRect(), pw = d.offsetWidth;
+  d.style.left = Math.max(8, Math.min(innerWidth - pw - 8, r.left + r.width / 2 - pw / 2)) + "px";
+  d.style.top = (r.top + scrollY - d.offsetHeight - 8 < scrollY + 4 ? r.bottom + scrollY + 8 : r.top + scrollY - d.offsetHeight - 8) + "px";
+}
+function closePop() { document.querySelectorAll(".wpop").forEach(x => x.remove()); document.querySelectorAll(".w.on").forEach(x => x.classList.remove("on")); }
+document.addEventListener("click", ev => { const sp = ev.target.closest(".w"); if (sp) { ev.stopPropagation(); wordPop(sp); } else if (!ev.target.closest(".wpop")) closePop(); }, true);
+addEventListener("scroll", closePop, { passive: true });
+window.__dbg = { UNITS, lookup, WORD_RE };
 const UMAP = Object.fromEntries(UNITS.map(u => [u.id, u]));
 const LEVELS = ["A1", "A2"];
 const DAY = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
@@ -216,6 +286,46 @@ function buildLesson(u, L) {
   return Q;
 }
 
+/* ---------- role-play ---------- */
+function rpNames() {
+  const all = Object.keys((store.all && store.all.profiles) || {}), me = store.profile || "Person 1";
+  return [me, all.find(n => n !== me) || "Partner"];
+}
+function rpOpen(uid, k) {
+  const u = UMAP[uid], d = u.dialogues[k], sp = [...new Set(d.lines.map(l => l[0]))], assign = {};
+  const nm = rpNames(); let n = 0;
+  sp.forEach(x => { const j = nm.indexOf(x); assign[x] = j >= 0 ? j : -1; });
+  sp.forEach(x => { if (assign[x] < 0) { const used = sp.filter(y => assign[y] >= 0).map(y => assign[y]); assign[x] = used.length === 1 ? 1 - used[0] : (n++) % 2; } });
+  P = null; view = { ...view, name: "rp", unit: uid, rp: { uid, k, assign, mode: "read", i: -1, show: false } }; render(); scrollTo(0, 0);
+}
+function vRp() {
+  const r = view.rp, u = UMAP[r.uid], d = u.dialogues[r.k], names = rpNames(), sp = [...new Set(d.lines.map(l => l[0]))];
+  const back = `<button class="btn ghost" data-act="rpback" style="min-height:40px">← ${r.i < 0 ? esc(u.title) : "Setup"}</button>`;
+  if (r.i < 0) return `${back}<h1 style="margin-top:14px">🎭 Role-play</h1>
+  <p class="mute">Two people, one screen: each reads their own character out loud. Pass the phone or sit side by side.</p>
+  <div class="card"><h3 style="margin-top:0">1 · Choose a dialogue</h3><div class="seg" style="margin:0">${u.dialogues.map((x, k) => `<button class="${k === r.k ? "on" : ""}" data-rpk="${k}">${esc(x.title)}</button>`).join("")}</div><p class="small mute" style="margin:8px 0 0">${esc(d.en || "")}${d.en ? " · " : ""}${d.lines.length} lines</p></div>
+  <div class="card"><h3 style="margin-top:0">2 · Who reads which character?</h3>${sp.map(x => `<div class="row" style="margin:6px 0"><span><b>${esc(x)}</b> <span class="small mute">(${d.lines.filter(l => l[0] === x).length} lines)</span></span><div class="seg" style="margin:0">${names.map((n, i) => `<button class="${r.assign[x] === i ? "on" : ""}" data-rpa="${esc(x)}|${i}">${esc(n)}</button>`).join("")}</div></div>`).join("")}<button class="hintbtn" data-act="rpswap">⇄ Swap roles</button></div>
+  <div class="card"><h3 style="margin-top:0">3 · Mode</h3><div class="seg" style="margin:0"><button class="${r.mode === "read" ? "on" : ""}" data-rpm="read">Read together</button><button class="${r.mode === "practice" ? "on" : ""}" data-rpm="practice">From memory</button></div>
+  <p class="small mute" style="margin:8px 0 0">${r.mode === "read" ? "Each line appears in Estonian; the reader says it out loud. Translation is one tap away." : "You only see the English (what to say). Say it in Estonian first, then tap to check the Estonian line."}</p></div>
+  <button class="btn wide" data-act="rpgo">Start</button>`;
+  if (r.i >= d.lines.length) return `${back}<h1 style="margin-top:14px">Tubli! 🎉</h1><p class="mute">You finished “${esc(d.title)}”.</p>
+  <div class="card dlg">${dlgHTML(u, false, d)}</div>
+  <button class="btn wide" data-act="rpswapgo">⇄ Swap roles and play again</button>
+  ${u.dialogues.length > 1 ? `<button class="btn wide ghost" style="margin-top:8px" data-act="rpnextd">Next dialogue in this unit</button>` : ""}
+  <button class="btn wide ghost" style="margin-top:8px" data-go="dialogues">All dialogues</button>`;
+  const L = d.lines[r.i], who = names[r.assign[L[0]]], hide = r.mode === "practice" && !r.show;
+  const prev = d.lines.slice(Math.max(0, r.i - 3), r.i);
+  return `${back}<div class="small mute" style="margin:12px 0 6px">${esc(d.title)} · line ${r.i + 1} of ${d.lines.length}</div><div class="bar"><i style="width:${r.i / d.lines.length * 100}%"></i></div>
+  <div class="rpprev">${prev.map(l => `<div class="ln"><div><div class="sp">${esc(l[0])} · ${esc(names[r.assign[l[0]]])}</div><div class="tw">${esc(l[1])}</div></div></div>`).join("")}</div>
+  <div class="card rpline p${r.assign[L[0]]}"><div class="rpwho">${esc(who)}'s turn <span class="mute">as ${esc(L[0])}</span></div>
+  ${hide ? `<div class="small mute">Say this in Estonian:</div><div class="big" style="font-size:22px">${esc(L[2])}</div>` : `<div class="big tw" style="font-size:24px">${esc(L[1])} ${sayBtn(L[1])}</div><div class="small mute en" ${r.mode === "practice" ? "" : "hidden"}>${esc(L[2])}</div>`}</div>
+  ${hide ? `<button class="btn wide" data-act="rpshow">I said it — show the Estonian</button>` : `<div class="row">${r.mode === "read" ? `<button class="btn ghost" data-act="rpen">Translation</button>` : ""}<button class="btn" style="flex:1" data-act="rpnext">${r.i === d.lines.length - 1 ? "Finish" : `Next → ${esc(names[r.assign[d.lines[r.i + 1][0]]])}`}</button></div>`}`;
+}
+function vDialogues() {
+  return `<button class="btn ghost" data-go="home" style="min-height:40px">← Today</button><h1 style="margin-top:14px">🎭 Dialogues</h1><p class="mute">Pick a dialogue to read or act out together. Each unit has its book dialogue plus an extra one.</p>
+  ${["A1", "A2"].map(lv => `<h2>${lv}</h2>${UNITS.filter(u => u.level === lv).map(u => `<div class="card" style="padding:12px 14px"><div class="small mute">${esc(u.title)}</div>${u.dialogues.map((d, k) => `<button class="tile" style="margin-top:6px;padding:10px 12px" data-rp="${u.id}|${k}"><b>${esc(d.title)}</b> <span class="small mute">${esc(d.en || "")} · ${d.lines.length} lines</span></button>`).join("")}</div>`).join("")}`).join("")}`;
+}
+
 /* ---------- speech recognition test ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const MIC_PHRASES = [["Tere!", "Hello!"], ["Aitäh, hästi!", "Thanks, fine!"], ["Ma elan Tallinnas.", "I live in Tallinn."], ["Mul on kass, tema nimi on Agla.", "I have a cat, her name is Agla."], ["Kas kaardiga saab maksta?", "Can I pay by card?"], ["Ma õpin eesti keelt juba kolm kuud.", "I've been learning Estonian for three months."], ["Sööme õhtul köögiviljasuppi.", "We're having vegetable soup tonight."], ["Homseks lubati lund ja külma.", "Snow and frost were forecast for tomorrow."], ["Soovin aega perearsti juurde.", "I'd like an appointment with the family doctor."], ["Need saapad on mulle täpselt parajad.", "These boots fit me perfectly."]];
@@ -313,6 +423,7 @@ function vHome() {
     <button class="tile" data-act="review"><h3>Review due items</h3><p class="small mute">Spaced repetition: words and grammar you've seen come back just before you forget them.</p></button>
     <button class="tile" data-act="weak"><h3>Weak spots</h3><p class="small mute">The items you've got wrong most often.</p></button>
     <button class="tile" data-go="exam"><h3>A2 exam practice</h3><p class="small mute">Reading, listening, writing and speaking tasks in Harno's format.</p></button>
+    <button class="tile" data-go="dialogues"><h3>🎭 Role-play dialogues</h3><p class="small mute">Read the course dialogues together, one character each — or say your lines from memory.</p></button>
     <button class="tile" data-go="mic"><h3>🎤 Microphone test</h3><p class="small mute">Check whether your phone or computer understands your spoken Estonian.</p></button>
     <button class="tile" data-go="grammar"><h3>Grammar notes</h3><p class="small mute">All explanations and tables in one place, searchable.</p></button>
   </div>
@@ -337,12 +448,23 @@ function vUnit() {
   ${L.map((l, i) => { const d = S.done[u.id + ":" + l.id], r = resumeInfo(u.id, l.id); return `<button class="tile lesson" data-lesson="${l.id}" style="margin-bottom:${r ? 4 : 10}px"><span class="chk ${d ? "on" : ""}">${d ? "✓" : i + 1}</span><span><h3>${esc(l.title)}</h3><span class="small mute">${r ? `In progress · ${r.i} of ${r.q.length} done — tap to continue` : esc(l.sub)}</span>${r ? `<div class="bar"><i style="width:${r.i / r.q.length * 100}%"></i></div>` : ""}</span><span class="tag">${l.type === "test" ? "test" : l.type}</span></button>${r ? `<button class="hintbtn" style="margin:0 0 12px 56px" data-restart="${l.id}">Start this lesson over</button>` : ""}`; }).join("")}
   <h2>Unit notes</h2>
   <details class="card"><summary>Vocabulary (${u.vocab.length})</summary>${u.vocab.map(r => wordRow(r, u)).join("")}</details>
-  ${u.grammar.map(g => `<details class="card notes"><summary>${esc(g.title)}</summary><div class="scroll">${g.body}</div></details>`).join("")}
-  <details class="card dlg"><summary>Dialogue: ${esc(u.dialogue.title)}</summary>${dlgHTML(u, true)}</details>`;
+  ${u.grammar.map(g => `<details class="card notes"><summary>${esc(g.title)}</summary>${gramHTML(g)}</details>`).join("")}
+  ${u.dialogues.map((d, k) => `<details class="card dlg"><summary>Dialogue: ${esc(d.title)}</summary>${dlgHTML(u, true, d)}<button class="btn ghost" style="margin-top:8px" data-rp="${u.id}|${k}">🎭 Role-play this together</button></details>`).join("")}
+  <button class="btn wide" data-rp="${u.id}|0">🎭 Role-play the unit's dialogues</button>`;
 }
 const wordRow = (r, u) => `<div class="word"><div><b>${esc(r[0])}</b> ${sayBtn(r[0])}<div class="small">${esc(r[1])}</div>${r[2] ? `<div class="forms">${esc(r[2])}</div>` : ""}${r[3] ? `<div class="small mute"><i>${esc(r[3])}</i> — ${esc(r[4])}</div>` : ""}</div><div class="small mute">${u ? esc(u.level) : ""}</div></div>`;
-function dlgHTML(u, showEn) {
-  return u.dialogue.lines.map(l => `<div class="ln"><div><div class="sp">${esc(l[0])}</div><div>${esc(l[1])}</div><div class="en" ${showEn ? "" : "hidden"}>${esc(l[2])}</div></div>${sayBtn(l[1])}</div>`).join("");
+function gExamples(g) {
+  return (g.drills || []).map(d => {
+    const et = d[0].replace("___", d[1].split("|")[0]).replace(/\s*\([^)]*\)/g, "").replace(/\s+([.,!?])/g, "$1").trim();
+    return [et.charAt(0).toUpperCase() + et.slice(1), d[3]];
+  }).filter(x => !/[_→]/.test(x[0]));
+}
+function gramHTML(g, open) {
+  const ex = gExamples(g);
+  return `<div class="scroll tw" data-twsel="i, td, li">${g.body}</div>${ex.length ? `<details class="exlist" ${open ? "open" : ""}><summary>More examples (${ex.length})</summary>${ex.map(([et, en]) => `<div class="exi"><div class="tw">${esc(et)} ${sayBtn(et)}</div><div class="small mute">${esc(en)}</div></div>`).join("")}</details>` : ""}`;
+}
+function dlgHTML(u, showEn, dl) {
+  return (dl || u.dialogue).lines.map(l => `<div class="ln"><div><div class="sp">${esc(l[0])}</div><div class="tw">${esc(l[1])}</div><div class="en" ${showEn ? "" : "hidden"}>${esc(l[2])}</div></div>${sayBtn(l[1])}</div>`).join("");
 }
 
 function vWords() {
@@ -360,7 +482,7 @@ function vGrammar() {
   const f = q ? all.filter(x => norm(x.g.title + " " + x.g.body.replace(/<[^>]+>/g, " ")).includes(norm(q))) : all;
   return `<h1>Grammar notes</h1><p class="mute">${all.length} topics, in course order.</p>
   <input class="search" id="gq" placeholder="Search, e.g. partitive, -ga, past tense…" value="${esc(q)}" autocomplete="off">
-  ${f.map(x => `<details class="card notes"><summary>${esc(x.g.title)} <span class="tag">${esc(x.u.level)} · ${esc(x.u.title)}</span></summary><div class="scroll">${x.g.body}</div><button class="btn ghost" data-drill="${x.u.id}|${x.g.id}" style="margin-top:8px">Practise this</button></details>`).join("")}`;
+  ${f.map(x => `<details class="card notes"><summary>${esc(x.g.title)} <span class="tag">${esc(x.u.level)} · ${esc(x.u.title)}</span></summary>${gramHTML(x.g)}<button class="btn ghost" data-drill="${x.u.id}|${x.g.id}" style="margin-top:8px">Practise this</button></details>`).join("")}`;
 }
 
 /* exam */
@@ -410,11 +532,11 @@ function exHTML(e) {
   const test = P.meta.test;
   if (e.t === "learn") {
     const it = item(e.key);
-    return `<div class="kind">New ${it.t === "p" ? "phrase" : "word"}</div><div class="card learn"><div class="big">${esc(it.et)} ${sayBtn(it.et)}</div><p style="font-size:18px">${esc(it.en)}</p>${it.forms ? `<div class="forms">Forms: ${esc(it.forms)}</div>` : ""}${it.ex ? `<div class="ex"><div>${esc(it.ex)} ${sayBtn(it.ex)}</div><div class="small mute">${esc(it.exen)}</div></div>` : ""}</div><button class="btn wide" data-act="next">Got it</button>`;
+    return `<div class="kind">New ${it.t === "p" ? "phrase" : "word"}</div><div class="card learn"><div class="big">${esc(it.et)} ${sayBtn(it.et)}</div><p style="font-size:18px">${esc(it.en)}</p>${it.forms ? `<div class="forms">Forms: ${esc(it.forms)}</div>` : ""}${it.ex ? `<div class="ex"><div class="tw">${esc(it.ex)} ${sayBtn(it.ex)}</div><div class="small mute">${esc(it.exen)}</div></div>` : ""}</div><button class="btn wide" data-act="next">Got it</button>`;
   }
-  if (e.t === "note") return `<div class="kind">Grammar</div><div class="card notes"><h2 style="margin-top:0">${esc(e.g.title)}</h2><div class="scroll">${e.g.body}</div></div><button class="btn wide" data-act="next">Practise it</button>`;
-  if (e.t === "dialogue") return `<div class="kind">Dialogue — read it, listen, tap a line to see the translation</div><div class="card dlg"><h3>${esc(e.u.dialogue.title)}</h3>${dlgHTML(e.u, false)}</div><div class="row"><button class="btn ghost" data-act="showen">Show all translations</button><button class="btn" style="flex:1" data-act="next">Continue</button></div>`;
-  if (e.t === "read") return `<div class="kind">Read the text</div><div class="card dlg"><h3>${esc(e.title)} ${sayBtn(e.text)}</h3><p style="white-space:pre-line;font-size:18px;line-height:1.55">${esc(e.text)}</p>${e.en ? `<p class="small mute en" hidden style="white-space:pre-line">${esc(e.en)}</p>` : ""}</div><div class="row">${e.en ? `<button class="btn ghost" data-act="showen">Show translation</button>` : ""}<button class="btn" style="flex:1" data-act="next">Answer questions</button></div>`;
+  if (e.t === "note") return `<div class="kind">Grammar</div><div class="card notes"><h2 style="margin-top:0">${esc(e.g.title)}</h2>${gramHTML(e.g, true)}</div><button class="btn wide" data-act="next">Practise it</button>`;
+  if (e.t === "dialogue") return `<div class="kind">Dialogue — read it, listen, tap a line to see the translation</div><div class="card dlg"><h3>${esc(e.u.dialogue.title)}</h3>${dlgHTML(e.u, false)}</div><p class="small mute" style="text-align:center">Tap an underlined word for its meaning. Want to act it out with a partner? <button class="linkbtn" data-rp="${e.u.id}|0">🎭 Role-play mode</button></p><div class="row"><button class="btn ghost" data-act="showen">Show all translations</button><button class="btn" style="flex:1" data-act="next">Continue</button></div>`;
+  if (e.t === "read") return `<div class="kind">Read the text</div><div class="card dlg"><h3>${esc(e.title)} ${sayBtn(e.text)}</h3><p class="tw" style="white-space:pre-line;font-size:18px;line-height:1.55">${esc(e.text)}</p>${e.en ? `<p class="small mute en" hidden style="white-space:pre-line">${esc(e.en)}</p>` : ""}</div><div class="row">${e.en ? `<button class="btn ghost" data-act="showen">Show translation</button>` : ""}<button class="btn" style="flex:1" data-act="next">Answer questions</button></div>`;
   if (e.t === "talk") {
     const open = P.state !== "ask";
     return `<div class="kind">Speaking — answer out loud (in full sentences), then compare</div><div class="card"><div class="big" style="font-size:22px">${esc(e.q)} ${sayBtn(e.q)}</div>${open ? `<div class="ex"><div class="small mute">One possible answer — change it to fit your life:</div><div style="font-size:18px">${esc(e.a)} ${sayBtn(e.a)}</div></div>` : ""}</div>${open ? `<button class="btn wide" data-act="next">Continue</button>` : `<button class="btn wide" data-act="reveal">I said it — show a sample answer</button>`}`;
@@ -536,9 +658,9 @@ function render() {
   $("#streak").textContent = `${streak()} 🔥`;
   $("#who").textContent = store.profile || "Choose learner";
   $("#xp").textContent = `${today()} XP`;
-  const v = { home: vHome, course: vCourse, unit: vUnit, words: vWords, grammar: vGrammar, exam: vExam, mic: vMic, player: () => P ? vPlayer() : vHome() }[view.name] || vHome;
+  const v = { home: vHome, course: vCourse, unit: vUnit, words: vWords, grammar: vGrammar, exam: vExam, mic: vMic, rp: vRp, dialogues: vDialogues, player: () => P ? vPlayer() : vHome() }[view.name] || vHome;
   $("#tabs").hidden = view.name === "player";
-  app().innerHTML = v();
+  closePop(); app().innerHTML = v(); wrapWords(app());
 }
 function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
 
@@ -546,7 +668,11 @@ document.addEventListener("click", ev => {
   const b = ev.target.closest("button,[data-say]"); if (!b) return;
   const d = b.dataset;
   if (d.say != null) { speak(d.say); return; }
-  if (d.go) { if (d.go === "home" || d.go === "course" || d.go === "words" || d.go === "exam" || d.go === "grammar" || d.go === "mic") go(d.go); return; }
+  if (d.rp) { closePop(); P && view.name === "player" && persist(); const [uid, k] = d.rp.split("|"); rpOpen(uid, +k); return; }
+  if (d.rpk) { const r = view.rp; const u = UMAP[r.uid]; rpOpen(u.id, +d.rpk); view.rp.mode = r.mode; render(); return; }
+  if (d.rpa) { const [x, i] = d.rpa.split("|"); view.rp.assign[x] = +i; render(); return; }
+  if (d.rpm) { view.rp.mode = d.rpm; render(); return; }
+  if (d.go) { if (d.go === "home" || d.go === "course" || d.go === "words" || d.go === "exam" || d.go === "grammar" || d.go === "mic" || d.go === "dialogues") go(d.go); return; }
   if (d.level) { view.level = d.level; render(); return; }
   if (d.unit) { go("unit", { unit: d.unit }); return; }
   if (d.lesson) { startLesson(view.unit, d.lesson); return; }
@@ -569,6 +695,14 @@ document.addEventListener("click", ev => {
     case "hint": { P.hint = true; const v = ($("#ans") || {}).value; if (v != null) P.typed = v; render(); const i = $("#ans"); if (i) i.focus(); break; }
     case "check": doCheck(false); break;
     case "mic": micStart(); break;
+    case "rpgo": view.rp.i = 0; view.rp.show = false; render(); break;
+    case "rpnext": view.rp.i++; view.rp.show = false; addXP(2); save(); render(); break;
+    case "rpshow": view.rp.show = true; render(); break;
+    case "rpen": { const x = document.querySelector(".rpline .en"); if (x) x.hidden = !x.hidden; break; }
+    case "rpswap": Object.keys(view.rp.assign).forEach(k => view.rp.assign[k] = 1 - view.rp.assign[k]); render(); break;
+    case "rpswapgo": Object.keys(view.rp.assign).forEach(k => view.rp.assign[k] = 1 - view.rp.assign[k]); view.rp.i = 0; view.rp.show = false; render(); break;
+    case "rpnextd": { const u = UMAP[view.rp.uid]; rpOpen(u.id, (view.rp.k + 1) % u.dialogues.length); break; }
+    case "rpback": if (view.rp.i < 0) { view = { ...view, name: "unit", unit: view.rp.uid }; } else view.rp.i = -1; render(); break;
     case "micstop": try { mic.rec && mic.rec.stop(); } catch { } break;
     case "micnext": case "micprev": try { mic.rec && mic.rec.abort(); } catch { } mic = { ...mic, i: (mic.i + (d.act === "micnext" ? 1 : MIC_PHRASES.length - 1)) % MIC_PHRASES.length, state: "idle", heard: "", alts: [], conf: null, err: "" }; render(); break;
     case "reveal": P.state = "shown"; P.xp += 5; addXP(5); persist(); render(); break;
@@ -593,7 +727,7 @@ document.addEventListener("click", ev => {
     case "switch": pickProfile(); break;
   }
 });
-document.addEventListener("click", ev => { const ln = ev.target.closest(".dlg .ln"); if (ln && !ev.target.closest("button")) { const en = ln.querySelector(".en"); if (en) en.hidden = !en.hidden; } });
+document.addEventListener("click", ev => { const ln = ev.target.closest(".dlg .ln"); if (ln && !ev.target.closest("button,.w")) { const en = ln.querySelector(".en"); if (en) en.hidden = !en.hidden; } });
 document.addEventListener("keydown", ev => {
   if (view.name !== "player" || !P || P.i >= P.q.length) return;
   if (ev.key === "Enter") {

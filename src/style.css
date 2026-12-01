@@ -139,3 +139,18 @@ textarea.inp{font:inherit;resize:vertical;min-height:140px}
 .mw.bad{background:var(--badbg);color:var(--bad);text-decoration:line-through}
 .btn.mic.on{background:var(--bad);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{opacity:.75}}
+
+.w{border-bottom:1.5px dotted color-mix(in srgb,currentColor 45%,transparent);cursor:pointer}
+.w.on{background:var(--blue2);border-radius:4px}
+.wpop{position:absolute;z-index:50;min-width:150px;max-width:min(300px,90vw);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:10px 44px 10px 12px;font-size:16px;line-height:1.35}
+.wpop .say{position:absolute;right:8px;top:8px}
+.exlist{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.exlist summary{font-weight:700;color:var(--blue);cursor:pointer}
+.exi{padding:7px 0;border-bottom:1px solid var(--line)}
+.exi:last-child{border-bottom:0}
+.rpline{border-left:6px solid var(--blue)}
+.rpline.p1{border-left-color:#e0861a}
+.rpwho{font-weight:800;margin-bottom:8px}
+.rpprev{opacity:.6;margin:10px 0}
+.rpprev .ln{padding:4px 0}
+.linkbtn{background:none;border:0;color:var(--blue);font:inherit;font-weight:700;padding:0;cursor:pointer;text-decoration:underline}
