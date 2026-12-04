@@ -3860,9 +3860,12 @@ const sayBtn = t => hasAudio() ? `<button class="say" data-say="${esc(t)}" aria-
 const norm = s => String(s).toLowerCase().replace(/[.,!?;:"«»„“”()…¿¡]/g, "").replace(/[’']/g, "'").replace(/\s+/g, " ").trim();
 const flat = s => norm(s).replace(/õ/g, "o").replace(/[äà]/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/š/g, "s").replace(/ž/g, "z");
 function variants(et) { const v = new Set([et]); et.split(/\s*\/\s*/).forEach(x => x && v.add(x)); return [...v]; }
+// short and long pronouns mean the same thing (ma = mina, mul = minul …), so either is accepted
+const PRON = { mina: "ma", sina: "sa", tema: "ta", meie: "me", teie: "te", nemad: "nad", minu: "mu", sinu: "su", minul: "mul", sinul: "sul", temal: "tal", minule: "mulle", sinule: "sulle", temale: "talle", minult: "mult", sinult: "sult", temalt: "talt", pole: "ei ole" };
+const canon = s => norm(s).split(" ").map(w => PRON[w] || w).join(" ");
 function check(input, answers) {
   const n = norm(input); if (!n) return "bad";
-  if (answers.some(a => norm(a) === n)) return "ok";
+  if (answers.some(a => norm(a) === n || canon(a) === canon(n))) return "ok";
   if (answers.some(a => flat(a) === flat(n))) return "almost";
   return "bad";
 }
@@ -3879,9 +3882,14 @@ function mcFor(it, dir) {
 const typeFor = it => ({ t: "type", key: it.key, prompt: it.en, answers: variants(it.et), say: it.et, forms: it.forms });
 function listenFor(it) { const m = mcFor(it, "en"); m.t = "listen"; return m; }
 function tilesFor(et, en, u) {
-  const words = et.replace(/[.,!?;:"«»„“”]/g, "").split(/\s+/).filter(Boolean);
+  // lowercase every sentence-initial word (not just the first) so capitals don't give the order away
+  const words = []; let start = true;
+  et.split(/\s+/).filter(Boolean).forEach(raw => {
+    let w = raw.replace(/[.,!?;:"«»„“”]/g, "");
+    if (w) { if (start && !/^(Eesti|Tallinn|Tartu|Elshan|Ayan|Mari|Kati|Laura|Pille|Kadri|Andres|Toomas|Rimi|PÖFF|Agla|Baku|Aserbaidžaan|Türgi|Soome)/.test(w)) w = w.toLowerCase(); words.push(w); }
+    start = /[.!?]$/.test(raw);
+  });
   if (words.length < 3 || words.length > 9) return null;
-  if (!/^(Eesti|Tallinn|Tartu|Elshan|Ayan|Mari|Kati|Laura|Pille|Kadri|Andres|Toomas|Rimi|PÖFF)/.test(words[0])) words[0] = words[0].toLowerCase();
   const others = vocabPool(u).map(o => o.et).filter(w => !/\s/.test(w) && !words.map(norm).includes(norm(w)));
   return { t: "tiles", et, en, words, tiles: shuffle([...words, ...pick(others, 2)]) };
 }
