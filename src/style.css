@@ -154,3 +154,6 @@ textarea.inp{font:inherit;resize:vertical;min-height:140px}
 .rpprev{opacity:.6;margin:10px 0}
 .rpprev .ln{padding:4px 0}
 .linkbtn{background:none;border:0;color:var(--blue);font:inherit;font-weight:700;padding:0;cursor:pointer;text-decoration:underline}
+
+.card.ctx{max-height:42vh;overflow:auto;margin-bottom:14px;padding:12px 14px}
+.card.ctx summary{font-weight:700;cursor:pointer}

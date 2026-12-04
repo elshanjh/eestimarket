@@ -78,6 +78,7 @@ function wordPop(sp) {
   d.style.top = (r.top + scrollY - d.offsetHeight - 8 < scrollY + 4 ? r.bottom + scrollY + 8 : r.top + scrollY - d.offsetHeight - 8) + "px";
 }
 function closePop() { document.querySelectorAll(".wpop").forEach(x => x.remove()); document.querySelectorAll(".w.on").forEach(x => x.classList.remove("on")); }
+document.addEventListener("toggle", ev => { if (ev.target.classList && ev.target.classList.contains("ctx") && P) P.ctxClosed = !ev.target.open; }, true);
 document.addEventListener("click", ev => { const sp = ev.target.closest(".w"); if (sp) { ev.stopPropagation(); wordPop(sp); } else if (!ev.target.closest(".wpop")) closePop(); }, true);
 addEventListener("scroll", closePop, { passive: true });
 window.__dbg = { UNITS, lookup, WORD_RE };
@@ -270,7 +271,8 @@ function buildLesson(u, L) {
     shuffle(ks).forEach(k => { const c = clozeFor(k, "type"); if (c) Q.push(c); });
   } else if (L.type === "dialogue") {
     Q.push({ t: "dialogue", u });
-    u.dialogue.qs.forEach(q => Q.push({ t: "mcq", prompt: q[0], options: shuffle(q[1]), answer: q[1][q[2]] }));
+    const ctx = { title: u.dialogue.title, text: u.dialogue.lines.map(l => l[0] + ": " + l[1]).join("\n") };
+    u.dialogue.qs.forEach(q => Q.push({ t: "mcq", prompt: q[0], options: shuffle(q[1]), answer: q[1][q[2]], ctx }));
     phraseKeys(u).forEach(k => Q.push({ t: "learn", key: k }));
     phraseKeys(u).forEach(k => Q.push(mcFor(item(k), "et")));
     shuffle(u.dialogue.lines).map(l => tilesFor(l[1], l[2], u)).filter(Boolean).slice(0, 2).forEach(t => Q.push(t));
@@ -278,7 +280,7 @@ function buildLesson(u, L) {
     bookPractice(u).forEach(e => Q.push(e));
   } else if (L.type === "rws") {
     const b = u.book;
-    if (b.read) { Q.push({ t: "read", title: b.read.title, text: b.read.text, en: b.read.en || "" }); b.read.qs.forEach(q => Q.push({ t: "mcq", kind: "Reading — " + b.read.title, prompt: q[0], options: shuffle(q[1]), answer: q[1][q[2]] })); }
+    if (b.read) { Q.push({ t: "read", title: b.read.title, text: b.read.text, en: b.read.en || "" }); b.read.qs.forEach(q => Q.push({ t: "mcq", kind: "Reading — " + b.read.title, prompt: q[0], options: shuffle(q[1]), answer: q[1][q[2]], ctx: { title: b.read.title, text: b.read.text } })); }
     (b.talk || []).forEach(([q, a]) => Q.push({ t: "talk", q, a }));
     if (b.form) Q.push({ t: "form", title: b.form.title, fields: b.form.fields });
     (b.write || []).forEach(w => Q.push({ t: "write", task: w.task, model: w.model, check: w.check, uid: u.id }));
@@ -288,7 +290,7 @@ function buildLesson(u, L) {
     const ds = pick(u.grammar.flatMap(g => drillKeys(u, g)), 6);
     ds.forEach(k => { const c = clozeFor(k, "type"); if (c) Q.push(c); });
     const tl = shuffle(u.vocab.filter(r => r[3]).map(r => tilesFor(r[3], r[4], u)).filter(Boolean))[0]; if (tl) Q.push(tl);
-    const q = u.dialogue.qs[0]; Q.push({ t: "mcq", prompt: q[0], options: shuffle(q[1]), answer: q[1][q[2]] });
+    const q = u.dialogue.qs[0]; Q.push({ t: "mcq", prompt: q[0], options: shuffle(q[1]), answer: q[1][q[2]], ctx: { title: u.dialogue.title, text: u.dialogue.lines.map(l => l[0] + ": " + l[1]).join("\n") } });
     pick(bookPractice(u).filter(e => e.t === "mcq" || e.t === "type"), 3).forEach(e => Q.push(e));
   }
   return Q;
@@ -575,7 +577,8 @@ function exHTML(e) {
     const ch = P.tiles || [];
     body = `<div class="kind">${esc(e.kind || "Build the sentence in Estonian")}</div><div class="big" style="font-size:22px">${esc(e.en)}</div><div class="tiles ${e.block ? "block" : ""}" id="built">${ch.map((ti, k) => `<button class="tl" data-un="${k}">${esc(e.tiles[ti])}</button>`).join("")}</div><div class="tiles pool ${e.block ? "block" : ""}">${e.tiles.map((w, k) => `<button class="tl ${ch.includes(k) ? "used" : ""}" data-tile="${k}">${esc(w)}</button>`).join("")}</div>`;
   }
-  return body + fbHTML(e);
+  const ctx = e.ctx ? `<details class="card ctx" ${P.ctxClosed ? "" : "open"}><summary>📄 ${esc(e.ctx.title)} <span class="small mute">— the text (tap to hide / show)</span></summary><p class="tw" style="white-space:pre-line;line-height:1.5;margin:8px 0 0">${esc(e.ctx.text)}</p></details>` : "";
+  return ctx + body + fbHTML(e);
 }
 function optCls(e, o) {
   if (P.state === "ask") return P.sel === o ? "sel" : "";
