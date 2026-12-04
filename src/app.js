@@ -2,6 +2,10 @@
 /* ---------- data ---------- */
 const UNITS = window.__UNITS;
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+// if this browser/window can't actually reach the speech service, remember it and hide speaking exercises here
+const SR_OFF = "eesti-sr-off";
+const srOk = () => { try { return !!SR && !localStorage.getItem(SR_OFF); } catch { return !!SR; } };
+const srFail = err => { if (["network", "service-not-allowed", "language-not-supported"].includes(err)) try { localStorage.setItem(SR_OFF, err); } catch { } };
 (window.__X || []).forEach(([id, x]) => {
   const u = UNITS.find(v => v.id === id); if (!u) return;
   const have = new Set(u.vocab.map(r => r[0].toLowerCase()));
@@ -115,7 +119,7 @@ function lessonsOf(u) {
   L.push({ id: "dlg", type: "dialogue", title: "Dialogue & phrases", sub: u.dialogue.title });
   const b = u.book || {};
   if (bookPractice(u).length) L.push({ id: "bk", type: "book", title: "Workbook practice", sub: "Questions, replies, transformations — exercise types from the books" });
-  const talk = !!(SR && (b.talk || []).length);
+  const talk = !!(srOk() && (b.talk || []).length);
   if (b.read || b.write || b.form || talk) L.push({ id: "rws", type: "rws", title: talk ? "Read, write & speak" : "Read & write", sub: [b.read && "reading", b.write && "writing", b.form && "form", talk && "speaking 🎤"].filter(Boolean).join(" · ") });
   L.push({ id: "test", type: "test", title: "Unit test", sub: "Pass with 80% · or test out" });
   return L;
@@ -283,7 +287,7 @@ function buildLesson(u, L) {
   } else if (L.type === "rws") {
     const b = u.book;
     if (b.read) { Q.push({ t: "read", title: b.read.title, text: b.read.text, en: b.read.en || "" }); b.read.qs.forEach(q => Q.push({ t: "mcq", kind: "Reading — " + b.read.title, prompt: q[0], options: shuffle(q[1]), answer: q[1][q[2]], ctx: { title: b.read.title, text: b.read.text } })); }
-    if (SR) (b.talk || []).forEach(([q, a]) => Q.push({ t: "talk", q, a }));
+    if (srOk()) (b.talk || []).forEach(([q, a]) => Q.push({ t: "talk", q, a }));
     if (b.form) Q.push({ t: "form", title: b.form.title, fields: b.form.fields });
     (b.write || []).forEach(w => Q.push({ t: "write", task: w.task, model: w.model, check: w.check, uid: u.id }));
   } else if (L.type === "test") {
@@ -302,7 +306,7 @@ function talkListen() {
   const e = P.q[P.i], r = new SR(); P.rec = r; r.lang = "et-EE"; r.interimResults = true; r.continuous = false;
   P.listening = true; P.heard = ""; P.micErr = ""; P.state = "ask"; P.result = null; render();
   r.onresult = ev => { P.heard = Array.from(ev.results).map(x => x[0].transcript).join(" "); render(); };
-  r.onerror = ev => { P.micErr = ev.error === "aborted" ? "" : ev.error; P.listening = false; render(); };
+  r.onerror = ev => { P.micErr = ev.error === "aborted" ? "" : ev.error; srFail(ev.error); if (!srOk()) { const cur = P.i; P.q = P.q.filter((x, j) => j <= cur || x.t !== "talk"); } P.listening = false; render(); };
   r.onend = () => {
     if (!P || !P.listening) return; P.listening = false;
     if (!P.heard.trim()) { if (!P.micErr) P.micErr = "no-speech"; render(); return; }
@@ -375,7 +379,7 @@ function micStart() {
     if (res.isFinal) { mic.alts = Array.from(res).slice(1).map(a => a.transcript); mic.conf = res[0].confidence; }
     render();
   };
-  r.onerror = ev => { mic.err = ev.error; mic.state = "idle"; render(); };
+  r.onerror = ev => { mic.err = ev.error; srFail(ev.error); mic.state = "idle"; render(); };
   r.onend = () => {
     if (mic.state === "listening") {
       mic.state = "idle";
@@ -387,15 +391,16 @@ function micStart() {
 }
 const MIC_ERR = {
   "not-allowed": "The microphone is blocked. Allow microphone access for this site (the 🔒 or ⓘ icon next to the address), then try again. Inside the Claude app the microphone may be blocked completely — open the GitHub link in Chrome or Safari instead.",
-  "service-not-allowed": "This browser doesn't allow speech recognition here. Try Chrome, or on iPhone check Settings → Siri & Search / Dictation is turned on.",
+  "service-not-allowed": "This browser doesn't allow speech recognition here. Try Chrome, or on iPhone check that Dictation is turned on (Settings → General → Keyboard). Speaking questions are now hidden in this window.",
   "no-speech": "I didn't hear anything. Speak a bit louder and closer to the microphone.",
   "audio-capture": "No microphone found.",
-  "network": "Speech recognition needs internet (the audio is processed online). Check your connection.",
-  "language-not-supported": "This browser doesn't support Estonian speech recognition. 😕",
+  "network": "This browser window can't reach the speech-recognition service. That happens inside the Claude app and in browsers like Brave or Opera. Open elshanjh.github.io/eestimarket in Chrome (computer/Android) or Safari (iPhone) instead. Speaking questions are now hidden in this window.",
+  "language-not-supported": "This browser doesn't support Estonian speech recognition, so speaking questions are hidden here. Try Chrome.",
   "aborted": "Stopped."
 };
 function vMic() {
   const [et, en] = MIC_PHRASES[mic.i];
+  if (SR && !srOk()) return `<button class="btn ghost" data-go="home" style="min-height:40px">← Today</button><h1 style="margin-top:14px">Microphone test</h1><div class="card"><p><b>Speaking is switched off in this window</b> because speech recognition failed here before (${esc(localStorage.getItem(SR_OFF) || "")}).</p><p class="small mute">If you've fixed it (other browser settings, internet, microphone permission), try again.</p><button class="btn wide" data-act="sron">Try speech recognition again</button></div>`;
   if (!SR) return `<button class="btn ghost" data-go="home" style="min-height:40px">← Today</button><h1 style="margin-top:14px">Microphone test</h1><div class="card"><p><b>${esc(browserName())} on ${esc(deviceName())} doesn't have speech recognition.</b></p><p class="small mute">Try Chrome (computer or Android) or Safari (iPhone / Mac). Firefox doesn't support it.</p></div>`;
   const cmp = mic.heard && mic.state === "idle" ? micCompare(et, mic.heard) : null;
   const score = cmp ? cmp.filter(x => x.ok !== "bad").length / cmp.length : 0;
@@ -566,6 +571,7 @@ function exHTML(e) {
   if (e.t === "note") return `<div class="kind">Grammar</div><div class="card notes"><h2 style="margin-top:0">${esc(e.g.title)}</h2>${gramHTML(e.g, true)}</div><button class="btn wide" data-act="next">Practise it</button>`;
   if (e.t === "dialogue") return `<div class="kind">Dialogue — read it, listen, tap a line to see the translation</div><div class="card dlg"><h3>${esc(e.u.dialogue.title)}</h3>${dlgHTML(e.u, false)}</div><p class="small mute" style="text-align:center">Tap an underlined word for its meaning. Want to act it out with a partner? <button class="linkbtn" data-rp="${e.u.id}|0">🎭 Role-play mode</button></p><div class="row"><button class="btn ghost" data-act="showen">Show all translations</button><button class="btn" style="flex:1" data-act="next">Continue</button></div>`;
   if (e.t === "read") return `<div class="kind">Read the text</div><div class="card dlg"><h3>${esc(e.title)} ${sayBtn(e.text)}</h3><p class="tw" style="white-space:pre-line;font-size:18px;line-height:1.55">${esc(e.text)}</p>${e.en ? `<p class="small mute en" hidden style="white-space:pre-line">${esc(e.en)}</p>` : ""}</div><div class="row">${e.en ? `<button class="btn ghost" data-act="showen">Show translation</button>` : ""}<button class="btn" style="flex:1" data-act="next">Answer questions</button></div>`;
+  if (e.t === "talk" && !srOk() && !P.micErr) return `<div class="kind">Speaking</div><div class="card"><p style="margin:0">Speaking practice doesn't work in this browser window, so this question is skipped. Use the GitHub link in Chrome or Safari to practise speaking.</p></div><button class="btn wide" data-act="next">Continue</button>`;
   if (e.t === "talk") {
     const open = P.state !== "ask", L = P.listening;
     const fb = open ? `<div class="fb ${P.result === "ok" ? "ok" : P.result === "almost" ? "warn" : "bad"}"><div class="fbin"><h3>${P.result === "ok" ? "Väga hea! Understood." : P.result === "almost" ? "Partly understood" : "Not understood"}</h3><p style="margin:0">${esc(P.talkmsg || "")}</p><div class="small" style="margin-top:8px">One possible answer:</div><div class="tw" style="font-size:18px">${esc(e.a)} ${sayBtn(e.a)}</div><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="talkagain">🎤 Try again</button><button class="btn ${P.result === "ok" ? "ok" : ""}" style="flex:1" data-act="next">Continue</button></div></div></div>` : "";
@@ -738,6 +744,7 @@ document.addEventListener("click", ev => {
     case "micstop": try { mic.rec && mic.rec.stop(); } catch { } break;
     case "micnext": case "micprev": try { mic.rec && mic.rec.abort(); } catch { } mic = { ...mic, i: (mic.i + (d.act === "micnext" ? 1 : MIC_PHRASES.length - 1)) % MIC_PHRASES.length, state: "idle", heard: "", alts: [], conf: null, err: "" }; render(); break;
     case "talkmic": case "talkagain": talkListen(); break;
+    case "sron": try { localStorage.removeItem(SR_OFF); } catch { } render(); break;
     case "talkstop": try { P.rec && P.rec.stop(); } catch { } break;
     case "formcheck": {
       const e = P.q[P.i], v = {}; document.querySelectorAll(".fld").forEach(x => v[x.dataset.fk] = x.value.trim()); P.formv = v;
