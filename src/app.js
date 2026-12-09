@@ -135,7 +135,7 @@ function save() { dirty = true; clearTimeout(saveT); saveT = setTimeout(flush, 1
 async function flush() {
   if (!dirty || !store.profile) return;
   store.all.profiles[store.profile] = S; store.all.last = store.profile;
-  if (store.mode === "local") { lsSet(LS, store.all); dirty = false; return; }
+  if (store.mode === "local") { lsSet(LS, store.all); dirty = false; cloudPush(); return; }
   if (saving) { save(); return; }
   saving = true; dirty = false;
   try { await store.ref.set(JSON.parse(JSON.stringify(store.all))); lsSet(LS + "-cache-" + store.uid, store.all); }
@@ -451,6 +451,11 @@ function ring(p) {
   return `<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--blue)" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - Math.min(1, p))}"/></svg><b>${Math.round(Math.min(1, p) * 100)}%</b></div>`;
 }
 
+function syncCard() {
+  const c = cloud;
+  if (c.user) return `<div class="card sync"><div class="row"><span>☁️ <b>Synced with Google</b><br><span class="small mute">${esc(c.user.email || "")}${c.state === "saving" ? " · saving…" : c.state === "error" ? " · couldn't sync, will retry" : c.at ? " · saved " + new Date(c.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}</span></span><button class="btn ghost" style="min-height:40px;padding:0 14px" data-act="signout">Sign out</button></div><p class="small mute" style="margin:8px 0 0">Progress for all learners on this device is saved to this Google account. Sign in with the same account on your phone or another browser and it continues where you left off.</p></div>`;
+  return `<div class="card sync"><p style="margin:0 0 4px"><b>☁️ Save progress across devices</b></p><p class="small mute" style="margin:0 0 10px">Right now progress is only saved in this browser. Sign in with Google to keep it in sync between your phone, laptop and different browsers.</p><button class="btn wide" data-act="signin" ${c.state === "loading" ? "disabled" : ""}>${c.state === "loading" ? "Connecting…" : "Sign in with Google"}</button>${c.err ? `<p class="small" style="color:var(--bad);margin:8px 0 0">${esc(c.err)}</p>` : ""}</div>`;
+}
 function vHome() {
   const due = dueKeys().length, nx = nextLesson(), t = today();
   const greet = store.profile ? `Tere, ${esc(store.profile)}!` : "Tere!";
@@ -472,7 +477,8 @@ function vHome() {
   <h2>Settings</h2>
   <div class="card"><div class="row"><span>Daily goal</span><div class="seg" style="margin:0">${[50, 100, 150, 200].map(g => `<button class="${S.goal === g ? "on" : ""}" data-goal="${g}">${g} XP</button>`).join("")}</div></div>
   <div class="row" style="margin-top:12px"><span>Learner: <b>${esc(store.profile)}</b></span><button class="btn ghost" style="min-height:40px;padding:0 14px" data-act="switch">Switch learner</button></div>
-  <p class="small mute" style="margin:8px 0 0">Each learner has completely separate progress, streak and reviews. ${store.mode === "db" ? "Saved to this Claude account, so it follows you to any device where you're signed in." : "Saved in this browser only."}</p></div>`;
+  <p class="small mute" style="margin:8px 0 0">Each learner has completely separate progress, streak and reviews. ${store.mode === "db" ? "Saved to this Claude account, so it follows you to any device where you're signed in." : ""}</p></div>
+  ${store.mode === "local" ? syncCard() : ""}`;
 }
 
 function vCourse() {
@@ -752,6 +758,8 @@ document.addEventListener("click", ev => {
     case "micstop": try { mic.rec && mic.rec.stop(); } catch { } break;
     case "micnext": case "micprev": try { mic.rec && mic.rec.abort(); } catch { } mic = { ...mic, i: (mic.i + (d.act === "micnext" ? 1 : MIC_PHRASES.length - 1)) % MIC_PHRASES.length, state: "idle", heard: "", alts: [], conf: null, err: "" }; render(); break;
     case "talkmic": case "talkagain": talkListen(); break;
+    case "signin": cloudSignIn(); break;
+    case "signout": cloudSignOut(); break;
     case "sron": try { localStorage.removeItem(SR_OFF); } catch { } render(); break;
     case "talkstop": try { P.rec && P.rec.stop(); } catch { } break;
     case "formcheck": {
@@ -808,11 +816,95 @@ function useProfile(n) {
   save(); flush(); P = null; go("home");
 }
 
+/* ---------- cloud sync (Firebase, only on the standalone site) ---------- */
+const FB = { apiKey: "AIzaSyCcnO62OP_gbJBqwnKW727XZ9mXBxhTmSg", authDomain: "eestimarket-7e7cd.firebaseapp.com", projectId: "eestimarket-7e7cd", storageBucket: "eestimarket-7e7cd.firebasestorage.app", messagingSenderId: "112085869216", appId: "1:112085869216:web:b14de7392c1cd4425cdfc5" };
+const FBV = "https://www.gstatic.com/firebasejs/10.12.2/";
+let cloud = { user: null, state: "", err: "", at: 0, fb: null, pushT: null };
+async function cloudLib() {
+  if (cloud.fb) return cloud.fb;
+  const [A, U, F] = await Promise.all([import(FBV + "firebase-app.js"), import(FBV + "firebase-auth.js"), import(FBV + "firebase-firestore.js")]);
+  const app = A.initializeApp(FB), auth = U.getAuth(app), db = F.getFirestore(app);
+  cloud.fb = { U, F, auth, db }; return cloud.fb;
+}
+// merge two progress records for the same learner: nothing done on either device is lost
+function mergeS(a, b) {
+  if (!a) return b; if (!b) return a;
+  const m = Object.assign(blank(), a, b);
+  m.done = Object.assign({}, a.done, b.done);
+  m.tests = Object.assign({}, a.tests); Object.entries(b.tests || {}).forEach(([k, v]) => { m.tests[k] = Math.max(+v || 0, +m.tests[k] || 0); });
+  m.xp = Object.assign({}, a.xp); Object.entries(b.xp || {}).forEach(([k, v]) => { m.xp[k] = Math.max(v || 0, m.xp[k] || 0); });
+  const tot = e => e ? (e[2] || 0) + (e[3] || 0) : -1;
+  m.srs = Object.assign({}, a.srs); Object.entries(b.srs || {}).forEach(([k, v]) => { if (tot(v) >= tot(m.srs[k])) m.srs[k] = v; });
+  m.writing = Object.assign({}, b.writing, a.writing); Object.entries(b.writing || {}).forEach(([k, v]) => { if (String(v || "").length > String(m.writing[k] || "").length) m.writing[k] = v; });
+  m.resume = Object.assign({}, b.resume, a.resume);
+  m.started = [a.started, b.started].filter(Boolean).sort()[0] || m.started;
+  m.goal = a.goal || b.goal; m.cur = a.cur || b.cur;
+  return m;
+}
+function mergeAll(local, remote) {
+  const out = { profiles: {}, last: local.last || remote.last };
+  new Set([...Object.keys(local.profiles || {}), ...Object.keys(remote.profiles || {})]).forEach(n => out.profiles[n] = mergeS(local.profiles[n], (remote.profiles || {})[n]));
+  return out;
+}
+async function cloudPull() {
+  const { F, db } = cloud.fb, ref = F.doc(db, "users", cloud.user.uid);
+  const snap = await F.getDoc(ref);
+  if (snap.exists()) {
+    let remote = null; try { remote = JSON.parse(snap.data().data); } catch { }
+    if (remote && remote.profiles) {
+      if (store.profile) store.all.profiles[store.profile] = S;
+      store.all = mergeAll(store.all, remote);
+      const n = store.profile && store.all.profiles[store.profile] ? store.profile : store.all.last;
+      if (n && store.all.profiles[n]) { store.profile = n; S = Object.assign(blank(), store.all.profiles[n]); store.all.profiles[n] = S; }
+      lsSet(LS, store.all);
+      if (!P) render();
+    }
+  }
+  await cloudWrite();
+  if (!store.profile) pickProfile();
+}
+async function cloudWrite() {
+  if (!cloud.user || !cloud.fb) return;
+  const { F, db } = cloud.fb;
+  if (store.profile) store.all.profiles[store.profile] = S;
+  cloud.state = "saving";
+  try { await F.setDoc(F.doc(db, "users", cloud.user.uid), { data: JSON.stringify(store.all), updated: Date.now() }); cloud.state = ""; cloud.at = Date.now(); }
+  catch (e) { cloud.state = "error"; clearTimeout(cloud.pushT); cloud.pushT = setTimeout(cloudWrite, 15000); }
+  if (view.name === "home" && !P) render();
+}
+function cloudPush() { if (!cloud.user) return; clearTimeout(cloud.pushT); cloud.pushT = setTimeout(cloudWrite, 2500); }
+async function cloudInit() {
+  if (!/^https?:$/.test(location.protocol)) return;     // the file:// preview has no sign-in
+  try {
+    const { U, auth } = await cloudLib();
+    try { await U.getRedirectResult(auth); } catch (e) { cloud.err = authMsg(e); }
+    U.onAuthStateChanged(auth, async u => {
+      cloud.user = u; cloud.err = cloud.err || ""; cloud.state = "";
+      if (u) { try { await cloudPull(); } catch (e) { cloud.err = "Couldn't load your saved progress: " + (e.code || e.message); } }
+      if (view.name === "home" && !P) render();
+    });
+  } catch (e) { cloud.err = "Sync is unavailable right now (couldn't load Google sign-in)."; }
+}
+function authMsg(e) {
+  const c = (e && e.code) || "";
+  return c === "auth/unauthorized-domain" ? "This address isn't allowed to sign in. Use elshanjh.github.io/eestimarket." : c === "auth/popup-closed-by-user" || c === "auth/cancelled-popup-request" ? "" : c === "auth/network-request-failed" ? "No connection to Google. Check your internet." : "Sign-in failed (" + (c || (e && e.message) || "unknown") + ").";
+}
+async function cloudSignIn() {
+  cloud.state = "loading"; cloud.err = ""; render();
+  try {
+    const { U, auth } = await cloudLib(), prov = new U.GoogleAuthProvider(); prov.setCustomParameters({ prompt: "select_account" });
+    try { await U.signInWithPopup(auth, prov); }
+    catch (e) { if (["auth/popup-blocked", "auth/operation-not-supported-in-this-environment"].includes(e.code)) await U.signInWithRedirect(auth, prov); else throw e; }
+  } catch (e) { cloud.err = authMsg(e); }
+  cloud.state = ""; render();
+}
+async function cloudSignOut() { await flush(); await cloudWrite(); const { U, auth } = await cloudLib(); await U.signOut(auth); cloud.user = null; render(); }
+
 /* ---------- boot ---------- */
 async function boot() {
   render();
   const open = all => { store.all = all && all.profiles ? all : { profiles: {} }; const last = store.all.last; if (last && store.all.profiles[last]) useProfile(last); else { render(); pickProfile(); } };
-  const local = () => { store.mode = "local"; open(lsGet(LS)); };
+  const local = () => { store.mode = "local"; open(lsGet(LS)); cloudInit(); };
   if (!window.claude || !window.claude.use) { local(); return; }
   claude.use("tts").then(t => { if (t) { tts = t; render(); } }).catch(() => { });
   let db = null, user = null;
