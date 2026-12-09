@@ -182,6 +182,11 @@ const canon = s => norm(s).split(" ").map(w => PRON[w] || w).join(" ");
 function check(input, answers) {
   const n = norm(input); if (!n) return "bad";
   if (answers.some(a => norm(a) === n || canon(a) === canon(n))) return "ok";
+  // "mina/ma", "mina, ma", "mina or ma": giving several accepted forms at once is fine too
+  if (answers.length > 1 && /[\/,;]|\s(või|or|ja)\s/.test(String(input))) {
+    const parts = String(input).split(/[\/,;]|\s(?:või|or|ja)\s/).map(norm).filter(Boolean);
+    if (parts.length > 1 && parts.every(x => answers.some(a => norm(a) === x || canon(a) === canon(x)))) return "ok";
+  }
   if (answers.some(a => flat(a) === flat(n))) return "almost";
   return "bad";
 }
