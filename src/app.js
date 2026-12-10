@@ -682,7 +682,8 @@ function vDone() {
   const nx = nextLesson();
   if (m.review && nx) next = `<button class="btn wide" data-act="startnext">Continue with the next lesson<small>${esc(nx.u.title)} — ${esc(nx.L.title)}</small></button>`;
   else if (nx && !m.review) next = `<button class="btn wide" data-act="startnext">Next lesson<small>${esc(nx.u.title)} — ${esc(nx.L.title)}</small></button>`;
-  return `<div class="player" style="text-align:center;padding-top:30px">${ring(P.total ? P.right / P.total : 1)}<h1 style="margin-top:16px">${m.test ? (pct >= 80 ? "Väga hea!" : "Peaaegu!") : "Tubli töö!"}</h1><p>${msg}</p><p class="mute">+${P.xp} XP · ${today()} / ${S.goal} XP today</p><div style="display:grid;gap:10px;margin-top:20px">${next}<button class="btn ghost wide" data-act="home">Back to home</button></div></div>`;
+  if (m.test && pct < 80 && m.unit) next = `<button class="btn wide" data-retry="${m.unit}|${m.lesson}">↻ Try the test again</button>` + next.replace('class="btn wide"', 'class="btn ghost wide"');
+  return `<div class="player" style="text-align:center;padding-top:30px">${ring(P.total ? P.right / P.total : 1)}<h1 style="margin-top:16px">${m.test ? (pct >= 80 ? "Väga hea!" : pct >= 60 ? "Peaaegu!" : "Proovi uuesti!") : "Tubli töö!"}</h1><p>${msg}</p><p class="mute">+${P.xp} XP · ${today()} / ${S.goal} XP today</p><div style="display:grid;gap:10px;margin-top:20px">${next}<button class="btn ghost wide" data-act="home">Back to home</button></div></div>`;
 }
 
 function startLesson(uid, lid, fresh) { if (UNITS.some(u => u.id === uid)) { S.cur = uid; save(); }
@@ -729,6 +730,7 @@ document.addEventListener("click", ev => {
   if (d.level) { view.level = d.level; render(); return; }
   if (d.unit) { go("unit", { unit: d.unit }); return; }
   if (d.lesson) { startLesson(view.unit, d.lesson); return; }
+  if (d.retry) { const [uid, lid] = d.retry.split("|"); view = { ...view, unit: uid }; startLesson(uid, lid, true); return; }
   if (d.restart) { startLesson(view.unit, d.restart, true); return; }
   if (d.goal) { S.goal = +d.goal; save(); render(); return; }
   if (d.et) { view.et = d.et; render(); return; }
