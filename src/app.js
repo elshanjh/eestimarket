@@ -207,7 +207,7 @@ function tilesFor(et, en, u) {
   const words = []; let start = true;
   et.split(/\s+/).filter(Boolean).forEach(raw => {
     let w = raw.replace(/[.,!?;:"«»„“”]/g, "");
-    if (w) { if (start && !/^(Eesti|Tallinn|Tartu|Elshan|Ayan|Mari|Kati|Laura|Pille|Kadri|Andres|Toomas|Rimi|PÖFF|Agla|Baku|Aserbaidžaan|Türgi|Soome)/.test(w)) w = w.toLowerCase(); words.push(w); }
+    if (w) { if (start && !/^(Eesti|Tallinn|Tartu|Elshan|Ayan|Mari|Kati|Laura|Pille|Kadri|Andres|Toomas|Rimi|PÖFF|Agla|Shamchiyeva|Jabrayilzade|Baku|Aserbaidžaan|Türgi|Soome)/.test(w)) w = w.toLowerCase(); words.push(w); }
     start = /[.!?]$/.test(raw);
   });
   if (words.length < 3 || words.length > 9) return null;
@@ -307,6 +307,7 @@ function buildLesson(u, L) {
 }
 
 // how many words a good answer needs: a full sentence, unless the sample itself is shorter ("Suur tänu!")
+const withName = t => String(t).replace(/\{NAME\}/g, store.profile || "Ayan");
 const talkNeed = e => Math.min(3, ...e.a.split("/").map(a => norm(a).split(" ").filter(Boolean).length));
 function talkListen() {
   if (!SR || !P) return; try { P.rec && P.rec.abort(); } catch { }
@@ -318,8 +319,8 @@ function talkListen() {
     if (!P || !P.listening) return; P.listening = false;
     if (!P.heard.trim()) { if (!P.micErr) P.micErr = "no-speech"; render(); return; }
     const ws = norm(P.heard).split(" ").filter(Boolean), known = ws.filter(w => lookup(w)).length, ratio = known / ws.length;
-    const sample = new Set(norm(e.a).split(" ")), qw = new Set(norm(e.q).split(" ")), shared = ws.filter(w => w.length > 3 && (sample.has(w) || qw.has(w))).length;
-    const need = talkNeed(e), exact = e.a.split("/").some(a => canon(a) === canon(P.heard));
+    const sample = new Set(norm(withName(e.a)).split(" ")), qw = new Set(norm(e.q).split(" ")), shared = ws.filter(w => w.length > 3 && (sample.has(w) || qw.has(w))).length;
+    const need = talkNeed(e), exact = withName(e.a).split("/").some(a => canon(a) === canon(P.heard));
     P.result = exact || (ws.length >= need && ratio >= .6) ? "ok" : ws.length >= 1 && ratio >= .4 ? "almost" : "bad";
     P.talkmsg = P.result === "ok" ? `${ws.length} words, recognised as Estonian${shared ? ", using words from the question" : ""}. Check it answers the question — compare with the sample below.` : P.result === "almost" ? (ws.length < need ? "Good start — try to answer with a full sentence." : "Some words weren't recognised as Estonian. Try again a bit slower.") : "The microphone didn't catch Estonian words. Try again, speaking slowly and clearly.";
     P.state = "shown"; P.total++; if (P.result === "ok") { P.right++; P.xp += 10; addXP(10); } else if (P.result === "almost") { P.xp += 4; addXP(4); }
@@ -588,7 +589,7 @@ function exHTML(e) {
   if (e.t === "talk" && !srOk() && !P.micErr) return `<div class="kind">Speaking</div><div class="card"><p style="margin:0">Speaking practice doesn't work in this browser window, so this question is skipped. Use the GitHub link in Chrome or Safari to practise speaking.</p></div><button class="btn wide" data-act="next">Continue</button>`;
   if (e.t === "talk") {
     const open = P.state !== "ask", L = P.listening;
-    const fb = open ? `<div class="fb ${P.result === "ok" ? "ok" : P.result === "almost" ? "warn" : "bad"}"><div class="fbin"><h3>${P.result === "ok" ? "Väga hea! Understood." : P.result === "almost" ? "Partly understood" : "Not understood"}</h3><p style="margin:0">${esc(P.talkmsg || "")}</p><div class="small" style="margin-top:8px">One possible answer:</div><div class="tw" style="font-size:18px">${esc(e.a)} ${sayBtn(e.a)}</div><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="talkagain">🎤 Try again</button><button class="btn ${P.result === "ok" ? "ok" : ""}" style="flex:1" data-act="next">Continue</button></div></div></div>` : "";
+    const fb = open ? `<div class="fb ${P.result === "ok" ? "ok" : P.result === "almost" ? "warn" : "bad"}"><div class="fbin"><h3>${P.result === "ok" ? "Väga hea! Understood." : P.result === "almost" ? "Partly understood" : "Not understood"}</h3><p style="margin:0">${esc(P.talkmsg || "")}</p><div class="small" style="margin-top:8px">One possible answer:</div><div class="tw" style="font-size:18px">${esc(withName(e.a))} ${sayBtn(withName(e.a))}</div><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="talkagain">🎤 Try again</button><button class="btn ${P.result === "ok" ? "ok" : ""}" style="flex:1" data-act="next">Continue</button></div></div></div>` : "";
     return `<div class="kind">Speaking — answer in Estonian${talkNeed(e) >= 3 ? ", in a full sentence" : ""}</div><div class="card"><div class="big" style="font-size:22px">${esc(e.q)} ${sayBtn(e.q)}</div>${P.heard ? `<div class="ex"><div class="small mute">You said:</div><div style="font-size:19px">${esc(P.heard)}${L ? "…" : ""}</div></div>` : ""}${P.micErr ? `<p class="small" style="color:var(--bad)">${esc(MIC_ERR[P.micErr] || "Microphone error: " + P.micErr)}</p>` : ""}</div>
     ${open ? fb : `<button class="btn wide mic ${L ? "on" : ""}" data-act="${L ? "talkstop" : "talkmic"}">${L ? "● Listening… tap when done" : "🎤 Tap and answer"}</button>${P.micErr ? `<button class="btn wide ghost" style="margin-top:8px" data-act="next">Skip this question</button>` : ""}`}`;
   }

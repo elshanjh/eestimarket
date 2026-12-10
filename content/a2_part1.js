@@ -275,7 +275,7 @@ drills:[
 {id:"ise", title:"Reflexive pronoun: ise, enda, end", body:`
 <p><b>ise</b> = (my/your/him)self. It changes by case, but not by person:</p>
 <table><tr><td>nominative</td><td><b>ise</b></td><td><i>Ma tegin seda ise.</i> (I did it myself.)</td></tr><tr><td>genitive</td><td><b>enda / enese</b></td><td><i>Ta räägib endast.</i> (from enda + st)</td></tr><tr><td>partitive</td><td><b>end / ennast</b></td><td><i>Ma tunnen end hästi.</i></td></tr></table>
-<p><b>oma</b> = one's own (never changes): <i>Ma helistan <b>oma</b> arstile.</i> <i>Ta võttis <b>oma</b> ravimi.</i> Use <b>oma</b> (not <i>tema</i>) when the owner is the subject: <i>Elshan armastab <b>oma</b> naist.</i></p>`,
+<p><b>oma</b> = one's own (never changes): <i>Ma helistan <b>oma</b> arstile.</i> <i>Ta võttis <b>oma</b> ravimi.</i> Use <b>oma</b> (not <i>tema</i>) when the owner is the subject: <i>Ayan armastab <b>oma</b> tööd.</i></p>`,
 drills:[
 ["Ma tegin seda ___.","ise","myself","I did it myself."],
 ["Ta tunneb ___ paremini.","end|ennast","partitive","She feels better."],
@@ -285,14 +285,14 @@ drills:[
 ],
 dialogue:{title:"At the family doctor", lines:[
 ["Arst","Tere! Kuidas te end tunnete? Mis teid vaevab?","Hello! How do you feel? What's bothering you?"],
-["Elshan","Mul on kolm päeva kurk valus ja köha. Eile oli ka palavik.","My throat has been sore for three days and I have a cough. Yesterday I also had a fever."],
+["Ayan","Mul on kolm päeva kurk valus ja köha. Eile oli ka palavik.","My throat has been sore for three days and I have a cough. Yesterday I also had a fever."],
 ["Arst","Kui kõrge palavik oli?","How high was the fever?"],
-["Elshan","38,5 kraadi. Täna on parem.","38.5 degrees. Today it's better."],
+["Ayan","38,5 kraadi. Täna on parem.","38.5 degrees. Today it's better."],
 ["Arst","Teil on viirus. Ma kirjutan teile retsepti ja haiguslehe neljaks päevaks.","You have a virus. I'll write you a prescription and a sick note for four days."],
-["Elshan","Kuidas ma pean ravimit võtma?","How should I take the medicine?"],
+["Ayan","Kuidas ma pean ravimit võtma?","How should I take the medicine?"],
 ["Arst","Üks tablett kaks korda päevas pärast sööki. Jooge palju vett. Kiiret paranemist!","One tablet twice a day after meals. Drink a lot of water. Get well soon!"]
 ], qs:[
-["How long has Elshan had a sore throat?",["3 days","a week","since yesterday"],0],
+["How long has Ayan had a sore throat?",["3 days","a week","since yesterday"],0],
 ["How long is the sick note for?",["4 days","3 days","a week"],0],
 ["How often to take the medicine?",["twice a day after meals","three times a day","once in the morning"],0]
 ]},

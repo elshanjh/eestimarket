@@ -24,14 +24,14 @@ qw:[["*Kadri* on õpetaja.","Kes on õpetaja?",["Mis on õpetaja?","Kus on õpet
 ["Ma olen *Tallinnas*.","Kus sa oled?",["Kes sa oled?","Kuidas sa oled?"]],
 ["Nad on *õpilased*.","Kes nad on?",["Kus nad on?","Kuidas nad on?"]]],
 reply:[["Tere hommikust!",["Tere hommikust!","Head ööd!","Pole midagi."],0],
-["Kuidas läheb?",["Hästi, aitäh!","Tere!","Ma olen Elshan."],0],
+["Kuidas läheb?",["Hästi, aitäh!","Tere!","Ma olen Ayan."],0],
 ["Väga meeldiv!",["Minul samuti!","Head isu!","Ei ole."],0],
 ["Head aega!",["Nägemist!","Tere päevast!","Kuidas palun?"],0]],
 odd:[[["hommik","päev","õhtu","õpetaja"],3,"the others are times of day"],[["mees","naine","laps","tere"],3,"the others are people"]],
 tr:[["Ma olen õpetaja. (→ negative)","Ma ei ole õpetaja.|Ma pole õpetaja.","ei ole / pole","I'm not a teacher."],
 ["Ta on kodus. (→ negative, spoken)","Ta pole kodus.","pole","He's not at home."],
 ["Sina oled õpilane. (→ short pronoun)","Sa oled õpilane.","long → short","You are a student."]],
-talk:[["Tere! Kes sa oled?","Tere! Mina olen Elshan."],["Kus sa elad?","Ma elan Tallinnas."],["Kus sa oled sündinud?","Ma olen sündinud Bakuus."],["Kas sa oled õpetaja või õpilane?","Ma olen õpilane."]],
+talk:[["Tere! Kes sa oled?","Tere! Mina olen {NAME}."],["Kus sa elad?","Ma elan Tallinnas."],["Kus sa oled sündinud?","Ma olen sündinud Bakuus."],["Kas sa oled õpetaja või õpilane?","Ma olen õpilane."]],
 read:{title:"Laine tutvustab ennast", text:"Tere! Minu nimi on Laine. Ma elan Põlvas. Põlva asub Lõuna-Eestis. Põlva on ilus linn, aga ma ei ole siin sündinud. Ma olen sündinud Haapsalus. Haapsalu asub Lääne-Eestis. Ma olen õpetaja.",
 en:"Hi! My name is Laine. I live in Põlva. Põlva is in southern Estonia. Põlva is a beautiful town, but I wasn't born here. I was born in Haapsalu. Haapsalu is in western Estonia. I'm a teacher.",
 qs:[["Where does Laine live?",["in Põlva","in Haapsalu","in Tallinn"],0],["Where was she born?",["in Haapsalu","in Põlva","in Võru"],0],["What is she?",["a teacher","a student","a doctor"],0]]}
@@ -107,7 +107,7 @@ qw:[["See on *ema* kott.","Kelle kott see on?",["Mis kott see on?","Kus kott on?
 reply:[["Saage tuttavaks, see on minu kolleeg Tiina.",["Väga meeldiv!","Head aega!","Pole viga."],0],["Väga meeldiv!",["Minul samuti!","Palun!","Kuidas palun?"],0],["Kelle telefon see on?",["See on minu oma.","See on telefon.","Jah, on küll."],0]],
 odd:[[["naaber","ülemus","kolleeg","kontor"],3,"kontor is a place, not a person"]],
 tr:[["See on kott. (→ plural)","Need on kotid.","see → need; -d","These are bags."],["See on arsti oma. (→ plural owner: arstid)","See on arstide oma.","plural genitive","It's the doctors'."],["Kelle raamat see on? (→ plural)","Kelle raamatud need on?","see → need","Whose books are these?"]],
-talk:[["Mis su nimi on? Kuidas seda kirjutatakse?","Minu nimi on Elshan. E-L-S-H-A-N."],["Tutvusta oma sõpra või kolleegi!","Saage tuttavaks, see on minu kolleeg Laura. Ta on väga tore."],["Mis on sinu aadress?","Minu aadress on … tänav …"]]
+talk:[["Mis su nimi on? Kuidas seda kirjutatakse?","Minu nimi on Ayan. A-Y-A-N."],["Tutvusta oma sõpra või kolleegi!","Saage tuttavaks, see on minu kolleeg Laura. Ta on väga tore."],["Mis on sinu aadress?","Minu aadress on … tänav …"]]
 });
 
 X("a1-05", {

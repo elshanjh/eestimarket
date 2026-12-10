@@ -260,13 +260,13 @@ drills:[
 ]}
 ],
 dialogue:{title:"Lost in the old town", lines:[
-["Elshan","Vabandage, kuidas ma saan Raekoja platsile?","Excuse me, how do I get to Town Hall Square?"],
+["Ayan","Vabandage, kuidas ma saan Raekoja platsile?","Excuse me, how do I get to Town Hall Square?"],
 ["Möödakäija","See ei ole kaugel. Minge mööda seda tänavat otse kuni kirikuni.","It's not far. Go straight along this street up to the church."],
-["Elshan","Kiriku juures keeran paremale?","At the church I turn right?"],
+["Ayan","Kiriku juures keeran paremale?","At the church I turn right?"],
 ["Möödakäija","Ei, vasakule. Siis minge läbi väikese pargi ja olete kohal.","No, left. Then go through a small park and you're there."],
-["Elshan","Kui kaua see aega võtab?","How long does it take?"],
+["Ayan","Kui kaua see aega võtab?","How long does it take?"],
 ["Möödakäija","Umbes kümme minutit jala.","About ten minutes on foot."],
-["Elshan","Suur aitäh!","Thanks a lot!"]
+["Ayan","Suur aitäh!","Thanks a lot!"]
 ], qs:[
 ["Which way at the church?",["left","right","straight"],0],
 ["How long does it take?",["about 10 minutes","about 5 minutes","half an hour"],0]

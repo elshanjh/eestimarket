@@ -58,15 +58,15 @@ drills:[
 ]}
 ],
 dialogue:{title:"Bumping into a friend", lines:[
-["Laura","Tere, Elshan! Kuidas läheb?","Hi Elshan! How's it going?"],
-["Elshan","Tere! Pole viga, aga ma olen natuke väsinud.","Hi! Not bad, but I'm a bit tired."],
+["Laura","Tere, Ayan! Kuidas läheb?","Hi Ayan! How's it going?"],
+["Ayan","Tere! Pole viga, aga ma olen natuke väsinud.","Hi! Not bad, but I'm a bit tired."],
 ["Laura","Miks?","Why?"],
-["Elshan","Mul on palju tööd. Hommikul töötan ja õhtul õpin eesti keelt.","I have a lot of work. I work in the morning and study Estonian in the evening."],
+["Ayan","Mul on palju tööd. Päeval töötan ülikoolis ja õhtul õpin eesti keelt.","I have a lot of work. In the day I work at the university and in the evening I study Estonian."],
 ["Laura","Tubli! Kas sul on homme aega? Lähme kohvi jooma!","Well done! Do you have time tomorrow? Let's go for coffee!"],
-["Elshan","Homme õhtul mul on aega. Kell kuus?","Tomorrow evening I have time. Six o'clock?"],
+["Ayan","Homme õhtul mul on aega. Kell kuus?","Tomorrow evening I have time. Six o'clock?"],
 ["Laura","Sobib! Homseni!","Works for me! See you tomorrow!"]
 ], qs:[
-["Why is Elshan tired?",["he has a lot of work","he's sick","he slept badly"],0],
+["Why is Ayan tired?",["she has a lot of work","she's sick","she slept badly"],0],
 ["When do they meet?",["tomorrow at 6","today at 6","tomorrow morning"],0],
 ["“Sobib!” means…",["That works!","Sorry!","Too late!"],0]
 ]},
@@ -129,13 +129,13 @@ drills:[
 ],
 dialogue:{title:"Planning a meeting", lines:[
 ["Mari","Kas me saame sel nädalal kokku?","Can we meet this week?"],
-["Elshan","Jah. Esmaspäeval ma ei saa, mul on tööl koosolek.","Yes. I can't on Monday, I have a meeting at work."],
+["Ayan","Jah. Esmaspäeval ma ei saa, mul on tööl koosolek.","Yes. I can't on Monday, I have a meeting at work."],
 ["Mari","Aga teisipäeval?","And on Tuesday?"],
-["Elshan","Teisipäev sobib. Mis kell?","Tuesday works. What time?"],
+["Ayan","Teisipäev sobib. Mis kell?","Tuesday works. What time?"],
 ["Mari","Kell viis kohvikus “Rukis”. See on esimesel korrusel.","At five in café “Rukis”. It's on the first floor."],
-["Elshan","Super. Teisipäevani!","Great. See you Tuesday!"]
+["Ayan","Super. Teisipäevani!","Great. See you Tuesday!"]
 ], qs:[
-["Why can't Elshan meet on Monday?",["he has a meeting","he's travelling","he's sick"],0],
+["Why can't Ayan meet on Monday?",["she has a meeting","she's travelling","she's sick"],0],
 ["When do they meet?",["Tuesday at 5","Monday at 5","Tuesday at 3"],0]
 ]},
 phrases:[["Kas teisipäev sobib?","Does Tuesday work?"],["Mul ei sobi.","It doesn't work for me."],["Saame kokku!","Let's meet!"],["Head nädalavahetust!","Have a nice weekend!"],["Teisipäevani!","See you on Tuesday!"]]
@@ -246,7 +246,7 @@ drills:[
 ["Me saadame ___ kirja. (vend)","vennale","venna + le","We send a letter to brother."],
 ["Mida sa ___ kingid? (õde)","õele","õe + le","What will you give sister?"],
 ["Näita ___! (meie)","meile","to us","Show us!"],
-["Ma ostan ___ lilli. (naine)","naisele","naise + le","I'm buying flowers for my wife."]
+["Ma ostan ___ lilli. (ema)","emale","ema + le","I'm buying flowers for my mother."]
 ]},
 {id:"meeldib", title:"“I like” = mulle meeldib", body:`
 <p>“To like” works like Russian <i>мне нравится</i>: the person who likes is in <b>-le</b>, the thing liked is the subject.</p>
@@ -261,16 +261,16 @@ drills:[
 ["Mulle meeldib ___. (reisima, da-inf.)","reisida","da-infinitive","I like to travel."]
 ]}
 ],
-dialogue:{title:"A present for Ayan", lines:[
+dialogue:{title:"A present for Elshan", lines:[
 ["Müüja","Tere! Kas saan aidata?","Hello! Can I help?"],
-["Elshan","Tere! Ma otsin kingitust oma naisele.","Hello! I'm looking for a present for my wife."],
+["Ayan","Tere! Ma otsin kingitust oma abikaasale.","Hello! I'm looking for a present for my husband."],
 ["Müüja","Mis talle meeldib?","What does she like?"],
-["Elshan","Talle meeldivad raamatud ja lilled. Ja talle meeldib loodus.","She likes books and flowers. And she likes nature."],
+["Ayan","Talle meeldivad filmid ja raamatud. Ja talle meeldib loodus.","He likes films and books. And he likes nature."],
 ["Müüja","See raamat Eesti loodusest on väga ilus. Ma näitan teile.","This book about Estonian nature is very beautiful. I'll show you."],
-["Elshan","Super, see sobib! Ma ostan selle.","Great, that's perfect! I'll buy it."]
+["Ayan","Super, see sobib! Ma ostan selle.","Great, that's perfect! I'll buy it."]
 ], qs:[
-["Who is the present for?",["his wife","his mother","his sister"],0],
-["What does Elshan buy?",["a book about nature","flowers","a bag"],0]
+["Who is the present for?",["her husband","her father","her brother"],0],
+["What does Ayan buy?",["a book about nature","flowers","a bag"],0]
 ]},
 phrases:[["Kas saan aidata?","Can I help?"],["Helista mulle!","Call me!"],["Helistan tagasi.","I'll call back."],["Mulle meeldib…","I like…"],["Ütle talle tere!","Say hi to him/her!"]]
 });

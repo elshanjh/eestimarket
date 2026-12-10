@@ -62,7 +62,7 @@ dialogue:{title:"Booking a dentist", lines:[
 ["Registraator","Kas hammas valutab?","Does the tooth hurt?"],
 ["Ayan","Natuke. Kas teil on sel nädalal vabu aegu?","A little. Do you have any free slots this week?"],
 ["Registraator","Neljapäeval kell 14.30 või reedel kell 9.","Thursday at 2:30 pm or Friday at 9."],
-["Ayan","Neljapäev sobib. Kas ma olen teil varem käinud? Ayan Jabrayilzade.","Thursday works. Have I been to you before? Ayan Jabrayilzade."],
+["Ayan","Neljapäev sobib. Kas ma olen teil varem käinud? Ayan Shamchiyeva.","Thursday works. Have I been to you before? Ayan Shamchiyeva."],
 ["Registraator","Ei, te ei ole meil veel käinud. Palun tulge kümme minutit varem.","No, you haven't been to us yet. Please come ten minutes early."]
 ], qs:[
 ["What's Ayan's problem?",["a filling fell out","a broken tooth","bleeding gums"],0],
@@ -114,15 +114,15 @@ drills:[
 ]}
 ],
 dialogue:{title:"Which phone to buy?", lines:[
-["Elshan","Kumb telefon on parem — see või see?","Which phone is better — this one or that one?"],
+["Ayan","Kumb telefon on parem — see või see?","Which phone is better — this one or that one?"],
 ["Müüja","See on uuem mudel ja kaamera on palju parem. Aga see on ka kallim.","This is the newer model and the camera is much better. But it's also more expensive."],
-["Elshan","Kui palju kallim?","How much more expensive?"],
+["Ayan","Kui palju kallim?","How much more expensive?"],
 ["Müüja","Sada eurot. Vanem mudel on hetkel kõige odavam ja aku on suurem.","A hundred euros. The older model is currently the cheapest and the battery is bigger."],
-["Elshan","Mulle on aku tähtsam kui kaamera.","For me the battery is more important than the camera."],
+["Ayan","Mulle on aku tähtsam kui kaamera.","For me the battery is more important than the camera."],
 ["Müüja","Siis on vanem mudel teile parim valik.","Then the older model is the best choice for you."]
 ], qs:[
 ["Which is cheaper?",["the older model","the newer model","they cost the same"],0],
-["What matters more to Elshan?",["battery","camera","colour"],0]
+["What matters more to Ayan?",["battery","camera","colour"],0]
 ]},
 phrases:[["Kumb on parem?","Which (of two) is better?"],["Kas teil on midagi odavamat?","Do you have anything cheaper?"],["See on kõige parem.","This is the best."],["Ma eelistan…","I prefer…"]]
 });

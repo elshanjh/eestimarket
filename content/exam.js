@@ -79,11 +79,11 @@ Tänan!
 Elshan`,
 check:["Apology (vabandust)","Health phrases (mul on palavik / kurk valus)","Polite imperative (öelge)","Translative -ks (järgmiseks korraks)"]},
 {task:"Fill in this form about yourself in full sentences: name, where you're from, where you live, how long you've lived in Estonia, what you do, what languages you speak, why you're learning Estonian.",
-model:`Minu nimi on Ayan. Ma olen pärit Aserbaidžaanist. Ma elan Tallinnas, Mustamäel. Ma olen Eestis elanud kaks aastat. Ma õpin doktorantuuris ja olen teadlane. Ma räägin aserbaidžaani, vene ja inglise keelt. Ma õpin eesti keelt, sest tahan suhelda kolleegidega ja tunda end Eestis nagu kodus.`,
+model:`Minu nimi on Ayan. Ma olen pärit Aserbaidžaanist. Ma elan Tallinnas. Ma olen Eestis elanud juba mõnda aega. Ma õpin doktorantuuris ja olen teadlane. Ma räägin aserbaidžaani ja inglise keelt. Ma õpin eesti keelt, sest tahan suhelda kolleegidega ja tunda end Eestis nagu kodus.`,
 check:["pärit + -st","Perfect tense (olen elanud)","Languages with keelt","sest + reason","Elative/inessive for places"]}
 ],
 speaking:[
-{q:"Rääkige endast. (Tell about yourself.)", model:"Minu nimi on Elshan. Ma olen pärit Aserbaidžaanist ja elan Tallinnas koos naisega. Ma töötan turundusspetsialistina. Vabal ajal käin jõusaalis ja loen raamatuid."},
+{q:"Rääkige endast. (Tell about yourself.)", model:"Minu nimi on Elshan. Ma olen pärit Aserbaidžaanist ja elan Tallinnas koos abikaasaga. Ma töötan turundusspetsialistina. Vabal ajal käin jõusaalis ja loen raamatuid."},
 {q:"Kus te elate? Kirjeldage oma kodu.", model:"Me elame Tallinnas kahetoalises korteris. Korter on neljandal korrusel. Meil on väike köök, elutuba ja magamistuba. Maja lähedal on pood ja bussipeatus."},
 {q:"Kuidas te eesti keelt õpite? Miks?", model:"Ma õpin eesti keelt iga päev umbes tund aega. Ma kasutan õpikuid ja rakendusi. Ma tahan eesti keelt osata, sest elan Eestis ja tahan rääkida inimestega nende emakeeles."},
 {q:"Mida te eelmisel nädalavahetusel tegite?", model:"Eelmisel nädalavahetusel käisin sõpradega kinos. Pühapäeval koristasime kodu ja õhtul tegime koos süüa."},

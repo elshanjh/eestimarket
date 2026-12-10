@@ -123,15 +123,15 @@ drills:[
 ]}
 ],
 dialogue:{title:"Taking a taxi", lines:[
-["Elshan","Tere! Soovin taksot tellida.","Hello! I'd like to order a taxi."],
+["Ayan","Tere! Soovin taksot tellida.","Hello! I'd like to order a taxi."],
 ["Dispetšer","Mis aadressile?","To what address?"],
-["Elshan","Tuukri tänav kaks. Ma sõidan lennujaama.","Tuukri street 2. I'm going to the airport."],
+["Ayan","Tuukri tänav kaks. Ma sõidan lennujaama.","Tuukri street 2. I'm going to the airport."],
 ["Dispetšer","Takso on kohal kümne minuti pärast.","The taxi will be there in ten minutes."],
 ["Taksojuht","Tere! Lennujaama?","Hello! To the airport?"],
-["Elshan","Jah. Palun sõitke natuke kiiremini, mul on vähe aega!","Yes. Please drive a bit faster, I have little time!"],
+["Ayan","Jah. Palun sõitke natuke kiiremini, mul on vähe aega!","Yes. Please drive a bit faster, I have little time!"],
 ["Taksojuht","Ärge muretsege, me oleme kohal viieteist minutiga.","Don't worry, we'll be there in fifteen minutes."]
 ], qs:[
-["Where is Elshan going?",["to the airport","to the port","to the station"],0],
+["Where is Ayan going?",["to the airport","to the port","to the station"],0],
 ["When will the taxi arrive?",["in 10 minutes","in 15 minutes","in 5 minutes"],0]
 ]},
 phrases:[["Soovin taksot tellida.","I'd like to order a taxi."],["Peatuge siin, palun.","Stop here, please."],["Ärge muretsege!","Don't worry!"],["Oodake natuke!","Wait a moment!"],["Palun korrake!","Please repeat!"]]

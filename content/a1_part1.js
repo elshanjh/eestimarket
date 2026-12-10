@@ -11,9 +11,9 @@ vocab:[
 ["head aega","goodbye","","Head aega ja aitäh!","Goodbye and thank you!"],
 ["nägemist","bye, see you","","Nägemist! Homme näeme.","Bye! See you tomorrow."],
 ["head ööd","good night","","Head ööd, kallis!","Good night, dear!"],
-["mina / ma","I","","Ma olen Elshan.","I am Elshan."],
+["mina / ma","I","","Ma olen Ayan.","I am Ayan."],
 ["sina / sa","you (one person, informal)","","Kes sa oled?","Who are you?"],
-["tema / ta","he, she","","Ta on minu naine.","She is my wife."],
+["tema / ta","he, she","","Ta on minu õde.","She is my sister."],
 ["meie / me","we","","Me oleme Tallinnas.","We are in Tallinn."],
 ["teie / te","you (plural or polite)","","Kas te olete arst?","Are you a doctor?"],
 ["nemad / nad","they","","Nad on sõbrad.","They are friends."],
@@ -37,8 +37,8 @@ grammar:[
 <tr><td>meie</td><td>me</td><td>we</td></tr><tr><td>teie</td><td>te</td><td>you (pl. / polite)</td></tr><tr><td>nemad</td><td>nad</td><td>they</td></tr></table>
 <p><b>No he/she difference:</b> <i>ta</i> means both. <b>Teie</b> is also the polite “you” for one person — use it with strangers, officials, and at work until someone switches to <i>sina</i>.</p>`,
 drills:[
-["___ olen Elshan. (I, short)","ma","ma / mina","I'm Elshan."],
-["___ on minu naine. (she, short)","ta","ta / tema","She is my wife."],
+["___ olen Ayan. (I, short)","ma","ma / mina","I'm Ayan."],
+["___ on minu õde. (she, short)","ta","ta / tema","She is my sister."],
 ["___ oleme sõbrad. (we, short)","me","me / meie","We are friends."],
 ["Kes ___ olete? (polite you, short)","te","te / teie","Who are you?"],
 ["___ on õpilased. (they, short)","nad","nad / nemad","They are students."],
@@ -65,15 +65,15 @@ drills:[
 ],
 dialogue:{title:"First day in class", lines:[
 ["Õpetaja","Tere hommikust! Mina olen Kadri. Ma olen teie õpetaja.","Good morning! I'm Kadri. I'm your teacher."],
-["Elshan","Tere! Mina olen Elshan.","Hello! I'm Elshan."],
-["Õpetaja","Väga meeldiv, Elshan. Ja kes teie olete?","Nice to meet you, Elshan. And who are you?"],
-["Ayan","Mina olen Ayan. Ma olen Elshani naine.","I'm Ayan. I'm Elshan's wife."],
-["Õpetaja","Tore! Kas te olete ka õpilane?","Great! Are you a student too?"],
-["Ayan","Jah, ma olen õpilane. Aga ma ei ole veel hea õpilane!","Yes, I'm a student. But I'm not a good student yet!"],
+["Ayan","Tere! Mina olen Ayan.","Hello! I'm Ayan."],
+["Õpetaja","Väga meeldiv, Ayan. Ja kes teie olete?","Nice to meet you, Ayan. And who are you?"],
+["Elshan","Mina olen Elshan. Me oleme abikaasad.","I'm Elshan. We're husband and wife."],
+["Õpetaja","Tore! Kas te olete mõlemad õpilased?","Great! Are you both students?"],
+["Ayan","Jah, me oleme õpilased. Aga me ei ole veel head õpilased!","Yes, we're students. But we're not good students yet!"],
 ["Õpetaja","Pole hullu. Hakkame pihta!","No worries. Let's begin!"]
 ], qs:[
 ["Who is Kadri?",["the teacher","a student","Ayan's friend"],0],
-["Ayan is…",["Elshan's wife","Kadri's sister","a teacher"],0],
+["Ayan and Elshan are…",["husband and wife","brother and sister","teachers"],0],
 ["What does “Hakkame pihta!” mean?",["Let's begin!","Goodbye!","Nice to meet you!"],0]
 ]},
 phrases:[["Väga meeldiv!","Nice to meet you!"],["Saame tuttavaks!","Let's get acquainted!"],["Pole hullu.","No worries / never mind."],["Kuidas palun?","Sorry? (didn't hear)"],["Kuidas läheb?","How's it going?"],["Hästi, aitäh!","Fine, thanks!"]]
@@ -218,15 +218,15 @@ drills:[
 ],
 dialogue:{title:"Meeting a neighbour", lines:[
 ["Naaber","Tere! Kas te elate siin?","Hello! Do you live here?"],
-["Elshan","Jah, me elame kolmandal korrusel.","Yes, we live on the third floor."],
+["Ayan","Jah, me elame kolmandal korrusel.","Yes, we live on the third floor."],
 ["Naaber","Kust te pärit olete?","Where are you from?"],
-["Elshan","Ma olen pärit Aserbaidžaanist.","I'm from Azerbaijan."],
+["Ayan","Ma olen pärit Aserbaidžaanist.","I'm from Azerbaijan."],
 ["Naaber","Te räägite hästi eesti keelt!","You speak Estonian well!"],
-["Elshan","Aitäh! Ma õpin iga päev. Aga grammatika on raske.","Thanks! I study every day. But grammar is hard."],
+["Ayan","Aitäh! Ma õpin iga päev. Aga grammatika on raske.","Thanks! I study every day. But grammar is hard."],
 ["Naaber","Jah, eesti keel ei ole lihtne. Aga te räägite väga hästi!","Yes, Estonian isn't easy. But you speak very well!"]
 ], qs:[
-["Where does Elshan live?",["on the third floor","in Tartu","on the first floor"],0],
-["What does Elshan say is hard?",["grammar","pronunciation","the neighbours"],0],
+["Where does Ayan live?",["on the third floor","in Tartu","on the first floor"],0],
+["What does Ayan say is hard?",["grammar","pronunciation","the neighbours"],0],
 ["“Kust te pärit olete?” asks…",["where you are from","where you live","what you do"],0]
 ]},
 phrases:[["Kust te pärit olete?","Where are you from?"],["Ma olen pärit …","I'm from …"],["Ma räägin natuke eesti keelt.","I speak a little Estonian."],["Kas te räägite inglise keelt?","Do you speak English?"],["Ma õpin eesti keelt.","I'm learning Estonian."]]
@@ -265,7 +265,7 @@ grammar:[
 <p>The genitive singular <b>always ends in a vowel</b>. Sometimes it's the same as the basic form, sometimes the word changes. That's why books list it: <i>sõber – <b>sõbra</b></i>, <i>mees – <b>mehe</b></i>.</p>
 <table><tr><th>basic (nimetav)</th><th>genitive (omastav)</th></tr>
 <tr><td>maja</td><td>maja</td></tr><tr><td>korter</td><td>korteri</td></tr><tr><td>arst</td><td>arsti</td></tr><tr><td>nimi</td><td>nime</td></tr><tr><td>naine</td><td>naise</td></tr><tr><td>mees</td><td>mehe</td></tr><tr><td>sõber</td><td>sõbra</td></tr><tr><td>laps</td><td>lapse</td></tr></table>
-<p>The owner comes <b>first</b>: <i><b>Mari</b> auto</i> (Mari's car), <i><b>arsti</b> kabinet</i> (the doctor's office), <i><b>naabri</b> koer</i> (the neighbour's dog). Names ending in a consonant get <b>-i</b>: <i>Elshan<b>i</b> naine</i>.</p>`,
+<p>The owner comes <b>first</b>: <i><b>Mari</b> auto</i> (Mari's car), <i><b>arsti</b> kabinet</i> (the doctor's office), <i><b>naabri</b> koer</i> (the neighbour's dog). Names ending in a consonant get <b>-i</b>: <i>Ayan<b>i</b> raamat</i>, <i>Elshan<b>i</b> telefon</i>.</p>`,
 drills:[
 ["See on ___ auto. (mees)","mehe","mees → mehe","This is the man's car."],
 ["___ nimi on Agla. (kass)","kassi","kass → kassi","The cat's name is Agla."],
@@ -273,7 +273,7 @@ drills:[
 ["Kus on ___ raamat? (õpetaja)","õpetaja","same form","Where is the teacher's book?"],
 ["___ koer on suur. (naaber)","naabri","naaber → naabri","The neighbour's dog is big."],
 ["See on ___ telefon. (naine)","naise","naine → naise","This is the woman's phone."],
-["Ayan on ___ naine. (Elshan)","Elshani","name + i","Ayan is Elshan's wife."],
+["See on ___ raamat. (Ayan)","Ayani","name + i","This is Ayan's book."],
 ["___ ema on arst. (sõber)","sõbra","sõber → sõbra","My friend's mother is a doctor."],
 ["Mis on ___ number? (korter)","korteri","korter → korteri","What's the apartment number?"]
 ]},
@@ -306,9 +306,9 @@ drills:[
 ],
 dialogue:{title:"At the reception", lines:[
 ["Administraator","Tere! Kuidas on teie nimi?","Hello! What is your name?"],
-["Ayan","Minu nimi on Ayan Jabrayilzade.","My name is Ayan Jabrayilzade."],
+["Ayan","Minu nimi on Ayan Shamchiyeva.","My name is Ayan Shamchiyeva."],
 ["Administraator","Vabandust, kuidas palun? Mis on teie perekonnanimi?","Sorry? What is your surname?"],
-["Ayan","Jabrayilzade. Ma kirjutan selle teile üles.","Jabrayilzade. I'll write it down for you."],
+["Ayan","Shamchiyeva. Ma kirjutan selle teile üles.","Shamchiyeva. I'll write it down for you."],
 ["Administraator","Aitäh. Ja teie telefoninumber?","Thank you. And your phone number?"],
 ["Ayan","Viis-kaks-kolm, neli-kuus, üks-null-üheksa.","5-2-3, 4-6, 1-0-9."],
 ["Administraator","Väga hea. Arsti kabinet on teisel korrusel.","Very good. The doctor's office is on the second floor."]

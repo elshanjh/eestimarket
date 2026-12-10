@@ -227,7 +227,7 @@ vocabAdd:[
 ["vaatamisväärsus","sight, attraction","",
 "Linnas on palju vaatamisväärsusi.","There are many sights in the city."],
 ["majutus","accommodation","majutus, majutuse, majutust",null,null],
-["broneering","booking","broneering, broneeringu, broneeringut","Mul on broneering nimele Elshan.","I have a booking under Elshan."],
+["broneering","booking","broneering, broneeringu, broneeringut","Mul on broneering nimele Shamchiyeva.","I have a booking under Shamchiyeva."],
 ["ühe- / kaheinimesetuba","single / double room","",null,null],
 ["kavatsema","to intend","kavatsema, kavatseda, kavatsen","Kui kauaks te kavatsete jääda?","How long do you intend to stay?"],
 ["väljasõit","departure (of a trip)","",null,null],

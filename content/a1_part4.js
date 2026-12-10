@@ -29,12 +29,12 @@ vocab:[
 grammar:[
 {id:"ga", title:"With = genitive + ga (comitative)", body:`
 <p><b>-ga</b> means <b>with</b> (together with, or using something):</p>
-<p><i>kohv piima<b>ga</b></i> (coffee with milk) · <i>Ma elan naise<b>ga</b></i> (I live with my wife) · <i>Ma kirjutan pliiatsi<b>ga</b></i> (I write with a pencil) · <i>bussi<b>ga</b></i> (by bus).</p>
+<p><i>kohv piima<b>ga</b></i> (coffee with milk) · <i>Ma elan abikaasa<b>ga</b></i> (I live with my husband / wife) · <i>Ma kirjutan pliiatsi<b>ga</b></i> (I write with a pencil) · <i>bussi<b>ga</b></i> (by bus).</p>
 <p>Pronouns: <b>minuga, sinuga, temaga, meiega, teiega, nendega</b>.</p>
 <p>When an adjective is in front, only the last word gets -ga, the adjective stays in the genitive: <i>suure lusika<b>ga</b></i> (with a big spoon), <i>hea sõbra<b>ga</b></i>.</p>`,
 drills:[
 ["Kohv ___, palun. (piim)","piimaga","piima + ga","Coffee with milk, please."],
-["Ma elan ___. (naine)","naisega","naise + ga","I live with my wife."],
+["Ma elan ___. (abikaasa)","abikaasaga","abikaasa + ga","I live with my spouse."],
 ["Kas sa tuled ___? (mina)","minuga","with me","Are you coming with me?"],
 ["Võileib ___. (juust)","juustuga","juustu + ga","A sandwich with cheese."],
 ["Ma räägin ___. (arst)","arstiga","arsti + ga","I'm talking to the doctor."],
@@ -196,7 +196,7 @@ dialogue:{title:"Talking about family", lines:[
 ["Andres","Mu vanemad elavad Tartus. Mul on ka vend ja õde.","My parents live in Tartu. I also have a brother and a sister."],
 ["Laura","Kellena su vend töötab?","What does your brother work as?"],
 ["Andres","Ta töötab insenerina Tallinnas. Mu õde on arst.","He works as an engineer in Tallinn. My sister is a doctor."],
-["Laura","Ja su naine?","And your wife?"],
+["Laura","Ja su abikaasa?","And your wife?"],
 ["Andres","Kadri õpib doktorantuuris. Ta on teadlane.","Kadri is doing a PhD. She's a researcher."],
 ["Laura","Väga huvitav! Kas te käite tihti oma vanematel külas?","Very interesting! Do you often visit your parents?"],
 ["Andres","Kord kuus, nädalavahetusel.","Once a month, at the weekend."]

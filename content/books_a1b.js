@@ -221,7 +221,7 @@ qw:[["Ta töötab *müüjana*.","Kellena ta töötab?",["Kus ta töötab?","Kell
 reply:[["Kas sul on vendi või õdesid?",["Mul on üks vend ja kaks õde.","Mul on vend ja õde on.","Vend on mees."],0],["Liisul ja Svenil sündis tütar!",["Oi, kui tore! Palju õnne!","Kahju!","Pole viga."],0]],
 odd:[[["ema","isa","vend","naaber"],3,"naaber is not a relative"]],
 tr:[["Ta on õpetaja. (→ works as)","Ta töötab õpetajana.","-na","She works as a teacher."],["Kalle naine; nimi on Deivi. (→ one sentence)","Kalle naise nimi on Deivi.","genitive chain","Kalle's wife's name is Deivi."]],
-talk:[["Räägi oma perest.","Minu pere on väike: mina, mu naine ja meie kass Agla. Minu vanemad elavad Aserbaidžaanis."],["Kellena sa töötad?","Ma töötan turundusspetsialistina."],["Kes sinu sugulastest elab kõige kaugemal?","Minu sugulased elavad Aserbaidžaanis."]]
+talk:[["Räägi oma perest.","Minu pere on väike: mina, mu abikaasa ja meie kass Agla. Minu vanemad elavad Aserbaidžaanis."],["Kellena sa töötad?","Ma töötan turundusspetsialistina."],["Kes sinu sugulastest elab kõige kaugemal?","Minu sugulased elavad Aserbaidžaanis."]]
 });
 
 X("a1-19", {
@@ -246,7 +246,7 @@ phrasesAdd:[["Palun öelge tähthaaval: J nagu Jaan, A nagu Ants …","Please sp
 form:{title:"Fill in the form (in capitals!)", fields:[["Eesnimi","first name"],["Perekonnanimi","surname"],["Sünniaeg","date of birth"],["Sünnikoht","place of birth"],["Kodakondsus","citizenship"],["Postiaadress","postal address"],["Postiindeks","postcode"],["E-post","e-mail"],["Amet","occupation"],["Perekonnaseis","marital status"],["Kuupäev","date"],["Allkiri","signature"]]},
 match:[["sünni","aeg"],["isiku","kood"],["posti","indeks"],["panga","konto"],["perekonna","seis"],["kontakt","isik"]],
 scramble:["maja","kodakondsus","haridus","allkiri","postiindeks"],
-reply:[["Teie nimi, palun?",["Elshan. E nagu Eesti, L nagu Liis …","Minu nimi on hea.","Jah, palun."],0],["Mis on teie perekonnaseis?",["Abielus.","Eesti.","Kõrgharidus."],0],["Mis haridus teil on?",["Kõrgharidus.","Abielus.","Tallinnas."],0]],
+reply:[["Teie nimi, palun?",["Ayan. A-Y-A-N.","Minu nimi on hea.","Jah, palun."],0],["Mis on teie perekonnaseis?",["Abielus.","Eesti.","Kõrgharidus."],0],["Mis haridus teil on?",["Kõrgharidus.","Abielus.","Tallinnas."],0]],
 talk:[["Öelge oma nimi tähthaaval.","E nagu Eesti, L nagu Liis, S nagu Sass, H nagu Hans, A nagu Ants, N nagu Nora."],["Mis on teie e-posti aadress?","… ät gmail punkt com"],["Mis on teie perekonnaseis?","Ma olen abielus."]]
 });
 

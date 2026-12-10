@@ -245,7 +245,7 @@ D("a2-08",{title:"Riidepoes",en:"In the clothes shop",lines:[
 ["Klient","Need on täpselt parajad! Ma võtan need.","These fit perfectly! I'll take them."]]});
 D("a2-09",{title:"Hotellis",en:"At the hotel",lines:[
 ["Administraator","Tere õhtust! Kas teil on broneering?","Good evening! Do you have a booking?"],
-["Klient","Jah, nimele Elshan, kaheinimesetuba kolmeks ööks.","Yes, under Elshan, a double room for three nights."],
+["Klient","Jah, nimele Shamchiyeva, kaheinimesetuba kolmeks ööks.","Yes, under Shamchiyeva, a double room for three nights."],
 ["Administraator","Jah, leidsin. Palun teie pass või ID-kaart.","Yes, found it. Your passport or ID card, please."],
 ["Klient","Palun. Mis kell on hommikusöök?","Here. What time is breakfast?"],
 ["Administraator","Seitsmest kümneni, esimesel korrusel.","From seven to ten, on the first floor."],
