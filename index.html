@@ -3887,8 +3887,17 @@ function check(input, answers) {
 
 /* ---------- exercise builders ---------- */
 function vocabPool(u) { const lvl = UNITS.filter(x => x.level === u.level); return lvl.flatMap(x => vocabKeys(x)).map(item).filter(Boolean); }
+// words that mean the same thing must never appear together as "right" and "wrong" options
+const SYN = [["aitäh", "tänan", "tänu", "suur tänu", "suur aitäh", "tänud"], ["tere", "tervist", "tere päevast", "hei"], ["head aega", "nägemist", "nägemiseni", "hüvasti", "head aega / nägemist"], ["vabandust", "vabandage", "andke andeks", "anna andeks", "vabanda"], ["natuke", "veidi", "pisut"], ["sageli", "tihti"], ["jala", "jalgsi"], ["kolleeg", "töökaaslane"], ["ilus", "kena"], ["tore", "kena", "vahva"], ["kohe", "kohe-kohe"], ["kahjuks", "kahju"], ["väga hea", "suurepärane", "super"], ["auto", "masin"], ["ülemus", "juhataja"], ["arst", "doktor"], ["abikaasa", "mees"], ["abikaasa", "naine"]];
+const senses = en => String(en || "").toLowerCase().replace(/\(.*?\)/g, "").split(/[,;\/]| or /).map(x => x.replace(/^(to|a|an|the)\s+/, "").replace(/[!?.…]/g, "").trim()).filter(Boolean);
+function sameMeaning(a, b) {
+  const ea = a.et.toLowerCase().trim(), eb = b.et.toLowerCase().trim();
+  if (SYN.some(g => g.includes(ea) && g.includes(eb))) return true;
+  const sa = senses(a.en), sb = senses(b.en);
+  return sa.some(x => sb.includes(x)) || sa.some(x => sb.some(y => x.length > 3 && y.length > 3 && (x === y + "s" || y === x + "s")));
+}
 function mcFor(it, dir) {
-  const pool = vocabPool(it.u).filter(o => o.key !== it.key && norm(o.en) !== norm(it.en) && norm(o.et) !== norm(it.et));
+  const pool = vocabPool(it.u).filter(o => o.key !== it.key && norm(o.en) !== norm(it.en) && norm(o.et) !== norm(it.et) && !sameMeaning(o, it));
   const same = pool.filter(o => o.u.id === it.u.id);
   const dis = pick(same.length >= 3 ? same : pool, 3);
   const f = dir === "en" ? (o => o.en) : (o => o.et);
