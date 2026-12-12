@@ -3813,7 +3813,7 @@ function lessonsOf(u) {
   L.push({ id: "dlg", type: "dialogue", title: "Dialogue & phrases", sub: u.dialogue.title });
   const b = u.book || {};
   if (bookPractice(u).length) L.push({ id: "bk", type: "book", title: "Workbook practice", sub: "Questions, replies, transformations — exercise types from the books" });
-  const talk = !!(srOk() && (b.talk || []).length);
+  const talk = !!(srOk() && !muted("speak") && (b.talk || []).length);
   if (b.read || b.write || b.form || talk) L.push({ id: "rws", type: "rws", title: talk ? "Read, write & speak" : "Read & write", sub: [b.read && "reading", b.write && "writing", b.form && "form", talk && "speaking 🎤"].filter(Boolean).join(" · ") });
   L.push({ id: "test", type: "test", title: "Unit test", sub: "Pass with 80% · or test out" });
   return L;
@@ -3873,8 +3873,13 @@ function variants(et) { const v = new Set([et]); et.split(/\s*\/\s*/).forEach(x 
 // short and long pronouns mean the same thing (ma = mina, mul = minul …), so either is accepted
 const PRON = { mina: "ma", sina: "sa", tema: "ta", meie: "me", teie: "te", nemad: "nad", minu: "mu", sinu: "su", minul: "mul", sinul: "sul", temal: "tal", minule: "mulle", sinule: "sulle", temale: "talle", minult: "mult", sinult: "sult", temalt: "talt", pole: "ei ole" };
 const canon = s => norm(s).split(" ").map(w => PRON[w] || w).join(" ");
+const MUTE = "eesti-mute-";
+const muted = k => { try { return +localStorage.getItem(MUTE + k) > Date.now(); } catch { return false; } };
+const setMuted = k => { try { localStorage.setItem(MUTE + k, Date.now() + 3600e3); } catch { } };
 function check(input, answers) {
   const n = norm(input); if (!n) return "bad";
+  // a synonym of the answer is right too (aitäh = tänan, vabandust = vabandage …)
+  answers = [...answers]; answers.slice().forEach(a => SYN.forEach(g => { if (g.includes(norm(a))) g.forEach(w => { if (!answers.includes(w)) answers.push(w); }); }));
   if (answers.some(a => norm(a) === n || canon(a) === canon(n))) return "ok";
   // "mina/ma", "mina, ma", "mina or ma": giving several accepted forms at once is fine too
   if (answers.length > 1 && /[\/,;]|\s(või|or|ja)\s/.test(String(input))) {
@@ -3975,7 +3980,7 @@ function buildLesson(u, L) {
       grp.forEach(it => Q.push({ t: "learn", key: it.key }));
       shuffle(grp).forEach(it => Q.push(mcFor(it, Math.random() < .5 ? "en" : "et")));
     }
-    if (hasAudio()) pick(its, 2).forEach(it => Q.push(listenFor(it)));
+    if (hasAudio() && !muted("listen")) pick(its, 2).forEach(it => Q.push(listenFor(it)));
     shuffle(its).forEach(it => Q.push(it.et.split(" ").length > 4 ? mcFor(it, "et") : typeFor(it)));
     shuffle(its.filter(it => it.ex)).slice(0, 2).forEach(it => { const t = tilesFor(it.ex, it.exen, u); if (t) Q.push(t); });
   } else if (L.type === "grammar") {
@@ -3995,7 +4000,7 @@ function buildLesson(u, L) {
   } else if (L.type === "rws") {
     const b = u.book;
     if (b.read) { Q.push({ t: "read", title: b.read.title, text: b.read.text, en: b.read.en || "" }); b.read.qs.forEach(q => Q.push({ t: "mcq", kind: "Reading — " + b.read.title, prompt: q[0], options: shuffle(q[1]), answer: q[1][q[2]], ctx: { title: b.read.title, text: b.read.text } })); }
-    if (srOk()) (b.talk || []).forEach(([q, a]) => Q.push({ t: "talk", q, a }));
+    if (srOk() && !muted("speak")) (b.talk || []).forEach(([q, a]) => Q.push({ t: "talk", q, a }));
     if (b.form) Q.push({ t: "form", title: b.form.title, fields: b.form.fields });
     (b.write || []).forEach(w => Q.push({ t: "write", task: w.task, model: w.model, check: w.check, uid: u.id }));
   } else if (L.type === "test") {
@@ -4294,7 +4299,7 @@ function exHTML(e) {
     const open = P.state !== "ask", L = P.listening;
     const fb = open ? `<div class="fb ${P.result === "ok" ? "ok" : P.result === "almost" ? "warn" : "bad"}"><div class="fbin"><h3>${P.result === "ok" ? "Väga hea! Understood." : P.result === "almost" ? "Partly understood" : "Not understood"}</h3><p style="margin:0">${esc(P.talkmsg || "")}</p><div class="small" style="margin-top:8px">One possible answer:</div><div class="tw" style="font-size:18px">${esc(withName(e.a))} ${sayBtn(withName(e.a))}</div><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="talkagain">🎤 Try again</button><button class="btn ${P.result === "ok" ? "ok" : ""}" style="flex:1" data-act="next">Continue</button></div></div></div>` : "";
     return `<div class="kind">Speaking — answer in Estonian${talkNeed(e) >= 3 ? ", in a full sentence" : ""}</div><div class="card"><div class="big" style="font-size:22px">${esc(e.q)} ${sayBtn(e.q)}</div>${P.heard ? `<div class="ex"><div class="small mute">You said:</div><div style="font-size:19px">${esc(P.heard)}${L ? "…" : ""}</div></div>` : ""}${P.micErr ? `<p class="small" style="color:var(--bad)">${esc(MIC_ERR[P.micErr] || "Microphone error: " + P.micErr)}</p>` : ""}</div>
-    ${open ? fb : `<button class="btn wide mic ${L ? "on" : ""}" data-act="${L ? "talkstop" : "talkmic"}">${L ? "● Listening… tap when done" : "🎤 Tap and answer"}</button>${P.micErr ? `<button class="btn wide ghost" style="margin-top:8px" data-act="next">Skip this question</button>` : ""}`}`;
+    ${open ? fb : `<button class="btn wide mic ${L ? "on" : ""}" data-act="${L ? "talkstop" : "talkmic"}">${L ? "● Listening… tap when done" : "🎤 Tap and answer"}</button>${P.micErr ? `<button class="btn wide ghost" style="margin-top:8px" data-act="next">Skip this question</button>` : `<button class="hintbtn" style="width:100%;margin-top:10px" data-act="nospeak">🎙️ Can't speak now</button>`}`}`;
   }
   if (e.t === "form") {
     const v = P.formv || {};
@@ -4334,7 +4339,8 @@ function optCls(e, o) {
 function fbHTML(e) {
   if (P.state === "ask") {
     const can = e.t === "tiles" ? (P.tiles || []).length > 0 : (e.t === "type" || (e.t === "cloze" && e.mode === "type")) ? true : P.sel != null;
-    return `<div class="fb"><div class="fbin row"><button class="btn ghost" data-act="skip">Don't know</button><button class="btn" style="flex:1" data-act="check" ${can ? "" : "disabled"}>Check</button></div></div>`;
+    const mute = e.t === "listen" ? `<button class="hintbtn" style="width:100%;margin:0 0 8px" data-act="nolisten">🔇 Can't listen now</button>` : "";
+    return `<div class="fb"><div class="fbin">${mute}<div class="row"><button class="btn ghost" data-act="skip">Don't know</button><button class="btn" style="flex:1" data-act="check" ${can ? "" : "disabled"}>Check</button></div></div></div>`;
   }
   const r = P.result, correct = e.t === "tiles" ? e.et : (e.answers ? e.answers[0] : e.answer);
   const it = e.key && item(e.key);
@@ -4479,6 +4485,13 @@ document.addEventListener("click", ev => {
       const n = norm(t); P.found = e.check.filter(c => c.split("|").some(w => n.includes(norm(w))));
       P.state = "shown"; const x = Math.min(20, 5 + P.found.length * 4 + Math.min(5, Math.floor(t.split(/\s+/).length / 10))); P.xp += x; addXP(x); save(); persist(); render(); break; }
     case "skip": doCheck(true); break;
+    case "nolisten": case "nospeak": {   // skip without counting as a mistake, and leave this kind out for an hour
+      const t = d.act === "nolisten" ? "listen" : "talk"; setMuted(t === "listen" ? "listen" : "speak");
+      try { P.rec && P.rec.abort(); } catch { }
+      const cur = P.i; P.q = P.q.filter((x, j) => j < cur || x.t !== t);
+      P.state = "ask"; P.sel = null; P.typed = ""; P.result = null; P.listening = false; P.heard = ""; P.micErr = "";
+      toast(t === "listen" ? "OK — no listening questions for the next hour" : "OK — no speaking questions for the next hour");
+      persist(); render(); break; }
     case "showen": document.querySelectorAll(".dlg .en").forEach(x => x.hidden = false); break;
     case "quit": P = null; go(view.unit ? "unit" : "home"); break;
     case "home": P = null; go("home"); break;
