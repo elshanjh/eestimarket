@@ -3904,11 +3904,17 @@ const canon = s => norm(s).split(" ").map(w => PRON[w] || w).join(" ");
 const MUTE = "eesti-mute-";
 const muted = k => { try { return +localStorage.getItem(MUTE + k) > Date.now(); } catch { return false; } };
 const setMuted = k => { try { localStorage.setItem(MUTE + k, Date.now() + 3600e3); } catch { } };
+const MOVABLE = new Set("täna homme eile ülehomme üleeile praegu nüüd kohe siis alati tavaliselt sageli tihti harva mõnikord vahel juba veel ka ju küll vist alles hommikul õhtul päeval öösel lõunal siin seal kodus tööl sel nädalal kuul aastal suvel talvel kevadel sügisel".split(" "));
 function check(input, answers) {
   const n = norm(input); if (!n) return "bad";
   // a synonym of the answer is right too (aitäh = tänan, vabandust = vabandage …)
   answers = [...answers]; answers.slice().forEach(a => SYN.forEach(g => { if (g.includes(norm(a))) g.forEach(w => { if (!answers.includes(w)) answers.push(w); }); }));
   if (answers.some(a => norm(a) === n || canon(a) === canon(n))) return "ok";
+  // Estonian word order is flexible: time/place words like "täna", "homme", "praegu" can stand in several places
+  // ("Mis kuupäev täna on?" = "Mis kuupäev on täna?"), so the same words with only those moved are right too
+  const toks = x => canon(x).split(" ").filter(Boolean);
+  const nt = toks(n), bag = t => [...t].sort().join(" ");
+  if (nt.length > 2 && answers.some(a => { const at = toks(a); return bag(at) === bag(nt) && at.filter(w => !MOVABLE.has(w)).join(" ") === nt.filter(w => !MOVABLE.has(w)).join(" "); })) return "ok";
   // "mina/ma", "mina, ma", "mina or ma": giving several accepted forms at once is fine too
   if (answers.length > 1 && /[\/,;]|\s(või|or|ja)\s/.test(String(input))) {
     const parts = String(input).split(/[\/,;]|\s(?:või|or|ja)\s/).map(norm).filter(Boolean);
