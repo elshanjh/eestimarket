@@ -4769,7 +4769,10 @@ function render() {
   $("#xp").textContent = `${today()} XP`;
   const v = { home: vHome, course: vCourse, unit: vUnit, words: vWords, grammar: vGrammar, exam: vExam, mic: vMic, rp: vRp, dialogues: vDialogues, player: () => P ? vPlayer() : vHome() }[view.name] || vHome;
   $("#tabs").hidden = view.name === "player";
-  closePop(); app().innerHTML = v(); wrapWords(app());
+  closePop(); app().innerHTML = v();
+  // no tap-to-translate on the question itself while it's being answered (that would give the answer away)
+  if (view.name === "player" && P && P.q && P.q[P.i] && P.state === "ask" && !["learn", "read", "talk", "note", "dialogue", "form", "write"].includes(P.q[P.i].t)) app().querySelectorAll(".big.tw").forEach(x => x.classList.remove("tw"));
+  wrapWords(app());
   // new word card: say the word once when it appears
   if (view.name === "player" && P && P.q && P.q[P.i] && P.q[P.i].t === "learn" && P.spoke !== P.i && hasAudio() && !muted("listen")) {
     P.spoke = P.i; const it = item(P.q[P.i].key); if (it && it.et) setTimeout(() => speak(it.et.split(" / ")[0]), 250);
