@@ -404,8 +404,12 @@ function talkListen() {
     const ws = norm(P.heard).split(" ").filter(Boolean), known = ws.filter(w => lookup(w)).length, ratio = known / ws.length;
     const sample = new Set(norm(withName(e.a)).split(" ")), qw = new Set(norm(e.q).split(" ")), shared = ws.filter(w => w.length > 3 && (sample.has(w) || qw.has(w))).length;
     const need = talkNeed(e), exact = withName(e.a).split("/").some(a => canon(a) === canon(P.heard));
-    P.result = exact || (ws.length >= need && ratio >= .6) ? "ok" : ws.length >= 1 && ratio >= .4 ? "almost" : "bad";
-    P.talkmsg = P.result === "ok" ? `${ws.length} words, recognised as Estonian${shared ? ", using words from the question" : ""}. Check it answers the question — compare with the sample below.` : P.result === "almost" ? (ws.length < need ? "Good start — try to answer with a full sentence." : "Some words weren't recognised as Estonian. Try again a bit slower.") : "The microphone didn't catch Estonian words. Try again, speaking slowly and clearly.";
+    // the answer must also be about the question: share at least one real word (any form) with the question or the sample
+    const lem = t => new Set(norm(t).split(" ").filter(w => w.length > 2 && !FUNC[w]).map(w => { const h = lookup(w); return h ? h.base : w; }));
+    const want = new Set([...lem(e.q), ...lem(withName(e.a))]), got = [...lem(P.heard)];
+    const relevant = exact || need < 3 || got.some(w => want.has(w));
+    P.result = exact || (ws.length >= need && ratio >= .6 && relevant) ? "ok" : ws.length >= 1 && ratio >= .4 ? "almost" : "bad";
+    P.talkmsg = P.result === "ok" ? `${ws.length} words, recognised as Estonian${shared ? ", using words from the question" : ""}. Check it answers the question — compare with the sample below.` : P.result === "almost" ? (ws.length < need ? "Good start — try to answer with a full sentence." : !relevant ? "That doesn't seem to answer the question. Use words from the question in your answer — look at the sample below." : "Some words weren't recognised as Estonian. Try again a bit slower.") : "The microphone didn't catch Estonian words. Try again, speaking slowly and clearly.";
     P.state = "shown"; P.total++; if (P.result === "ok") { P.right++; P.xp += 10; addXP(10); } else if (P.result === "almost") { P.xp += 4; addXP(4); }
     persist(); render();
   };
