@@ -369,6 +369,42 @@ function talkListen() {
   try { r.start(); } catch (err) { P.listening = false; P.micErr = String(err.message || err); render(); }
 }
 
+/* ---------- drag to reorder built tiles ---------- */
+let drag = null, dragClickBlock = false;
+document.addEventListener("pointerdown", ev => {
+  const el = ev.target.closest && ev.target.closest("#built .tl");
+  if (!el || !P || P.state !== "ask") return;
+  drag = { el, from: +el.dataset.un, x: ev.clientX, y: ev.clientY, on: false, to: null, id: ev.pointerId };
+});
+document.addEventListener("pointermove", ev => {
+  if (!drag || ev.pointerId !== drag.id) return;
+  const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+  if (!drag.on && Math.hypot(dx, dy) < 8) return;
+  if (!drag.on) { drag.on = true; drag.el.classList.add("dragging"); try { drag.el.setPointerCapture(ev.pointerId); } catch { } }
+  ev.preventDefault();
+  drag.el.style.transform = `translate(${dx}px,${dy}px)`;
+  const others = [...document.querySelectorAll("#built .tl")].filter(t => t !== drag.el);
+  others.forEach(t => t.classList.remove("ins-before", "ins-after"));
+  let best = null, bd = Infinity;
+  others.forEach(t => { const r = t.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, d = Math.hypot((ev.clientX - cx) / 2, ev.clientY - cy); if (d < bd) { bd = d; best = { t, after: ev.clientX > cx } }; });
+  if (best) { best.t.classList.add(best.after ? "ins-after" : "ins-before"); drag.to = { k: +best.t.dataset.un, after: best.after }; }
+}, { passive: false });
+function endDrag(ev) {
+  if (!drag || (ev && ev.pointerId !== drag.id)) return;
+  const d = drag; drag = null;
+  if (!d.on) return;                       // a plain tap: let the click remove the tile as before
+  dragClickBlock = true; setTimeout(() => dragClickBlock = false, 0);
+  if (d.to && P) {
+    const arr = [...P.tiles], v = arr[d.from]; arr.splice(d.from, 1);
+    let at = d.to.k > d.from ? d.to.k - 1 : d.to.k; if (d.to.after) at++;
+    arr.splice(at, 0, v); P.tiles = arr; persist();
+  }
+  render();
+}
+document.addEventListener("pointerup", endDrag);
+document.addEventListener("pointercancel", endDrag);
+document.addEventListener("click", ev => { if (dragClickBlock) { ev.stopPropagation(); ev.preventDefault(); dragClickBlock = false; } }, true);
+
 /* ---------- role-play ---------- */
 function rpNames() {
   const all = Object.keys((store.all && store.all.profiles) || {}), me = store.profile || "Person 1";

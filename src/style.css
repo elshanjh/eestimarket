@@ -157,3 +157,9 @@ textarea.inp{font:inherit;resize:vertical;min-height:140px}
 
 .card.ctx{max-height:42vh;overflow:auto;margin-bottom:14px;padding:12px 14px}
 .card.ctx summary{font-weight:700;cursor:pointer}
+
+#built .tl{touch-action:none;cursor:grab;position:relative}
+#built .tl.dragging{z-index:5;opacity:.9;box-shadow:0 8px 20px rgba(0,0,0,.3);cursor:grabbing;transition:none}
+#built .tl.ins-before::before,#built .tl.ins-after::after{content:"";position:absolute;top:4px;bottom:4px;width:3px;border-radius:2px;background:var(--blue)}
+#built .tl.ins-before::before{left:-7px}
+#built .tl.ins-after::after{right:-7px}
