@@ -3721,12 +3721,14 @@ UNITS.forEach(u => { u.dialogues = [u.dialogue, ...(window.__D || []).filter(d =
 /* ---------- tap-a-word dictionary ---------- */
 const LEXM = new Map(), STEM = new Map(), VSTEM = new Map();
 const FUNC = { ma: "I", mina: "I", sa: "you", sina: "you", ta: "he / she", tema: "he / she", me: "we", meie: "we", te: "you (plural / polite)", teie: "you (plural / polite)", nad: "they", nemad: "they", mu: "my", minu: "my, of me", su: "your", sinu: "your", tema: "he / she; his / her", meie: "we; our", teie: "you; your", nende: "their", mul: "I have (at me)", minul: "I have", sul: "you have", sinul: "you have", tal: "he/she has", temal: "he/she has", meil: "we have", teil: "you have", neil: "they have", mulle: "to me", sulle: "to you", talle: "to him / her", meile: "to us", teile: "to you", neile: "to them", mind: "me", sind: "you", teda: "him / her", meid: "us", teid: "you", neid: "them", minust: "from / about me", sinust: "from / about you", temast: "from / about him / her", minuga: "with me", sinuga: "with you", temaga: "with him / her", ja: "and", ning: "and", aga: "but", või: "or", et: "that (conjunction)", kui: "when; if; how (+adj); than", sest: "because", siis: "then", ka: "also, too", ei: "not, no", pole: "isn't (= ei ole)", jah: "yes", on: "is, are", ole: "be (ei ole = isn't)", oli: "was", olid: "were", olin: "I was", olnud: "been", see: "this, it", need: "these", selle: "this (gen.)", seda: "this, it (part.)", seal: "there", siin: "here", sinna: "(to) there", siia: "(to) here", kes: "who", mis: "what", kus: "where", kuhu: "where to", kust: "where from", millal: "when", miks: "why", kuidas: "how", kas: "question word (yes/no question)", kelle: "whose", keda: "whom", mida: "what (part.)", mitu: "how many", palju: "a lot, much", väga: "very", natuke: "a little", veel: "still, more, else", juba: "already", ainult: "only", ka: "also", kõik: "everything, all", iga: "every", oma: "own", ise: "oneself", nii: "so", ju: "after all, you know", küll: "indeed", vist: "probably", isegi: "even", ära: "don't (sa); away/off (particle)", ärge: "don't (te)", ilma: "without", koos: "together", pärast: "after", enne: "before", kuni: "until", ilma: "without", tagasi: "back", edasi: "forward, on", kokku: "together, in total", üles: "up", alla: "down", sisse: "in", välja: "out", läbi: "through, over" };
+const FORMSOF = new Map(); let lexBooks = false;
 function lexAdd(word, base, en) { word = word.toLowerCase(); if (word && !LEXM.has(word)) LEXM.set(word, { base, en }); }
 function lexEntry(et, forms, en) {
   et.split("/").map(x => x.trim().toLowerCase()).filter(Boolean).forEach(w => {
     const base = w.replace(/\s*\(.*?\)/g, "").trim(); if (!base) return;
     lexAdd(base, base, en);
     const f = (forms || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean);
+    if (f.length >= 3 && !FORMSOF.has(base) && !lexBooks && f.every(x => /^[a-zõäöüšž]+$/.test(x))) FORMSOF.set(base, f);
     if (base.includes(" ")) { base.split(" ").forEach(x => { if (x.length > 3 && !LEXM.has(x)) lexAdd(x, base, en + " (part of: " + base + ")"); }); return; }
     if (/m[a]$/.test(base) && f.length >= 3 && /(da|ta|a)$/.test(f[1])) {      // verb: ma, da, I-form
       const pres = f[2].replace(/n$/, ""), mast = base.slice(0, -2), dast = f[1].replace(/(da|ta|a)$/, "");
@@ -3736,6 +3738,7 @@ function lexEntry(et, forms, en) {
   });
 }
 UNITS.forEach(u => u.vocab.forEach(r => lexEntry(r[0], r[2], r[1])));
+lexBooks = true;   // the book glossaries are OCR'd: use them for meanings, not for generating answer options
 (window.__LEX || []).forEach(r => lexEntry(r[0], r[1], r[2]));
 Object.entries(FUNC).forEach(([w, en]) => lexAdd(w, w, en));
 const IRR = { minema: "lähen läheb lähed läheme lähete lähevad lähme läks läksin läksid läksime läksite mine minge läinud mindi", tegema: "teen teeb teed teeme teete teevad tegin tegi tegid tegime tegite teinud tehakse tehti tehtud tee tehke teeks", nägema: "näen näeb näed näeme näete näevad nägin nägi nägid nägime näinud nähakse nähti näha", olema: "olen oled oleme olete olin olime olite oleks oleksin olla olge", tulema: "tulen tuleb tuled tuleme tulete tulevad tulin tuli tulid tulime tulnud tullakse tule tulge tulla", sööma: "söön sööb sööme sõin sõi sõid sõime söönud süüakse söödi süüa", jooma: "joon joob joome jõin jõi jõid jõime joonud juuakse joodi juua", panema: "panen paneb pani panin pannud pane pange panna", pidama: "pean peab peame peate peavad pidin pidi pidid pidanud pidi", võtma: "võtan võtab võtsin võttis võtnud võta võtke võtta", jääma: "jään jääb jäin jäi jäänud jää jääge jääda", saama: "saan saab saad saame saate saavad sain sai saanud saaks saaksin saada", käima: "käin käib käisin käis käinud käi käige käia" };
@@ -3786,7 +3789,7 @@ function closePop() { document.querySelectorAll(".wpop").forEach(x => x.remove()
 document.addEventListener("toggle", ev => { if (ev.target.classList && ev.target.classList.contains("ctx") && P) P.ctxClosed = !ev.target.open; }, true);
 document.addEventListener("click", ev => { const sp = ev.target.closest(".w"); if (sp) { ev.stopPropagation(); wordPop(sp); } else if (!ev.target.closest(".wpop")) closePop(); }, true);
 addEventListener("scroll", closePop, { passive: true });
-window.__dbg = { UNITS, lookup, WORD_RE, get mcFor() { return mcFor; }, get item() { return item; } };
+window.__dbg = { UNITS, lookup, WORD_RE, get mcFor() { return mcFor; }, get item() { return item; }, get clozeFor() { return clozeFor; } };
 const UMAP = Object.fromEntries(UNITS.map(u => [u.id, u]));
 const LEVELS = ["A1", "A2"];
 const DAY = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
@@ -3965,19 +3968,53 @@ function endingSwaps(a) {
   const stem = a.slice(0, -best.e.length);
   return FAM[best.fi].filter(e => e !== best.e).map(e => stem + e);
 }
+// other forms of the SAME word, so a grammar question tests the ending, not the vocabulary
+const IRR_FORMS = { kodu: ["koju"], kino: ["kinno"], pood: ["poodi"], maja: ["majja"], linn: ["linna"], kool: ["kooli"], töö: ["tööle", "tööl", "töölt"], meri: ["merre"], mägi: ["mäkke"] };
+const DIR_GROUPS = [["juurde", "juures", "juurest"], ["vasakule", "vasakul", "vasakult"], ["paremale", "paremal", "paremalt"], ["koju", "kodus", "kodust"], ["sinna", "seal", "sealt"], ["siia", "siin", "siit"], ["kuhu", "kus", "kust"], ["üles", "üleval", "ülevalt"], ["alla", "all", "alt"], ["sisse", "sees", "seest"], ["välja", "väljas", "väljast"], ["ette", "ees", "eest"], ["taha", "taga", "tagant"], ["peale", "peal", "pealt"], ["kaugele", "kaugel", "kaugelt"], ["lähedale", "lähedal", "lähedalt"], ["vastu", "vastas", "vastast"]];
+function sameWordForms(w) {
+  const lw = w.toLowerCase();
+  if (/\s/.test(lw)) return [];
+  const g = DIR_GROUPS.find(x => x.includes(lw)); if (g) return g.filter(x => x !== lw);
+  const h = lookup(lw); if (!h) return [];
+  const base = h.base, f = FORMSOF.get(base); const out = new Set();
+  if (f && /ma$/.test(base) && /(da|ta|a)$/.test(f[1])) {           // verb
+    const pres = f[2].replace(/n$/, ""), mast = base.slice(0, -2);
+    [base, f[1], pres + "n", pres + "d", pres + "b", pres + "me", pres + "te", pres + "vad", pres, base + "s", base + "st", pres + "ksin", pres + "ks"].forEach(x => out.add(x));
+  } else if (f) {                                                    // noun / adjective
+    const [nom, gen, part] = f;
+    [nom, gen, part, gen + "s", gen + "st", gen + "l", gen + "lt", gen + "le", gen + "ga", gen + "ks", gen + "ni", gen + "na", gen + "d"].forEach(x => out.add(x));
+    (IRR_FORMS[nom] || []).forEach(x => out.add(x));
+  } else if (/[aeiuõäöü]$/.test(base) && base.length >= 3 && !FUNC[base] && !/ma$/.test(base) && !base.includes(" ")) {   // simple noun without listed forms (ema, kodu)
+    [base, base + "s", base + "st", base + "l", base + "lt", base + "le", base + "ga", base + "ks", base + "d", ...(IRR_FORMS[base] || [])].forEach(x => out.add(x));
+  }
+  out.delete(lw);
+  // keep the capital letter if the answer had one
+  return [...out].map(x => w[0] === w[0].toUpperCase() && w[0] !== w[0].toLowerCase() ? x[0].toUpperCase() + x.slice(1) : x);
+}
+function phraseSwaps(a) {
+  const ws = a.split(/\s+/); if (ws.length < 2 || ws.length > 3) return [];
+  const per = ws.map(w => { let best = null; FAM.forEach((fam, fi) => fam.forEach(e => { if (w.endsWith(e) && w.length - e.length >= 2 && (!best || e.length > best.e.length)) best = { e, fi }; })); return best; });
+  if (per.some(x => !x) || new Set(per.map(x => x.fi)).size !== 1) return [];
+  return FAM[per[0].fi].filter(e => !per.some(x => x.e === e)).map(e => ws.map((w, i) => w.slice(0, -per[i].e.length) + e).join(" "));
+}
 function clozeFor(key, mode) {
   const it = item(key); if (!it) return null;
   const ans = it.d[1].split("|");
   let options = null;
   if (mode === "mc") {
     const bad = new Set(ans.map(norm));
-    const others = [...new Set(it.g.drills.map(d => d[1].split("|")[0]).filter(a => !bad.has(norm(a))))];
     const m = it.d[0].match(/\(([^),]+)/), base = m ? m[1].trim().toLowerCase() : "";
-    const fm = (FORMS[base] || []).filter(a => !bad.has(norm(a)));
-    const swaps = [...new Set([...fm, ...endingSwaps(ans[0])])].filter(a => !bad.has(norm(a)));
-    let dis = swaps.length >= 2 ? [...(fm.length ? pick(fm, 2) : []), ...pick(swaps, 2), ...pick(others.filter(o => !swaps.includes(o)), 1)] : [...swaps, ...pick(others, 3)];
-    dis = [...new Set(dis)].slice(0, 3);
-    if (dis.length >= 1) options = shuffle([ans[0], ...dis]);
+    const fm = (FORMS[base] || []);
+    // wrong options are only other forms of the same word (kodu → kodus / kodust / koju), never different words
+    const real = [...new Set([...sameWordForms(ans[0]), ...fm])].filter(a => !bad.has(norm(a)) && !a.startsWith("-") && a.slice(0, 2).toLowerCase() === ans[0].slice(0, 2).toLowerCase());
+    // prefer forms that answer the same kind of question: a "where" answer gets other where/where-to/where-from forms
+    const PLACE = /(s|st|sse|l|lt|le)$/, a0 = ans[0].toLowerCase(), irr = Object.values(IRR_FORMS).flat();
+    const fam = x => irr.includes(x.toLowerCase()) || PLACE.test(x.toLowerCase());
+    const pref = fam(a0) ? real.filter(fam) : [];
+    const caseSwaps = a => { const fam = FAM[1], e = [...fam].sort((x, y) => y.length - x.length).find(x => a.endsWith(x) && a.length - x.length >= 4); return e ? fam.filter(x => x !== e).map(x => a.slice(0, -e.length) + x) : []; };
+    const made = real.length >= 2 || DIR_GROUPS.some(g => g.includes(a0)) ? [] : [...new Set([...caseSwaps(ans[0]), ...phraseSwaps(ans[0])])].filter(a => !bad.has(norm(a)) && !real.includes(a));
+    const dis = [...new Set([...pick(pref, 3), ...pick(real, 3), ...pick(made, 3)])].slice(0, 3);
+    if (dis.length >= 2) options = shuffle([ans[0], ...dis]);
   }
   return { t: "cloze", key, mode: options ? "mc" : "type", options, answers: ans, d: it.d, answer: ans[0] };
 }
