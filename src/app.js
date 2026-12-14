@@ -86,7 +86,7 @@ function closePop() { document.querySelectorAll(".wpop").forEach(x => x.remove()
 document.addEventListener("toggle", ev => { if (ev.target.classList && ev.target.classList.contains("ctx") && P) P.ctxClosed = !ev.target.open; }, true);
 document.addEventListener("click", ev => { const sp = ev.target.closest(".w"); if (sp) { ev.stopPropagation(); wordPop(sp); } else if (!ev.target.closest(".wpop")) closePop(); }, true);
 addEventListener("scroll", closePop, { passive: true });
-window.__dbg = { UNITS, lookup, WORD_RE };
+window.__dbg = { UNITS, lookup, WORD_RE, get mcFor() { return mcFor; }, get item() { return item; } };
 const UMAP = Object.fromEntries(UNITS.map(u => [u.id, u]));
 const LEVELS = ["A1", "A2"];
 const DAY = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
@@ -226,10 +226,17 @@ function sameMeaning(a, b) {
   const sa = senses(a.en), sb = senses(b.en);
   return sa.some(x => sb.includes(x)) || sa.some(x => sb.some(y => x.length > 3 && y.length > 3 && (x === y + "s" || y === x + "s")));
 }
+// a whole sentence should only compete with other sentences (and a question with other questions), never with single words
+const isSentence = x => { const n = x.et.trim().split(/\s+/).length; return n >= 3 || (n >= 2 && /[?!.]$/.test(x.et.trim())); };
+const isQuestion = x => /\?$/.test(x.et.trim());
 function mcFor(it, dir) {
-  const pool = vocabPool(it.u).filter(o => o.key !== it.key && norm(o.en) !== norm(it.en) && norm(o.et) !== norm(it.et) && !sameMeaning(o, it));
-  const same = pool.filter(o => o.u.id === it.u.id);
-  const dis = pick(same.length >= 3 ? same : pool, 3);
+  const lvl = UNITS.filter(x => x.level === it.u.level);
+  const all = lvl.flatMap(x => vocabKeys(x).concat(phraseKeys(x))).map(item).filter(Boolean);
+  const pool = all.filter(o => o.key !== it.key && norm(o.en) !== norm(it.en) && norm(o.et) !== norm(it.et) && !sameMeaning(o, it) && isSentence(o) === isSentence(it));
+  const sameKind = isSentence(it) ? pool.filter(o => isQuestion(o) === isQuestion(it)) : pool;
+  const base = sameKind.length >= 3 ? sameKind : pool;
+  const same = base.filter(o => o.u.id === it.u.id);
+  const dis = same.length >= 3 ? pick(same, 3) : [...same, ...pick(base.filter(o => o.u.id !== it.u.id), 3 - same.length)];
   const f = dir === "en" ? (o => o.en) : (o => o.et);
   return { t: "mc", key: it.key, dir, prompt: dir === "en" ? it.et : it.en, say: dir === "en" ? it.et : "", answer: f(it), options: shuffle([f(it), ...dis.map(f)]) };
 }
