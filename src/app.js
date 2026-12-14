@@ -669,7 +669,20 @@ function doCheck(skip) {
   if (good) { const x = first ? 10 : 5; P.xp += x; addXP(x); }
   else if (!P.meta.test && !e.isRetry) { const c = { ...e, isRetry: true }; P.q.push(c); P.retried.add(P.q.length - 1); }
   persist(); render();
-  if (good && e.say && hasAudio() && (e.t === "type")) speak(e.say);
+  const sayIt = answerAudio(e);
+  if (sayIt && hasAudio() && !muted("listen")) speak(sayIt);
+}
+// the Estonian to read aloud once a question is answered (right or wrong), like other learning apps do
+function answerAudio(e) {
+  const clean = x => String(x || "").replace(/\s*\([^)]*\)/g, "").trim();
+  if (e.t === "mc") return e.dir === "en" ? e.prompt : e.answer;
+  if (e.t === "listen") return e.prompt;
+  if (e.t === "type") return e.kind === "Unscramble the word" || !e.answers ? (e.answers || [])[0] : e.answers[0];
+  if (e.t === "tiles") return e.cmp ? "" : e.et;
+  if (e.t === "cloze") return clean(e.d[0].replace("___", e.answers[0]));
+  if (e.t === "mcq" && /reply|question asks/i.test(e.kind || "")) return e.answer;
+  if (e.t === "mcq" && /sign/i.test(e.kind || "")) return "";
+  return "";
 }
 function advance() {
   const e = P.q[P.i];
