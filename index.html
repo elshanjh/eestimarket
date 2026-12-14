@@ -170,6 +170,8 @@ textarea.inp{font:inherit;resize:vertical;min-height:140px}
 #built .tl.ins-before::before,#built .tl.ins-after::after{content:"";position:absolute;top:4px;bottom:4px;width:3px;border-radius:2px;background:var(--blue)}
 #built .tl.ins-before::before{left:-7px}
 #built .tl.ins-after::after{right:-7px}
+
+.goal{margin:-4px 0 12px;padding:10px 12px;border-radius:10px;background:var(--blue2);font-size:16px;line-height:1.4}
 </style></head><body>
 <header class="top"><div class="in"><button class="brand" data-go="home">Eesti keel <small>A1 → A2</small></button><button class="pill" id="who" data-act="switch" aria-label="Switch learner">…</button><span class="pill" id="streak">0 🔥</span><span class="pill" id="xp">0 XP</span></div><nav class="tabs" id="tabs"></nav></header>
 <main id="app"><p class="mute">Laen… Loading…</p></main>
@@ -4041,7 +4043,7 @@ function bookPractice(u) {
   (b.tf || []).forEach(([s, v, why]) => Q.push({ t: "mcq", kind: "True or false? (õige või vale)", prompt: s, say: s, options: TF, answer: TF[v ? 0 : 1], note: why }));
   (b.match || []).forEach(([l, r]) => Q.push({ t: "mcq", kind: (b.match[0][1].length < 8 && !b.match[0][1].includes(" ")) ? "Which part completes the word?" : "Match: which goes with it?", prompt: l + " + ?", options: shuffle([r, ...pick(b.match.filter(x => x[1] !== r), 3).map(x => x[1])]), answer: r, note: `${l} + ${r}` }));
   (b.scramble || []).forEach(w => { let s; do s = shuffle(w.split("")).join(""); while (s === w && w.length > 2); Q.push({ t: "type", kind: "Unscramble the word", prompt: s.split("").join(" "), answers: [w] }); });
-  (b.tr || []).forEach(([src, ans, ins, en]) => Q.push({ t: "type", kind: "Change the sentence", prompt: src, hint: ins, after: en, answers: ans.split("|") }));
+  (b.tr || []).forEach(([src, ans, ins, en]) => { const m = src.match(/^(.*?)\s*\((?:→\s*)?([^)]*)\)\s*$/); Q.push({ t: "type", kind: "Change the sentence", prompt: m ? m[1] : src, task: m ? m[2] : "", goal: en, hint: ins, answers: ans.split("|") }); });
   (b.qbuild || []).forEach(([ws, a]) => Q.push({ t: "type", kind: "Make a question from these words", prompt: ws.join(" · "), hint: "change the forms as needed", answers: [a] }));
   if (b.order) Q.push({ t: "tiles", block: true, kind: b.order.title, en: "Tap the steps in the right order", tiles: shuffle(b.order.steps), words: b.order.steps, et: b.order.steps.join(" → "), cmp: true });
   return Q;
@@ -4427,7 +4429,7 @@ function exHTML(e) {
     const promptHTML = e.t === "listen" ? `<button class="btn" data-say="${esc(e.prompt)}">▶ Play</button>` : `<div class="big">${e.html || esc(e.prompt)} ${e.say ? sayBtn(e.say) : ""}</div>`;
     body = `<div class="kind">${kind}</div>${promptHTML}<div class="opts">${e.options.map((o, k) => `<button class="opt ${optCls(e, o)}" data-opt="${k}" ${P.state !== "ask" ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
   } else if (e.t === "type") {
-    body = `<div class="kind">${esc(e.kind || "Write in Estonian")}</div><div class="big">${esc(e.prompt)}</div>${e.hint && !test ? (P.hint || P.state !== "ask" ? `<div class="hint">Hint: ${esc(e.hint)}</div>` : `<button class="hintbtn" data-act="hint">Show hint</button>`) : ""}<input class="inp" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Eesti keeles…" ${P.state !== "ask" ? "disabled" : ""} value="${esc(P.typed || "")}">${charBar()}`;
+    body = `<div class="kind">${esc(e.kind || "Write in Estonian")}</div><div class="big">${esc(e.prompt)}</div>${e.goal ? `<div class="goal">${e.task ? `<span class="small mute">${esc(e.task)}</span><br>` : ""}Write it so it means: <b>“${esc(e.goal)}”</b></div>` : ""}${e.hint && !test ? (P.hint || P.state !== "ask" ? `<div class="hint">Hint: ${esc(e.hint)}</div>` : `<button class="hintbtn" data-act="hint">Show hint</button>`) : ""}<input class="inp" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Eesti keeles…" ${P.state !== "ask" ? "disabled" : ""} value="${esc(P.typed || "")}">${charBar()}`;
   } else if (e.t === "cloze") {
     const [sent, , hint, en] = e.d; const parts = sent.split(/_{3}(?:\s_{3})*/);
     const capA = parts[0] === "" ? e.answer.charAt(0).toUpperCase() + e.answer.slice(1) : e.answer;
