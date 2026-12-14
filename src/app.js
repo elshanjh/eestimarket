@@ -169,6 +169,25 @@ async function speak(text) {
   if (tts) { try { await tts.speak(text, { language: "et" }); return; } catch (e) { if (e && e.code === "not_granted") { tts = null; render(); } } }
   if (etVoice) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = etVoice; u.lang = etVoice.lang; u.rate = .9; speechSynthesis.speak(u); } catch { } }
 }
+// short original sound effects, made in the browser (no audio files)
+let actx = null;
+const sfxOn = () => { try { return localStorage.getItem("eesti-sfx") !== "off"; } catch { return true; } };
+function tone(f0, f1, t0, dur, type, vol) {
+  const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + t0;
+  o.type = type; o.frequency.setValueAtTime(f0, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur * .8);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + .02);
+}
+function sfx(kind) {
+  if (!sfxOn() || muted("listen")) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume();
+    if (kind === "ok") { tone(784, 784, 0, .13, "triangle", .25); tone(1175, 1175, .09, .24, "triangle", .25); tone(2350, 2350, .09, .18, "sine", .05); }
+    else if (kind === "almost") { tone(660, 660, 0, .14, "triangle", .2); tone(880, 880, .1, .18, "triangle", .18); }
+    else if (kind === "bad") { tone(220, 160, 0, .2, "square", .07); tone(175, 120, .14, .26, "square", .07); }
+    else if (kind === "done") { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, i * .11, .22, "triangle", .22)); tone(1568, 1568, .44, .35, "sine", .06); }
+  } catch { }
+}
 const ICON_SPK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
 const sayBtn = t => hasAudio() ? `<button class="say" data-say="${esc(t)}" aria-label="Listen">${ICON_SPK}</button>` : "";
 
@@ -490,6 +509,7 @@ function vHome() {
     <button class="tile" data-go="grammar"><h3>Grammar notes</h3><p class="small mute">All explanations and tables in one place, searchable.</p></button>
   </div>
   <h2>Settings</h2>
+  <div class="card"><div class="row"><span>Sound effects</span><div class="seg" style="margin:0"><button class="${sfxOn() ? "on" : ""}" data-act="sfxon">On</button><button class="${sfxOn() ? "" : "on"}" data-act="sfxoff">Off</button></div></div></div>
   <div class="card"><div class="row"><span>Daily goal</span><div class="seg" style="margin:0">${[50, 100, 150, 200].map(g => `<button class="${S.goal === g ? "on" : ""}" data-goal="${g}">${g} XP</button>`).join("")}</div></div>
   <div class="row" style="margin-top:12px"><span>Learner: <b>${esc(store.profile)}</b></span><button class="btn ghost" style="min-height:40px;padding:0 14px" data-act="switch">Switch learner</button></div>
   <p class="small mute" style="margin:8px 0 0">Each learner has completely separate progress, streak and reviews. ${store.mode === "db" ? "Saved to this Claude account, so it follows you to any device where you're signed in." : ""}</p></div>
@@ -669,8 +689,9 @@ function doCheck(skip) {
   if (good) { const x = first ? 10 : 5; P.xp += x; addXP(x); }
   else if (!P.meta.test && !e.isRetry) { const c = { ...e, isRetry: true }; P.q.push(c); P.retried.add(P.q.length - 1); }
   persist(); render();
+  sfx(r === "ok" ? "ok" : r === "almost" ? "almost" : "bad");
   const sayIt = answerAudio(e);
-  if (sayIt && hasAudio() && !muted("listen")) speak(sayIt);
+  if (sayIt && hasAudio() && !muted("listen")) setTimeout(() => speak(sayIt), sfxOn() ? 420 : 0);
 }
 // the Estonian to read aloud once a question is answered (right or wrong), like other learning apps do
 function answerAudio(e) {
@@ -691,6 +712,7 @@ function advance() {
   const inp = $("#ans"); if (inp) inp.focus();
 }
 function vDone() {
+  if (P && !P.doneSfx) { P.doneSfx = true; setTimeout(() => sfx("done"), 150); }
   const m = P.meta, pct = P.total ? Math.round(P.right / P.total * 100) : 100;
   let msg = "", next = "";
   if (!P.finished) {
@@ -790,6 +812,8 @@ document.addEventListener("click", ev => {
     case "micnext": case "micprev": try { mic.rec && mic.rec.abort(); } catch { } mic = { ...mic, i: (mic.i + (d.act === "micnext" ? 1 : MIC_PHRASES.length - 1)) % MIC_PHRASES.length, state: "idle", heard: "", alts: [], conf: null, err: "" }; render(); break;
     case "talkmic": case "talkagain": talkListen(); break;
     case "signin": cloudSignIn(); break;
+    case "sfxon": try { localStorage.removeItem("eesti-sfx"); } catch { } render(); sfx("ok"); break;
+    case "sfxoff": try { localStorage.setItem("eesti-sfx", "off"); } catch { } render(); break;
     case "signout": cloudSignOut(); break;
     case "sron": try { localStorage.removeItem(SR_OFF); } catch { } render(); break;
     case "talkstop": try { P.rec && P.rec.stop(); } catch { } break;
