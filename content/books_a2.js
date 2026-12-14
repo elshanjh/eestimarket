@@ -218,7 +218,7 @@ reply:[["Kas ma saan teid kuidagi aidata?",["Ei, aitäh, ma lihtsalt vaatan.","J
 qw:[["Tal on *mantel* seljas.","Mis tal seljas on?",["Kus tal mantel on?","Kellel on mantel?"]],["Mul on *saapad* jalas.","Mis sul jalas on?",["Mis sul seljas on?","Kus saapad on?"]]],
 odd:[[["müts","kaabu","kübar","kindad"],3,"kindad go on the hands; the others on the head"]],
 tr:[["kleit + selg (→ she's wearing a dress)","Tal on kleit seljas.","seljas","She's wearing a dress."],["kindad + käsi (→ he's wearing gloves)","Tal on kindad käes.","käes","He's wearing gloves."],["prillid + nina (→ she's wearing glasses)","Tal on prillid ees.|Tal on prillid ninal.","ees","She's wearing glasses."]],
-talk:[["Mis sul täna seljas ja jalas on?","Mul on täna teksad jalas, kampsun seljas ja botased jalas."],["Sa otsid kingitust oma naisele. Räägi müüjaga.","Tere! Ma otsin kingitust oma naisele. Tal on roheline käekott — kas teil on midagi sobivat?"],["Sa tahad kingad ümber vahetada. Mida sa ütled?","Ma ostsin need kingad eile, aga need pigistavad. Kas ma saan neid ümber vahetada? Tšekk on mul olemas."]]
+talk:[["Mis sul täna seljas ja jalas on?","Mul on täna teksad jalas, kampsun seljas ja botased jalas."],["Sa otsid kingitust oma abikaasale. Räägi müüjaga.","Tere! Ma otsin kingitust oma abikaasale. Talle meeldivad raamatud — kas teil on midagi sobivat?"],["Sa tahad kingad ümber vahetada. Mida sa ütled?","Ma ostsin need kingad eile, aga need pigistavad. Kas ma saan neid ümber vahetada? Tšekk on mul olemas."]]
 });
 
 X("a2-09", {
@@ -302,7 +302,7 @@ reply:[["Milles teie töö seisneb?",["Ma planeerin e-posti kampaaniaid ja anal�
 qw:[["Marina töötab *raamatupidajana*.","Kellena Marina töötab?",["Kus Marina töötab?","Kellega Marina töötab?"]],["Ta töötab *keelekeskuses*.","Kus ta töötab?",["Kellena ta töötab?","Kuhu ta läheb?"]]],
 tf:[["FIE on suur aktsiaselts.",false,"FIE = sole trader"],["MTÜ on mittetulundusühing.",true,"MTÜ = non-profit association"]],
 write:[{task:"E-mail your Estonian teacher: you changed jobs. Why, where the new job is and how you like it.",model:"Tere, õpetaja!\n\nMul on uudis: ma vahetasin töökohta. Vana töö oli huvitav, aga palk oli väike ja kontor oli kodust kaugel. Nüüd töötan turundusspetsialistina ühes IT-firmas kesklinnas. Kolleegid on toredad ja tööaeg on paindlik. Mulle meeldib uus töö väga!\n\nParimate soovidega\nElshan",check:["vahetasin","töötan","sest|aga","meeldib"]}],
-talk:[["Kellena ja kus te töötate? Kui kaua?","Ma töötan turundusspetsialistina. Olen sellel ametikohal töötanud …"],["Mis haridus teil on?","Mul on kõrgharidus."],["Milline peab olema hea õpetaja / arst?","Hea arst peab olema tähelepanelik, rahulik ja kohusetundlik."],["Mis on teie unistuste töö?","Minu unistuste töö on …, sest …"]]
+talk:[["Kellena ja kus te töötate? Kui kaua?","Ma töötan …-na. Olen sellel ametikohal töötanud …"],["Mis haridus teil on?","Mul on kõrgharidus."],["Milline peab olema hea õpetaja / arst?","Hea arst peab olema tähelepanelik, rahulik ja kohusetundlik."],["Mis on teie unistuste töö?","Minu unistuste töö on …, sest …"]]
 });
 
 X("a2-12", {

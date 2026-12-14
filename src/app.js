@@ -391,6 +391,9 @@ function buildLesson(u, L) {
 
 // how many words a good answer needs: a full sentence, unless the sample itself is shorter ("Suur tänu!")
 const withName = t => String(t).replace(/\{NAME\}/g, store.profile || "Ayan");
+const talkEn = t => { const m = window.__TALKEN || {}; const k = String(t); return m[k] ? withName(m[k]) : ""; };
+// word-by-word meaning of what the microphone heard (a gloss, not a full translation)
+const gloss = t => norm(t).split(" ").filter(Boolean).map(w => { const h = lookup(w); return h ? `${w} = ${h.en.split(/[;,]/)[0]}` : `${w} = ?`; }).join(" · ");
 const talkNeed = e => Math.min(3, ...e.a.split("/").map(a => norm(a).split(" ").filter(Boolean).length));
 function talkListen() {
   if (!SR || !P) return; try { P.rec && P.rec.abort(); } catch { }
@@ -723,8 +726,9 @@ function exHTML(e) {
   if (e.t === "talk" && !srOk() && !P.micErr) return `<div class="kind">Speaking</div><div class="card"><p style="margin:0">Speaking practice doesn't work in this browser window, so this question is skipped. Use the GitHub link in Chrome or Safari to practise speaking.</p></div><button class="btn wide" data-act="next">Continue</button>`;
   if (e.t === "talk") {
     const open = P.state !== "ask", L = P.listening;
-    const fb = open ? `<div class="fb ${P.result === "ok" ? "ok" : P.result === "almost" ? "warn" : "bad"}"><div class="fbin"><h3>${P.result === "ok" ? "Väga hea! Understood." : P.result === "almost" ? "Partly understood" : "Not understood"}</h3><p style="margin:0">${esc(P.talkmsg || "")}</p><div class="small" style="margin-top:8px">One possible answer:</div><div class="tw" style="font-size:18px">${esc(withName(e.a))} ${sayBtn(withName(e.a))}</div><div class="row" style="margin-top:12px"><button class="btn ghost" data-act="talkagain">🎤 Try again</button><button class="btn ${P.result === "ok" ? "ok" : ""}" style="flex:1" data-act="next">Continue</button></div></div></div>` : "";
-    return `<div class="kind">Speaking — answer in Estonian${talkNeed(e) >= 3 ? ", in a full sentence" : ""}</div><div class="card"><div class="big" style="font-size:22px">${esc(e.q)} ${sayBtn(e.q)}</div>${P.heard ? `<div class="ex"><div class="small mute">You said:</div><div style="font-size:19px">${esc(P.heard)}${L ? "…" : ""}</div></div>` : ""}${P.micErr ? `<p class="small" style="color:var(--bad)">${esc(MIC_ERR[P.micErr] || "Microphone error: " + P.micErr)}</p>` : ""}</div>
+    const fb = open ? `<div class="fb ${P.result === "ok" ? "ok" : P.result === "almost" ? "warn" : "bad"}"><div class="fbin"><h3>${P.result === "ok" ? "Väga hea! Understood." : P.result === "almost" ? "Partly understood" : "Not understood"}</h3><p style="margin:0">${esc(P.talkmsg || "")}</p><div class="small" style="margin-top:8px">One possible answer:</div><div class="tw" style="font-size:18px">${esc(withName(e.a))} ${sayBtn(withName(e.a))}</div>${talkEn(e.a) ? `<div class="small" style="opacity:.8">${esc(talkEn(e.a))}</div>` : ""}<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="talkagain">🎤 Try again</button><button class="btn ${P.result === "ok" ? "ok" : ""}" style="flex:1" data-act="next">Continue</button></div></div></div>` : "";
+    const qEn = talkEn(e.q);
+    return `<div class="kind">Speaking — answer in Estonian${talkNeed(e) >= 3 ? ", in a full sentence" : ""}</div><div class="card"><div class="big tw" style="font-size:22px">${esc(e.q)} ${sayBtn(e.q)}</div>${qEn ? (P.showQ ? `<div class="small mute" style="margin-top:6px">${esc(qEn)}</div>` : `<button class="hintbtn" data-act="showq">Show translation</button>`) : ""}${P.heard ? `<div class="ex"><div class="small mute">You said:</div><div class="tw" style="font-size:19px">${esc(P.heard)}${L ? "…" : ""}</div>${!L ? `<div class="small mute" style="margin-top:6px">Word by word: ${esc(gloss(P.heard))}</div>` : ""}</div>` : ""}${P.micErr ? `<p class="small" style="color:var(--bad)">${esc(MIC_ERR[P.micErr] || "Microphone error: " + P.micErr)}</p>` : ""}</div>
     ${open ? fb : `<button class="btn wide mic ${L ? "on" : ""}" data-act="${L ? "talkstop" : "talkmic"}">${L ? "● Listening… tap when done" : "🎤 Tap and answer"}</button>${P.micErr ? `<button class="btn wide ghost" style="margin-top:8px" data-act="next">Skip this question</button>` : `<button class="hintbtn" style="width:100%;margin-top:10px" data-act="nospeak">🎙️ Can't speak now</button>`}`}`;
   }
   if (e.t === "form") {
@@ -738,7 +742,7 @@ function exHTML(e) {
   let body = "";
   if (e.t === "mc" || e.t === "mcq" || e.t === "listen") {
     const kind = e.kind || (e.t === "listen" ? "Listen and choose the meaning" : e.t === "mcq" ? "Dialogue question" : e.dir === "en" ? "What does this mean?" : "Choose the Estonian");
-    const promptHTML = e.t === "listen" ? `<button class="btn" data-say="${esc(e.prompt)}">▶ Play</button>` : `<div class="big">${e.html || esc(e.prompt)} ${e.say ? sayBtn(e.say) : ""}</div>`;
+    const promptHTML = e.t === "listen" ? `<button class="btn" data-say="${esc(e.prompt)}">▶ Play</button>` : `<div class="big tw">${e.html || esc(e.prompt)} ${e.say ? sayBtn(e.say) : ""}</div>`;
     body = `<div class="kind">${kind}</div>${promptHTML}<div class="opts">${e.options.map((o, k) => `<button class="opt ${optCls(e, o)}" data-opt="${k}" ${P.state !== "ask" ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
   } else if (e.t === "type") {
     body = `<div class="kind">${esc(e.kind || "Write in Estonian")}</div><div class="big">${esc(e.prompt)}</div>${e.goal ? `<div class="goal">${e.task ? `<span class="small mute">${esc(e.task)}</span><br>` : ""}Write it so it means: <b>“${esc(e.goal)}”</b></div>` : ""}${e.hint && !test ? (P.hint || P.state !== "ask" ? `<div class="hint">Hint: ${esc(e.hint)}</div>` : `<button class="hintbtn" data-act="hint">Show hint</button>`) : ""}<input class="inp" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Eesti keeles…" ${P.state !== "ask" ? "disabled" : ""} value="${esc(P.typed || "")}">${charBar()}`;
@@ -808,7 +812,7 @@ function answerAudio(e) {
 function advance() {
   const e = P.q[P.i];
   if (e && e.t === "learn") { srsAdd(e.key, 1); }
-  P.i++; P.hint = false; P.state = "ask"; P.sel = null; P.typed = ""; P.tiles = []; P.result = null; P.formv = {}; P.found = []; try { P.rec && P.rec.abort(); } catch { } P.rec = null; P.listening = false; P.heard = ""; P.micErr = ""; P.talkmsg = ""; persist(); render();
+  P.i++; P.hint = false; P.state = "ask"; P.sel = null; P.typed = ""; P.tiles = []; P.result = null; P.formv = {}; P.found = []; try { P.rec && P.rec.abort(); } catch { } P.rec = null; P.listening = false; P.heard = ""; P.micErr = ""; P.talkmsg = ""; P.showQ = false; persist(); render();
   const inp = $("#ans"); if (inp) inp.focus();
 }
 function vDone() {
@@ -915,6 +919,7 @@ document.addEventListener("click", ev => {
     case "micstop": try { mic.rec && mic.rec.stop(); } catch { } break;
     case "micnext": case "micprev": try { mic.rec && mic.rec.abort(); } catch { } mic = { ...mic, i: (mic.i + (d.act === "micnext" ? 1 : MIC_PHRASES.length - 1)) % MIC_PHRASES.length, state: "idle", heard: "", alts: [], conf: null, err: "" }; render(); break;
     case "talkmic": case "talkagain": talkListen(); break;
+    case "showq": P.showQ = true; render(); break;
     case "signin": cloudSignIn(); break;
     case "sfxon": try { localStorage.removeItem("eesti-sfx"); } catch { } render(); sfx("ok"); break;
     case "sfxoff": try { localStorage.setItem("eesti-sfx", "off"); } catch { } render(); break;
