@@ -4279,13 +4279,13 @@ function syncCard() {
   return `<div class="card sync"><p style="margin:0 0 4px"><b>☁️ Save progress across devices</b></p><p class="small mute" style="margin:0 0 10px">Right now progress is only saved in this browser. Sign in with Google to keep it in sync between your phone, laptop and different browsers.</p><button class="btn wide" data-act="signin" ${c.state === "loading" ? "disabled" : ""}>${c.state === "loading" ? "Connecting…" : "Sign in with Google"}</button>${c.err ? `<p class="small" style="color:var(--bad);margin:8px 0 0">${esc(c.err)}</p>` : ""}</div>`;
 }
 function vHome() {
-  const due = dueKeys().length, nx = nextLesson(), t = today();
+  const due = dueKeys().length, nx = nextLesson(), t = today(), lo = lastOpen(), go = lo || nx;
   const greet = store.profile ? `Tere, ${esc(store.profile)}!` : "Tere!";
-  return `<h1>${greet}</h1><p class="mute">${t >= S.goal ? "Today's goal is done. Tubli! Extra practice still counts." : "One focused session a day: review first, then one new lesson."}</p>
+  return `<h1>${greet}</h1><p class="mute">${t >= S.goal ? "Today's goal is done. Tubli! Extra practice still counts." : "Pick up where you left off, and review what is due."}</p>
   <div class="card today">${ring(t / S.goal)}
     <div><h3>Today's session</h3><p class="small mute">${t} / ${S.goal} XP · ${due} review${due === 1 ? "" : "s"} due</p>
-    ${nx ? `<p class="small" style="margin:0 0 12px">${resumeInfo(nx.u.id, nx.L.id) ? "Continue" : "Next"}: <b>${esc(nx.u.title)}</b> — ${esc(nx.L.title)}</p>` : ""}
-    <button class="btn" data-act="session">${due ? "Start: review + lesson" : nx ? "Start next lesson" : "Practise"}</button></div></div>
+    ${go ? `<p class="small" style="margin:0 0 12px">${lo ? "You were here" : "Next"}: <b>${esc(go.u.title)}</b> — ${esc(go.L.title)}${lo ? ` <span class="mute">(question ${lo.r.i + 1} of ${lo.r.q.length})</span>` : ""}</p>` : ""}
+    <div class="row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${go ? `<button class="btn" data-act="continue">▶ ${lo ? "Continue where you left off" : "Start next lesson"}</button>` : ""}${due ? `<button class="btn ghost" data-act="review">Review ${Math.min(due, 15)} due</button>` : ""}${!go && !due ? `<button class="btn" data-act="session">Practise</button>` : ""}</div></div></div>
   <div class="stat"><div><b>${streak()}</b><span>day streak</span></div><div><b>${learnedWords()}</b><span>words & phrases</span></div><div><b>${learnedGrammar()}</b><span>grammar topics</span></div><div><b>${due}</b><span>due for review</span></div></div>
   <h2>Practice</h2>
   <div class="grid2">
@@ -4376,12 +4376,22 @@ function qsHTML(id, qs) {
 const rkey = m => m && m.unit && m.lesson ? m.unit + ":" + m.lesson : null;
 const packQ = q => q.map(e => e.t === "dialogue" ? { t: e.t, uid: e.u.id } : e.t === "note" ? { t: e.t, uid: e.uid, gid: e.g.id } : e);
 const unpackQ = q => q.map(e => e.t === "dialogue" ? { t: e.t, u: UMAP[e.uid] } : e.t === "note" ? { t: e.t, uid: e.uid, g: (UMAP[e.uid] || { grammar: [] }).grammar.find(g => g.id === e.gid) } : e);
+// the lesson you were in most recently and didn't finish
+function lastOpen() {
+  let best = null;
+  Object.entries(S.resume || {}).forEach(([k, r]) => {
+    const [uid, lid] = k.split(":"), u = UMAP[uid]; if (!u || !r || !r.q) return;
+    const L = lessonsOf(u).find(x => x.id === lid); if (!L || S.done[uid + ":" + lid] && lid !== "test") return;
+    if (!best || (r.at || 0) > (best.r.at || 0)) best = { u, L, r };
+  });
+  return best;
+}
 function persist() {
   const k = rkey(P && P.meta); if (!k) return;
   const i = P.state === "shown" ? P.i + 1 : P.i;
   S.resume = S.resume || {};
   if (i >= P.q.length) delete S.resume[k];
-  else S.resume[k] = { q: packQ(P.q), i, right: P.right, total: P.total, xp: P.xp, retried: [...P.retried] };
+  else S.resume[k] = { q: packQ(P.q), i, right: P.right, total: P.total, xp: P.xp, retried: [...P.retried], at: Date.now() };
   save();
 }
 function resumeInfo(uid, lid) { const r = S.resume && S.resume[uid + ":" + lid]; return r && r.i > 0 && r.i < r.q.length ? r : null; }
@@ -4633,6 +4643,7 @@ document.addEventListener("click", ev => {
     case "review": startReview(dueKeys().slice(0, 20)); break;
     case "weak": { const w = Object.entries(S.srs).filter(([k, r]) => r[3] > 0 && item(k)).sort((a, b) => (b[1][3] - b[1][2] / 2) - (a[1][3] - a[1][2] / 2)).slice(0, 15).map(([k]) => k); startReview(w); break; }
     case "session": { const due = dueKeys().slice(0, 15); if (due.length) startReview(due); else { const nx = nextLesson(); if (nx) { view.unit = nx.u.id; startLesson(nx.u.id, nx.L.id); } else startReview(Object.keys(S.srs).slice(0, 20)); } break; }
+    case "continue": { const lo = lastOpen(), g = lo || nextLesson(); if (g) { view.unit = g.u.id; startLesson(g.u.id, g.L.id); } break; }
     case "startnext": { const nx = nextLesson(); if (nx) { view.unit = nx.u.id; startLesson(nx.u.id, nx.L.id); } break; }
     case "switch": pickProfile(); break;
   }
