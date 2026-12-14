@@ -58,6 +58,8 @@ function lookup(w) {
   return null;
 }
 const WORD_RE = /[A-Za-zÕÄÖÜŠŽõäöüšž]+(?:-[A-Za-zÕÄÖÜŠŽõäöüšž]+)*/g;
+const EN_WORDS = new Set("the to you your my his her its our their is are was were be been am i he she it they we this that these those of and with from for at by an not do does did have has had will would can could should what who where when why how which there here into onto about than then also very just only some any every all no yes".split(" "));
+const looksEnglish = t => (t.toLowerCase().match(/[a-z']+/g) || []).some(w => EN_WORDS.has(w)) && !/[õäöüšž]/i.test(t);
 function wrapWords(root) {
   root.querySelectorAll(".tw").forEach(el => {
     const sel = el.dataset.twsel; const scopes = sel ? el.querySelectorAll(sel) : [el];
@@ -66,6 +68,7 @@ function wrapWords(root) {
       const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
       nodes.forEach(n => {
         const t = n.nodeValue; if (!WORD_RE.test(t)) return; WORD_RE.lastIndex = 0;
+        if (looksEnglish(t)) return;      // don't "translate" English text (to me, the house …) as if it were Estonian
         const frag = document.createDocumentFragment(); let last = 0, m;
         while ((m = WORD_RE.exec(t))) {
           const hit = lookup(m[0]); if (!hit) continue;
