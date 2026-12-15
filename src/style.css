@@ -166,3 +166,5 @@ textarea.inp{font:inherit;resize:vertical;min-height:140px}
 #built .tl.ins-after::after{right:-7px}
 
 .goal{margin:-4px 0 12px;padding:10px 12px;border-radius:10px;background:var(--blue2);font-size:16px;line-height:1.4}
+
+#micbtn{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}

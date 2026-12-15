@@ -400,13 +400,36 @@ const gloss = t => norm(t).split(" ").filter(Boolean).map(w => { const h = looku
 const talkNeed = e => Math.min(3, ...e.a.split("/").map(a => norm(a).split(" ").filter(Boolean).length));
 function talkListen() {
   if (!SR || !P) return; try { P.rec && P.rec.abort(); } catch { }
-  const e = P.q[P.i], r = new SR(); P.rec = r; r.lang = "et-EE"; r.interimResults = true; r.continuous = false;
-  P.listening = true; P.heard = ""; P.micErr = ""; P.state = "ask"; P.result = null; render();
-  r.onresult = ev => { P.heard = Array.from(ev.results).map(x => x[0].transcript).join(" "); render(); };
-  r.onerror = ev => { P.micErr = ev.error === "aborted" ? "" : ev.error; srFail(ev.error); if (!srOk()) { const cur = P.i; P.q = P.q.filter((x, j) => j <= cur || x.t !== "talk"); } P.listening = false; render(); };
+  P.listening = true; P.stopping = false; P.heard = ""; P.done = []; P.micErr = ""; P.state = "ask"; P.result = null;
+  talkSession(); render();
+}
+// one recognition run; the browser ends runs on its own after a pause, so we keep restarting until you stop
+function talkSession() {
+  const r = new SR(); P.rec = r; r.lang = "et-EE"; r.interimResults = true; r.continuous = true;
+  let fin = "";
+  r.onresult = ev => {
+    let interim = ""; fin = "";
+    for (let k = 0; k < ev.results.length; k++) { const t = ev.results[k][0].transcript; if (ev.results[k].isFinal) fin += " " + t; else interim += " " + t; }
+    P.heard = [...P.done, fin, interim].join(" ").replace(/\s+/g, " ").trim(); render();
+  };
+  r.onerror = ev => {
+    if (ev.error === "no-speech" && P.listening && !P.stopping) return;     // silence while holding: just keep listening
+    P.micErr = ev.error === "aborted" ? "" : ev.error; srFail(ev.error);
+    if (!srOk()) { const cur = P.i; P.q = P.q.filter((x, j) => j <= cur || x.t !== "talk"); }
+    if (P.micErr) { P.listening = false; P.stopping = false; } render();
+  };
   r.onend = () => {
-    if (!P || !P.listening) return; P.listening = false;
-    if (!P.heard.trim()) { if (!P.micErr) P.micErr = "no-speech"; render(); return; }
+    if (!P) return;
+    if (fin.trim()) P.done.push(fin.trim());
+    if (P.listening && !P.stopping && !P.micErr) { try { talkSession(); } catch { } return; }   // still talking: carry on
+    if (P.stopping) { P.stopping = false; P.listening = false; P.heard = P.done.join(" ").trim() || P.heard; talkEval(); }
+  };
+  try { r.start(); } catch (err) { P.listening = false; P.micErr = String(err.message || err); render(); }
+}
+function talkStop() { if (!P || !P.listening) return; P.stopping = true; render(); try { P.rec && P.rec.stop(); } catch { talkEval(); } }
+function talkEval() {
+  const e = P.q[P.i];
+  if (!P.heard.trim()) { if (!P.micErr) P.micErr = "no-speech"; render(); return; }
     const ws = norm(P.heard).split(" ").filter(Boolean), known = ws.filter(w => lookup(w)).length, ratio = known / ws.length;
     const sample = new Set(norm(withName(e.a)).split(" ")), qw = new Set(norm(e.q).split(" ")), shared = ws.filter(w => w.length > 3 && (sample.has(w) || qw.has(w))).length;
     const need = talkNeed(e), exact = withName(e.a).split("/").some(a => canon(a) === canon(P.heard));
@@ -418,9 +441,20 @@ function talkListen() {
     P.talkmsg = P.result === "ok" ? `${ws.length} words, recognised as Estonian${shared ? ", using words from the question" : ""}. Check it answers the question — compare with the sample below.` : P.result === "almost" ? (ws.length < need ? "Good start — try to answer with a full sentence." : !relevant ? "That doesn't seem to answer the question. Use words from the question in your answer — look at the sample below." : "Some words weren't recognised as Estonian. Try again a bit slower.") : "The microphone didn't catch Estonian words. Try again, speaking slowly and clearly.";
     P.state = "shown"; P.total++; if (P.result === "ok") { P.right++; P.xp += 10; addXP(10); } else if (P.result === "almost") { P.xp += 4; addXP(4); }
     persist(); render();
-  };
-  try { r.start(); } catch (err) { P.listening = false; P.micErr = String(err.message || err); render(); }
 }
+
+/* ---------- hold-to-talk microphone button ---------- */
+let micPress = 0;
+document.addEventListener("pointerdown", ev => {
+  if (!ev.target.closest || !ev.target.closest("#micbtn") || !P) return;
+  ev.preventDefault(); micPress = Date.now();
+  if (!P.listening) talkListen(); else talkStop();        // second tap stops (tap mode)
+});
+document.addEventListener("pointerup", ev => {
+  if (!micPress) return; const held = Date.now() - micPress; micPress = 0;
+  if (held > 450 && P && P.listening && !P.stopping) talkStop();   // held down: releasing ends the answer
+});
+document.addEventListener("contextmenu", ev => { if (ev.target.closest && ev.target.closest("#micbtn")) ev.preventDefault(); });
 
 /* ---------- drag to reorder built tiles ---------- */
 let drag = null, dragClickBlock = false;
@@ -732,7 +766,7 @@ function exHTML(e) {
     const fb = open ? `<div class="fb ${P.result === "ok" ? "ok" : P.result === "almost" ? "warn" : "bad"}"><div class="fbin"><h3>${P.result === "ok" ? "Väga hea! Understood." : P.result === "almost" ? "Partly understood" : "Not understood"}</h3><p style="margin:0">${esc(P.talkmsg || "")}</p><div class="small" style="margin-top:8px">One possible answer:</div><div class="tw" style="font-size:18px">${esc(withName(e.a))} ${sayBtn(withName(e.a))}</div>${talkEn(e.a) ? `<div class="small" style="opacity:.8">${esc(talkEn(e.a))}</div>` : ""}<div class="row" style="margin-top:12px"><button class="btn ghost" data-act="talkagain">🎤 Try again</button><button class="btn ${P.result === "ok" ? "ok" : ""}" style="flex:1" data-act="next">Continue</button></div></div></div>` : "";
     const qEn = talkEn(e.q);
     return `<div class="kind">Speaking — answer in Estonian${talkNeed(e) >= 3 ? ", in a full sentence" : ""}</div><div class="card"><div class="big tw" style="font-size:22px">${esc(e.q)} ${sayBtn(e.q)}</div>${qEn ? (P.showQ ? `<div class="small mute" style="margin-top:6px">${esc(qEn)}</div>` : `<button class="hintbtn" data-act="showq">Show translation</button>`) : ""}${P.heard ? `<div class="ex"><div class="small mute">You said:</div><div class="tw" style="font-size:19px">${esc(P.heard)}${L ? "…" : ""}</div>${!L ? `<div class="small mute" style="margin-top:6px">Word by word: ${esc(gloss(P.heard))}</div>` : ""}</div>` : ""}${P.micErr ? `<p class="small" style="color:var(--bad)">${esc(MIC_ERR[P.micErr] || "Microphone error: " + P.micErr)}</p>` : ""}</div>
-    ${open ? fb : `<button class="btn wide mic ${L ? "on" : ""}" data-act="${L ? "talkstop" : "talkmic"}">${L ? "● Listening… tap when done" : "🎤 Tap and answer"}</button>${P.micErr ? `<button class="btn wide ghost" style="margin-top:8px" data-act="next">Skip this question</button>` : `<button class="hintbtn" style="width:100%;margin-top:10px" data-act="nospeak">🎙️ Can't speak now</button>`}`}`;
+    ${open ? fb : `<button class="btn wide mic ${L ? "on" : ""}" id="micbtn" ${P.stopping ? "disabled" : ""}>${P.stopping ? "Finishing…" : L ? "● Listening… release or tap when you're done" : "🎤 Hold to speak — or tap to start"}</button>${P.micErr ? `<button class="btn wide ghost" style="margin-top:8px" data-act="next">Skip this question</button>` : `<button class="hintbtn" style="width:100%;margin-top:10px" data-act="nospeak">🎙️ Can't speak now</button>`}`}`;
   }
   if (e.t === "form") {
     const v = P.formv || {};
