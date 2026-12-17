@@ -171,8 +171,11 @@ function initVoices() {
 }
 try { speechSynthesis.onvoiceschanged = initVoices; initVoices(); } catch { }
 const hasAudio = () => !!(tts || etVoice);
+// Claude's voice (inside the Claude app) only plays when started straight from a tap, so never delay it;
+// the browser's own voice can wait a moment so it doesn't overlap the sound effect
+function speakSoon(text, ms) { if (tts) speak(text); else setTimeout(() => speak(text), ms); }
 async function speak(text) {
-  if (tts) { try { await tts.speak(text, { language: "et" }); return; } catch (e) { if (e && e.code === "not_granted") { tts = null; render(); } } }
+  if (tts) { try { await tts.speak(text, { language: "et" }); return; } catch (e) { if (e && e.code === "not_granted") { tts = null; render(); } if (!etVoice) return; } }
   if (etVoice) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.voice = etVoice; u.lang = etVoice.lang; u.rate = .9; speechSynthesis.speak(u); } catch { } }
 }
 // short original sound effects, made in the browser (no audio files)
@@ -441,6 +444,68 @@ function talkEval() {
     P.talkmsg = P.result === "ok" ? `${ws.length} words, recognised as Estonian${shared ? ", using words from the question" : ""}. Check it answers the question — compare with the sample below.` : P.result === "almost" ? (ws.length < need ? "Good start — try to answer with a full sentence." : !relevant ? "That doesn't seem to answer the question. Use words from the question in your answer — look at the sample below." : "Some words weren't recognised as Estonian. Try again a bit slower.") : "The microphone didn't catch Estonian words. Try again, speaking slowly and clearly.";
     P.state = "shown"; P.total++; if (P.result === "ok") { P.right++; P.xp += 10; addXP(10); } else if (P.result === "almost") { P.xp += 4; addXP(4); }
     persist(); render();
+}
+
+/* ---------- the teacher bot: ask about what's on screen ---------- */
+let tutor = { open: false, msgs: [], busy: false, key: "", sample: null, ctrl: null };
+const strip = h => { const d = document.createElement("div"); d.innerHTML = String(h || ""); return d.textContent.replace(/\s+/g, " ").trim(); };
+function screenContext() {
+  const L = [];
+  if (view.name === "player" && P && P.q && P.q[P.i]) {
+    const e = P.q[P.i], u = P.meta && UMAP[P.meta.unit];
+    if (u) L.push(`Unit: ${u.level} "${u.title}" (${u.en})`);
+    if (e.key && e.key.startsWith("g|")) { const it = item(e.key); if (it && it.g) L.push(`Grammar topic: ${it.g.title}. Explanation shown in the app: ${strip(it.g.body).slice(0, 1500)}`); }
+    if (e.t === "note" && e.g) L.push(`Grammar note on screen: ${e.g.title}. ${strip(e.g.body).slice(0, 1500)}`);
+    L.push(`Exercise type: ${e.kind || e.t}`);
+    const prompt = e.t === "cloze" ? e.d && e.d[0] + (e.d[2] ? ` (hint: ${e.d[2]})` : "") + (e.d[3] ? ` — meaning: "${e.d[3]}"` : "") : e.t === "tiles" ? `Build in Estonian: "${e.en}"` : e.t === "learn" ? (item(e.key) || {}).et + " = " + (item(e.key) || {}).en : e.t === "talk" ? e.q : strip(e.html) || e.prompt || e.q || e.title || "";
+    if (prompt) L.push(`Question: ${prompt}`);
+    if (e.goal) L.push(`Target meaning: "${e.goal}"${e.task ? ` (task: ${e.task})` : ""}`);
+    if (e.options) L.push(`Options: ${e.options.join(" | ")}`);
+    if (e.ctx) L.push(`Text the question is about: ${e.ctx.text.slice(0, 1200)}`);
+    if (P.state !== "ask") {
+      const mine = e.t === "tiles" ? (P.tiles || []).map(k => e.tiles[k]).join(" ") : P.sel != null ? P.sel : P.typed || P.heard || "";
+      if (mine) L.push(`Learner's answer: ${mine}`);
+      L.push(`Result: ${P.result === "ok" ? "correct" : P.result === "almost" ? "almost (small spelling slip)" : "wrong"}`);
+      const right = e.answer || (e.answers && e.answers.join(" / ")) || e.et || e.a; if (right) L.push(`Correct answer: ${right}`);
+    } else L.push("The learner has not answered yet — do not give away the answer unless they ask for it; give hints instead.");
+  } else if (view.name === "rp" && view.rp) {
+    const d = UMAP[view.rp.uid].dialogues[view.rp.k]; L.push(`Role-play dialogue "${d.title}": ` + d.lines.map(l => `${l[0]}: ${l[1]}`).join(" / "));
+  } else L.push(`The learner is on the "${view.name}" page of the course${view.unit && UMAP[view.unit] ? `, unit "${UMAP[view.unit].title}"` : ""}.`);
+  return L.join("\n");
+}
+const TUTOR_SYS = `You are a friendly, patient Estonian teacher inside a learning app for A1–A2 learners (they speak English, Azerbaijani and Turkish; they do NOT know Russian). Answer in simple English, short (2–6 sentences) unless asked for more. Explain the rule behind the answer, why the other option is wrong, and give 1–2 short Estonian example sentences with translations. When it helps, compare with Turkish (e.g. Estonian cases vs Turkish suffixes: -s ≈ -de/-da, -st ≈ -den/-dan, -sse ≈ -e/-a). If Estonian allows several answers, say so honestly. Never invent rules; if unsure, say so. Plain text only, no markdown headings.`;
+function tutorKey() { return view.name === "player" && P ? (P.meta ? P.meta.unit + ":" + P.meta.lesson : "") + ":" + P.i : view.name; }
+function tutorRender() {
+  let fab = document.getElementById("tfab"), pane = document.getElementById("tpane");
+  if (!store.profile) { if (fab) fab.remove(); if (pane) pane.remove(); return; }
+  if (!fab) { fab = document.createElement("button"); fab.id = "tfab"; fab.setAttribute("aria-label", "Ask the teacher"); fab.innerHTML = "🦉"; fab.onclick = () => { tutor.open = !tutor.open; tutorRender(); }; document.body.append(fab); }
+  if (!tutor.open) { if (pane) pane.remove(); fab.classList.remove("on"); return; }
+  fab.classList.add("on");
+  if (tutor.key !== tutorKey()) { tutor.key = tutorKey(); tutor.msgs = []; }
+  if (!pane) { pane = document.createElement("div"); pane.id = "tpane"; document.body.append(pane); }
+  const chips = view.name === "player" && P && P.state !== "ask" ? ["Why is this the right answer?", "Why was my answer wrong?", "Explain the grammar rule", "Give me more examples"] : view.name === "player" ? ["Give me a hint (not the answer)", "What does this sentence mean?", "Explain the grammar rule"] : ["Explain this to me", "Give me a tip for this topic"];
+  pane.innerHTML = `<div class="thead"><b>🦉 Teacher</b><span class="small mute">sees the question on your screen</span><button class="tclose" aria-label="Close">✕</button></div>
+  <div class="tmsgs">${tutor.msgs.length ? "" : `<p class="small mute" style="margin:4px 0 8px">Ask anything about this question — "why kodus and not koju?", "why is my answer wrong?", "what does -sse mean?"</p>`}</div>
+  ${tutor.sample ? `<div class="tchips">${chips.map(c => `<button class="tchip">${esc(c)}</button>`).join("")}</div>
+  <form class="tform"><input class="inp" id="tq" placeholder="Ask the teacher…" autocomplete="off"><button class="btn" ${tutor.busy ? "disabled" : ""}>Ask</button></form>` : `<p class="small" style="margin:6px 0">The teacher bot runs on Claude, so it works in the course copy inside the Claude app. Here you can open Claude with this question already filled in:</p><button class="btn wide" id="topen">Ask in Claude ↗</button>`}`;
+  const box = pane.querySelector(".tmsgs");
+  tutor.msgs.forEach(m => { const d = document.createElement("div"); d.className = "tmsg " + m.role; d.textContent = m.text; box.append(d); });
+  box.scrollTop = box.scrollHeight;
+  pane.querySelector(".tclose").onclick = () => { tutor.open = false; if (tutor.ctrl) tutor.ctrl.abort(); tutorRender(); };
+  pane.querySelectorAll(".tchip").forEach(b => b.onclick = () => tutorAsk(b.textContent));
+  const f = pane.querySelector(".tform"); if (f) f.onsubmit = ev => { ev.preventDefault(); const v = pane.querySelector("#tq").value.trim(); if (v) tutorAsk(v); };
+  const o = pane.querySelector("#topen"); if (o) o.onclick = () => window.open("https://claude.ai/new?q=" + encodeURIComponent(`I'm learning Estonian (A1–A2) in my course app. Please explain like a teacher, in simple English.\n\n${screenContext()}\n\nMy question: why is it like this?`), "_blank");
+}
+async function tutorAsk(q) {
+  if (!tutor.sample || tutor.busy) return;
+  tutor.msgs.push({ role: "user", text: q }); const a = { role: "assistant", text: "…" }; tutor.msgs.push(a); tutor.busy = true; tutorRender();
+  const convo = tutor.msgs.slice(0, -1).map((m, i) => ({ role: m.role, content: i === 0 ? `${TUTOR_SYS}\n\nWhat is on the learner's screen right now:\n${screenContext()}\n\nLearner's question: ${m.text}` : m.text }));
+  tutor.ctrl = new AbortController();
+  try {
+    const r = await tutor.sample(convo, { cache: false, modelTier: "default", signal: tutor.ctrl.signal, onText: ({ text }) => { a.text = text; const last = document.querySelector("#tpane .tmsg.assistant:last-child"); if (last) { last.textContent = text; last.parentNode.scrollTop = 1e6; } } });
+    a.text = r.text || a.text;
+  } catch (e) { a.text = e && e.code === "rate_limited" ? "I need a short break — try again in a minute." : e && e.code === "not_granted" ? "The teacher needs your permission to use Claude. Tap Ask again and allow it." : e && e.name === "AbortError" ? a.text : "Sorry, something went wrong. Try again."; }
+  tutor.busy = false; tutorRender();
 }
 
 /* ---------- hold-to-talk microphone button ---------- */
@@ -832,7 +897,7 @@ function doCheck(skip) {
   persist(); render();
   sfx(r === "ok" ? "ok" : r === "almost" ? "almost" : "bad");
   const sayIt = answerAudio(e);
-  if (sayIt && hasAudio() && !muted("listen")) setTimeout(() => speak(sayIt), sfxOn() ? 420 : 0);
+  if (sayIt && hasAudio() && !muted("listen")) speakSoon(sayIt, sfxOn() ? 420 : 0);
 }
 // the Estonian to read aloud once a question is answered (right or wrong), like other learning apps do
 function answerAudio(e) {
@@ -905,13 +970,13 @@ function render() {
   $("#xp").textContent = `${today()} XP`;
   const v = { home: vHome, course: vCourse, unit: vUnit, words: vWords, grammar: vGrammar, exam: vExam, mic: vMic, rp: vRp, dialogues: vDialogues, player: () => P ? vPlayer() : vHome() }[view.name] || vHome;
   $("#tabs").hidden = view.name === "player";
-  closePop(); app().innerHTML = v();
+  closePop(); app().innerHTML = v(); try { tutorRender(); } catch { }
   // no tap-to-translate on the question itself while it's being answered (that would give the answer away)
   if (view.name === "player" && P && P.q && P.q[P.i] && P.state === "ask" && !["learn", "read", "talk", "note", "dialogue", "form", "write"].includes(P.q[P.i].t)) app().querySelectorAll(".big.tw").forEach(x => x.classList.remove("tw"));
   wrapWords(app());
   // new word card: say the word once when it appears
   if (view.name === "player" && P && P.q && P.q[P.i] && P.q[P.i].t === "learn" && P.spoke !== P.i && hasAudio() && !muted("listen")) {
-    P.spoke = P.i; const it = item(P.q[P.i].key); if (it && it.et) setTimeout(() => speak(it.et.split(" / ")[0]), 250);
+    P.spoke = P.i; const it = item(P.q[P.i].key); if (it && it.et) speakSoon(it.et.split(" / ")[0], 150);
   }
 }
 function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
@@ -1119,6 +1184,7 @@ async function boot() {
   const local = () => { store.mode = "local"; open(lsGet(LS)); cloudInit(); };
   if (!window.claude || !window.claude.use) { local(); return; }
   claude.use("tts").then(t => { if (t) { tts = t; render(); } }).catch(() => { });
+  claude.use("sample").then(sm => { if (sm) { tutor.sample = sm; tutorRender(); } }).catch(() => { });
   let db = null, user = null;
   try { [db, user] = await Promise.all([claude.use("db"), claude.use("user")]); } catch { }
   const uid = user ? await user.id().catch(() => null) : null;
