@@ -190,6 +190,14 @@ textarea.inp{font:inherit;resize:vertical;min-height:140px}
 #tpane .tchip{border:1px solid var(--line);background:none;color:inherit;border-radius:999px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
 #tpane .tform{display:flex;gap:6px}
 #tpane .tform .inp{margin:0;flex:1}
+
+mark.miss{background:rgba(255,190,60,.35);color:inherit;border-radius:4px;padding:0 2px}
+.mylist{padding:4px 10px}
+.myrow{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.myrow:last-child{border-bottom:0}
+.myrow input{width:18px;height:18px;flex:none}
+.myrow .myw{flex:1;min-width:0}
+.myrow .myc{white-space:nowrap}
 </style></head><body>
 <header class="top"><div class="in"><button class="brand" data-go="home">Eesti keel <small>A1 → A2</small></button><button class="pill" id="who" data-act="switch" aria-label="Switch learner">…</button><span class="pill" id="streak">0 🔥</span><span class="pill" id="xp">0 XP</span></div><nav class="tabs" id="tabs"></nav></header>
 <main id="app"><p class="mute">Laen… Loading…</p></main>
@@ -4011,7 +4019,7 @@ function closePop() { document.querySelectorAll(".wpop").forEach(x => x.remove()
 document.addEventListener("toggle", ev => { if (ev.target.classList && ev.target.classList.contains("ctx") && P) P.ctxClosed = !ev.target.open; }, true);
 document.addEventListener("click", ev => { const sp = ev.target.closest(".w"); if (sp) { ev.stopPropagation(); wordPop(sp); } else if (!ev.target.closest(".wpop")) closePop(); }, true);
 addEventListener("scroll", closePop, { passive: true });
-window.__dbg = { UNITS, lookup, WORD_RE, get mcFor() { return mcFor; }, get item() { return item; }, get clozeFor() { return clozeFor; } };
+window.__dbg = { get enEesti() { return enEesti; }, UNITS, lookup, WORD_RE, get mcFor() { return mcFor; }, get item() { return item; }, get clozeFor() { return clozeFor; } };
 const UMAP = Object.fromEntries(UNITS.map(u => [u.id, u]));
 const LEVELS = ["A1", "A2"];
 const DAY = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
@@ -4140,6 +4148,8 @@ function check(input, answers) {
   const toks = x => canon(x).split(" ").filter(Boolean);
   const nt = toks(n), bag = t => [...t].sort().join(" ");
   if (nt.length > 2 && answers.some(a => { const at = toks(a); return bag(at) === bag(nt) && at.filter(w => !MOVABLE.has(w)).join(" ") === nt.filter(w => !MOVABLE.has(w)).join(" "); })) return "ok";
+  // a sentence with one or two small typos is "almost"
+  if (n.split(" ").length >= 3 && answers.some(a => { const x = canon(a), y = canon(n); return lev(x, y) <= Math.max(2, Math.round(x.length * .08)); })) return "almost";
   // "mina/ma", "mina, ma", "mina or ma": giving several accepted forms at once is fine too
   if (answers.length > 1 && /[\/,;]|\s(või|or|ja)\s/.test(String(input))) {
     const parts = String(input).split(/[\/,;]|\s(?:või|or|ja)\s/).map(norm).filter(Boolean);
@@ -4152,7 +4162,7 @@ function check(input, answers) {
 /* ---------- exercise builders ---------- */
 function vocabPool(u) { const lvl = UNITS.filter(x => x.level === u.level); return lvl.flatMap(x => vocabKeys(x)).map(item).filter(Boolean); }
 // words that mean the same thing must never appear together as "right" and "wrong" options
-const SYN = [["aitäh", "tänan", "tänu", "suur tänu", "suur aitäh", "tänud"], ["tere", "tervist", "tere päevast", "hei"], ["head aega", "nägemist", "nägemiseni", "hüvasti", "head aega / nägemist"], ["vabandust", "vabandage", "andke andeks", "anna andeks", "vabanda"], ["natuke", "veidi", "pisut"], ["sageli", "tihti"], ["jala", "jalgsi"], ["kolleeg", "töökaaslane"], ["ilus", "kena"], ["tore", "kena", "vahva"], ["kohe", "kohe-kohe"], ["kahjuks", "kahju"], ["väga hea", "suurepärane", "super"], ["auto", "masin"], ["ülemus", "juhataja"], ["arst", "doktor"], ["abikaasa", "mees"], ["abikaasa", "naine"]];
+const SYN = [["aitäh", "tänan", "tänu", "suur tänu", "suur aitäh", "tänud"], ["tere", "tervist", "tere päevast", "hei"], ["head aega", "nägemist", "nägemiseni", "hüvasti", "head aega / nägemist"], ["vabandust", "vabandage", "andke andeks", "anna andeks", "vabanda"], ["natuke", "veidi", "pisut"], ["sageli", "tihti"], ["jala", "jalgsi"], ["kolleeg", "töökaaslane"], ["ilus", "kena"], ["tore", "kena", "vahva"], ["kohe", "kohe-kohe"], ["väga hea", "suurepärane", "super"], ["auto", "masin"], ["ülemus", "juhataja"], ["arst", "doktor"], ["abikaasa", "mees"], ["abikaasa", "naine"]];
 const senses = en => String(en || "").toLowerCase().replace(/\(.*?\)/g, "").split(/[,;\/]| or /).map(x => x.replace(/^(to|a|an|the)\s+/, "").replace(/[!?.…]/g, "").trim()).filter(Boolean);
 function sameMeaning(a, b) {
   const ea = a.et.toLowerCase().trim(), eb = b.et.toLowerCase().trim();
@@ -4175,6 +4185,14 @@ function mcFor(it, dir) {
   return { t: "mc", key: it.key, dir, prompt: dir === "en" ? it.et : it.en, say: dir === "en" ? it.et : "", answer: f(it), options: shuffle([f(it), ...dis.map(f)]) };
 }
 const typeFor = it => ({ t: "type", key: it.key, prompt: it.en, answers: variants(it.et), say: it.et, forms: it.forms });
+// write a whole sentence: English → Estonian
+const sentFor = (et, en, key) => et && en ? { t: "type", kind: "Write the sentence in Estonian", sent: true, key, prompt: en, answers: [et], say: et } : null;
+function lev(a, b) { const m = a.length, n = b.length, d = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= n; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[n]; }
+// mark which words of the correct sentence the learner missed or misspelt
+function sentDiff(mine, right) {
+  const got = norm(mine).split(" ").map(flat);
+  return right.split(/\s+/).map(w => { const f = flat(norm(w)); return got.includes(f) ? esc(w) : `<mark class="miss">${esc(w)}</mark>`; }).join(" ");
+}
 function listenFor(it) { const m = mcFor(it, "en"); m.t = "listen"; return m; }
 function tilesFor(et, en, u) {
   // lowercase every sentence-initial word (not just the first) so capitals don't give the order away
@@ -4252,18 +4270,106 @@ function clozeFor(key, mode) {
 function srsExercise(k) {
   const it = item(k); const box = (srsGet(k) || [0])[0];
   if (it.t === "g") return clozeFor(k, box <= 1 ? "mc" : "type");
+  if (box >= 3 && it.et.split(" ").length >= 3) return sentFor(it.et, it.en, k);
   if (box <= 2 || it.et.split(" ").length > 4) return mcFor(it, Math.random() < .5 ? "en" : "et");
   return typeFor(it);
 }
 
 const TF = ["Õige (true)", "Vale (false)"];
+/* ---------- more exercise types in the style of E nagu Eesti ---------- */
+const VOW = "aeiouõäöüy";
+function syllables(w) {           // Estonian rule of thumb: a consonant right before a vowel starts a new syllable
+  const out = []; let cur = "";
+  for (let i = 0; i < w.length; i++) {
+    const c = w[i], nx = w[i + 1];
+    if (cur && !VOW.includes(c) && nx && VOW.includes(nx) && [...cur].some(x => VOW.includes(x))) { out.push(cur); cur = ""; }
+    cur += c;
+  }
+  if (cur) out.push(cur); return out;
+}
+const OPP = [["suur","väike"],["raske","kerge"],["vana","noor"],["vana","uus"],["kallis","odav"],["soe","külm"],["hea","halb"],["kiire","aeglane"],["pikk","lühike"],["lai","kitsas"],["ilus","kole"],["rõõmus","kurb"],["lahti","kinni"],["vara","hilja"],["palju","vähe"],["alati","mitte kunagi"],["sisse","välja"],["algama","lõppema"],["ostma","müüma"],["andma","võtma"],["lõbus","igav"],["täis","tühi"],["puhas","must"],["õige","vale"],["terve","haige"],["hele","tume"],["kõrge","madal"],["lähedal","kaugel"],["üles","alla"],["päev","öö"],["hommik","õhtu"],["talv","suvi"],["avama","sulgema"],["tulema","minema"],["paremale","vasakule"],["ees","taga"],["rikas","vaene"],["tark","rumal"],["paks","õhuke"],["märg","kuiv"]];
+const MORE_SYN = [["väga suur","tohutu"],["kiiresti","ruttu"],["ilus","kaunis"],["soovitus","nõuanne"],["töökaaslane","kolleeg"],["alustama","hakkama"],["helistama","telefoneerima"],["korter","elamine"],["auto","masin"]];
+const VERBCHOICE = [
+ ["Ma ___ iga päev tööl.", "käin", ["lähen","tulen"], "käima = go regularly (and come back): käin tööl"],
+ ["Homme ma ___ Tartusse.", "lähen", ["käin","tulen"], "minema = go (somewhere away from here)"],
+ ["Tule siia! — Kohe ___!", "tulen", ["lähen","käin"], "tulema = come (towards the speaker)"],
+ ["Kas sa ___ eile kinos?", "käisid", ["läksid","tulid"], "käima (past): käisid kinos = you went to the cinema (and came back)"],
+ ["Tund ___ kell üheksa.", "algab", ["alustab","lõpetab"], "algama = something begins by itself (no object)"],
+ ["Õpetaja ___ tundi kell üheksa.", "alustab", ["algab","lõpeb"], "alustama = someone starts something (+ object)"],
+ ["Film ___ kell kümme.", "lõpeb", ["lõpetab","alustab"], "lõppema = ends by itself"],
+ ["Ma ___ töö kell viis.", "lõpetan", ["lõpen","algan"], "lõpetama = finish something (+ object)"],
+ ["Ma ___ eesti keelt juba aasta.", "õpin", ["õpetan","õpib"], "õppima = learn; õpetama = teach"],
+ ["Kadri ___ lastele inglise keelt.", "õpetab", ["õpib","õpetan"], "õpetama = teach (someone something)"],
+ ["Ma ei ___ sinust aru.", "saa", ["tea","oska"], "aru saama = understand"],
+ ["Kas sa ___ ujuda?", "oskad", ["tead","saad aru"], "oskama + da-infinitive = can, know how to"],
+ ["Ma ei ___, kus ta elab.", "tea", ["oska","saa"], "teadma = know (a fact)"],
+ ["Kahjuks ma pean kohtumise ära ___.", "ütlema", ["rääkima","tegema"], "ära ütlema = cancel, decline"],
+ ["Ma ___ sõbraga juttu.", "ajan", ["räägin","teen"], "juttu ajama = chat"]];
+const PROHIBIT = [
+ ["Ei tohi suitsetada! (→ command, sa)", "Ära suitseta!", "ära + sa-command"],
+ ["Ei tohi kõnniteel jalgrattaga sõita! (→ command, te)", "Ärge sõitke kõnniteel jalgrattaga!", "ärge + -ge/-ke command"],
+ ["Ei tohi siin parkida! (→ command, te)", "Ärge parkige siin!", "ärge + -ge/-ke command"],
+ ["Ei tohi hilineda! (→ command, sa)", "Ära hiline!", "ära + sa-command"],
+ ["Ei tohi telefoniga rääkida! (→ command, te)", "Ärge rääkige telefoniga!", "ärge + -ge/-ke"],
+ ["Ei tohi muru peal käia! (→ command, sa)", "Ära käi muru peal!", "ära + sa-command"]];
+const PERSONS = ["ema","isa","vend","õde","sõber","naaber","õpetaja","arst","laps","poeg","tütar","kolleeg","ülemus","vanaema","vanaisa"];
+const THINGS = [["auto","car"],["telefon","phone"],["kott","bag"],["raamat","book"],["korter","flat"],["kass","cat"],["jope","jacket"],["arvuti","computer"]];
+const NUMS = [["kaks","two"],["kolm","three"],["neli","four"],["viis","five"],["kuus","six"],["kümme","ten"]];
+const hashU = u => [...u.id].reduce((a, c) => a + c.charCodeAt(0), 0);
+const knownUpTo = u => { const ix = UNITS.indexOf(u); return new Set(UNITS.slice(0, ix + 1).flatMap(x => x.vocab.map(r => r[0].toLowerCase()))); };
+function misspell(w) {
+  const tries = [[/õ/, "ö"], [/ö/, "õ"], [/ä/, "a"], [/ü/, "u"], [/(kk|tt|pp|ll|ss|mm|nn)/, m => m[0]], [/(aa|ee|ii|oo|uu)/, m => m[0]], [/([aeiu])([^aeiouõäöü])/, "$1$1$2"]];
+  for (const [re, to] of shuffle(tries)) { if (re.test(w)) { const x = w.replace(re, to); if (x !== w) return x; } }
+  return null;
+}
+function enEesti(u) {
+  const Q = [], h = hashU(u), known = knownUpTo(u);
+  // 1 · syllables → word (kap-sa-pi-ru-kas)
+  const longW = u.vocab.filter(r => !/[\s\/(]/.test(r[0]) && syllables(r[0]).length >= 3);
+  if (longW.length) { const r = longW[h % longW.length], sy = syllables(r[0]); Q.push({ t: "tiles", join: "", kind: "Put the syllables together", en: `“${r[1]}”`, tiles: shuffle([...sy]), words: sy, et: r[0] }); }
+  // 2 · find the spelling mistake
+  const exs = u.vocab.filter(r => r[3] && r[3].split(" ").length >= 3 && r[3].split(" ").length <= 7);
+  if (exs.length) {
+    const r = exs[(h + 1) % exs.length], ws = r[3].replace(/[.,!?]/g, "").split(" "), cand = ws.map((w, i) => [w, i]).filter(([w]) => w.length >= 4);
+    if (cand.length) { const [w, i] = cand[h % cand.length], bad = misspell(w);
+      if (bad) { const shown = ws.map((x, j) => j === i ? bad : x);
+        Q.push({ t: "mcq", kind: "Find the spelling mistake", prompt: shown.join(" ") + ".", options: shown, answer: shown[i], note: `Correct spelling: ${w} — ${r[3]}` }); } }
+  }
+  // 3 · opposites / same meaning
+  const opp = OPP.filter(([a, b]) => known.has(a) && known.has(b));
+  if (opp.length) { const [a, b] = opp[h % opp.length], wrong = pick(OPP.flat().filter(x => x !== a && x !== b && known.has(x)), 3);
+    if (wrong.length >= 2) Q.push({ t: "mcq", kind: "Choose the opposite", prompt: a, say: a, options: shuffle([b, ...wrong]), answer: b, note: `${a} ↔ ${b}` }); }
+  const syn = [...SYN.filter(g => g.length >= 2).map(g => [g[0], g[1]]), ...MORE_SYN].filter(([a, b]) => known.has(a) || known.has(b));
+  if (syn.length && h % 2) { const [a, b] = syn[h % syn.length], wrong = pick([...known].filter(x => x !== a && x !== b && !x.includes(" ") && !SYN.some(g => g.includes(x) && (g.includes(a) || g.includes(b)))), 3);
+    Q.push({ t: "mcq", kind: "Which word means the same?", prompt: a, say: a, options: shuffle([b, ...wrong]), answer: b, note: `${a} = ${b}` }); }
+  // 4 · number + noun (kolm raamatut)
+  if (UNITS.indexOf(u) >= 4) {
+    const nouns = u.vocab.map(r => r[0].toLowerCase()).filter(w => FORMSOF.has(w) && !/ma$/.test(w) && !w.includes(" "));
+    if (nouns.length) { const w = nouns[h % nouns.length], [nom, gen, part] = FORMSOF.get(w), [n, nen] = NUMS[h % NUMS.length], en = (u.vocab.find(r => r[0].toLowerCase() === w) || [])[1] || w;
+      const opts = [...new Set([`${n} ${part}`, `${n} ${nom}`, `${n} ${gen}`, `${n} ${gen}d`])];
+      if (opts.length >= 3) Q.push({ t: "mcq", kind: "How many? Choose the right form", prompt: `${nen} × ${en.split(/[,;(]/)[0].trim()}`, options: shuffle(opts), answer: `${n} ${part}`, note: `After numbers (2, 3, 4…) the noun is in the partitive singular: ${n} ${part}.` }); }
+  }
+  // 5 · whose? (minu venna auto)
+  if (UNITS.indexOf(u) >= 3) {
+    const ps = PERSONS.filter(w => FORMSOF.has(w)); if (ps.length) {
+      const w = ps[h % ps.length], [nom, gen, part] = FORMSOF.get(w), [thing, ten] = THINGS[(h + 3) % THINGS.length];
+      Q.push({ t: "mcq", kind: "Whose is it? Choose the form", prompt: `See on minu ___ ${thing}. (${nom})`, options: shuffle([...new Set([gen, nom, part, gen + "l"])]), answer: gen, note: `The owner goes into the genitive: minu ${gen} ${thing} = my ${((UNITS.flatMap(x => x.vocab).find(r => r[0].toLowerCase() === nom) || [0, nom])[1]).split(/[,;(/]/)[0].trim()}'s ${ten}.` });
+    }
+  }
+  // 6 · which verb fits?
+  const vc = VERBCHOICE[h % VERBCHOICE.length]; Q.push({ t: "mcq", kind: "Which verb fits?", prompt: vc[0], options: shuffle([vc[1], ...vc[2]]), answer: vc[1], note: vc[3] });
+  // 7 · "it is forbidden" → command
+  if (UNITS.indexOf(u) >= 12) { const pr = PROHIBIT[h % PROHIBIT.length]; Q.push({ t: "type", kind: "Turn the rule into a command", prompt: pr[0].replace(/\s*\(.*\)$/, ""), task: pr[0].match(/\((.*)\)/)[1], goal: "", hint: pr[2], answers: [pr[1]] }); }
+  return Q;
+}
 function bookPractice(u) {
-  const b = u.book || {}, Q = [];
+  const b = u.book || {}, Q = enEesti(u);
   (b.qw || []).forEach(([s, a, w]) => Q.push({ t: "mcq", kind: "Which question asks about the bold part?", html: esc(s).replace(/\*([^*]+)\*/g, "<b class=\"hl\">$1</b>"), options: shuffle([a, ...w]), answer: a }));
   (b.reply || []).forEach(([q, o, c]) => Q.push({ t: "mcq", kind: "Choose the right reply", prompt: "— " + q, say: q, options: shuffle(o), answer: o[c] }));
   (b.signs || []).length > 3 && pick(b.signs, 4).forEach(([et, en]) => Q.push({ t: "mcq", kind: "What does this sign mean?", html: `<span class="sign">${esc(et)}</span>`, options: shuffle([en, ...pick(b.signs.filter(x => x[1] !== en), 3).map(x => x[1])]), answer: en }));
   (b.odd || []).forEach(([w, i, why]) => Q.push({ t: "mcq", kind: "Odd one out — which word doesn't belong?", prompt: w.join(" · "), options: shuffle(w), answer: w[i], note: why }));
-  (b.tf || []).forEach(([s, v, why]) => Q.push({ t: "mcq", kind: "True or false? (õige või vale)", prompt: s, say: s, options: TF, answer: TF[v ? 0 : 1], note: why }));
+  // true/false about the unit's reading text belongs next to that text, not here
+  if (!b.read) (b.tf || []).forEach(([s, v, why]) => Q.push({ t: "mcq", kind: "True or false? (õige või vale)", prompt: s, say: s, options: TF, answer: TF[v ? 0 : 1], note: why }));
   (b.match || []).forEach(([l, r]) => Q.push({ t: "mcq", kind: (b.match[0][1].length < 8 && !b.match[0][1].includes(" ")) ? "Which part completes the word?" : "Match: which goes with it?", prompt: l + " + ?", options: shuffle([r, ...pick(b.match.filter(x => x[1] !== r), 3).map(x => x[1])]), answer: r, note: `${l} + ${r}` }));
   (b.scramble || []).forEach(w => { let s; do s = shuffle(w.split("")).join(""); while (s === w && w.length > 2); Q.push({ t: "type", kind: "Unscramble the word", prompt: s.split("").join(" "), answers: [w] }); });
   (b.tr || []).forEach(([src, ans, ins, en]) => { const m = src.match(/^(.*?)\s*\((?:→\s*)?([^)]*)\)\s*$/); Q.push({ t: "type", kind: "Change the sentence", prompt: m ? m[1] : src, task: m ? m[2] : "", goal: en, hint: ins, answers: ans.split("|") }); });
@@ -4282,7 +4388,9 @@ function buildLesson(u, L) {
     }
     if (hasAudio() && !muted("listen")) pick(its, 2).forEach(it => Q.push(listenFor(it)));
     shuffle(its).forEach(it => Q.push(it.et.split(" ").length > 4 ? mcFor(it, "et") : typeFor(it)));
-    shuffle(its.filter(it => it.ex)).slice(0, 2).forEach(it => { const t = tilesFor(it.ex, it.exen, u); if (t) Q.push(t); });
+    const exs = shuffle(its.filter(it => it.ex && it.exen));
+    exs.slice(0, 2).forEach(it => { const t = tilesFor(it.ex, it.exen, u); if (t) Q.push(t); });
+    exs.slice(2, 4).forEach(it => Q.push(sentFor(it.ex, it.exen)));
   } else if (L.type === "grammar") {
     Q.push({ t: "note", g: L.g, uid: u.id });
     const ks = drillKeys(u, L.g);
@@ -4294,12 +4402,15 @@ function buildLesson(u, L) {
     u.dialogue.qs.forEach(q => Q.push({ t: "mcq", prompt: q[0], options: shuffle(q[1]), answer: q[1][q[2]], ctx }));
     phraseKeys(u).forEach(k => Q.push({ t: "learn", key: k }));
     phraseKeys(u).forEach(k => Q.push(mcFor(item(k), "et")));
-    shuffle(u.dialogue.lines).map(l => tilesFor(l[1], l[2], u)).filter(Boolean).slice(0, 2).forEach(t => Q.push(t));
+    const dl = shuffle(u.dialogue.lines.filter(l => l[1].split(" ").length >= 3 && l[1].split(" ").length <= 10));
+    dl.slice(0, 2).map(l => tilesFor(l[1], l[2], u)).filter(Boolean).forEach(t => Q.push(t));
+    dl.slice(2, 4).forEach(l => Q.push(sentFor(l[1], l[2])));
   } else if (L.type === "book") {
     bookPractice(u).forEach(e => Q.push(e));
   } else if (L.type === "rws") {
     const b = u.book;
-    if (b.read) { Q.push({ t: "read", title: b.read.title, text: b.read.text, en: b.read.en || "" }); b.read.qs.forEach(q => Q.push({ t: "mcq", kind: "Reading — " + b.read.title, prompt: q[0], options: shuffle(q[1]), answer: q[1][q[2]], ctx: { title: b.read.title, text: b.read.text } })); }
+    if (b.read) { Q.push({ t: "read", title: b.read.title, text: b.read.text, en: b.read.en || "" }); b.read.qs.forEach(q => Q.push({ t: "mcq", kind: "Reading — " + b.read.title, prompt: q[0], options: shuffle(q[1]), answer: q[1][q[2]], ctx: { title: b.read.title, text: b.read.text } }));
+      (b.tf || []).forEach(([s, v, why]) => Q.push({ t: "mcq", kind: "True or false? (õige või vale)", prompt: s, say: s, options: TF, answer: TF[v ? 0 : 1], note: why, ctx: { title: b.read.title, text: b.read.text } })); }
     if (srOk() && !muted("speak")) (b.talk || []).forEach(([q, a]) => Q.push({ t: "talk", q, a }));
     if (b.form) Q.push({ t: "form", title: b.form.title, fields: b.form.fields });
     (b.write || []).forEach(w => Q.push({ t: "write", task: w.task, model: w.model, check: w.check, uid: u.id }));
@@ -4308,7 +4419,9 @@ function buildLesson(u, L) {
     vs.forEach((it, i) => Q.push(i % 2 || it.et.split(" ").length > 4 ? mcFor(it, i % 3 ? "et" : "en") : typeFor(it)));
     const ds = pick(u.grammar.flatMap(g => drillKeys(u, g)), 6);
     ds.forEach(k => { const c = clozeFor(k, "type"); if (c) Q.push(c); });
-    const tl = shuffle(u.vocab.filter(r => r[3]).map(r => tilesFor(r[3], r[4], u)).filter(Boolean))[0]; if (tl) Q.push(tl);
+    const exr = shuffle(u.vocab.filter(r => r[3] && r[4]));
+    const tl = exr.map(r => tilesFor(r[3], r[4], u)).filter(Boolean)[0]; if (tl) Q.push(tl);
+    exr.slice(1, 3).forEach(r => Q.push(sentFor(r[3], r[4])));
     pick(bookPractice(u).filter(e => e.t === "mcq" || e.t === "type"), 3).forEach(e => Q.push(e));
   }
   return Q;
@@ -4618,6 +4731,8 @@ function vHome() {
     <button class="tile" data-act="review"><h3>Review due items</h3><p class="small mute">Spaced repetition: words and grammar you've seen come back just before you forget them.</p></button>
     <button class="tile" data-act="weak"><h3>Weak spots</h3><p class="small mute">The items you've got wrong most often.</p></button>
     <button class="tile" data-go="exam"><h3>A2 exam practice</h3><p class="small mute">Reading, listening, writing and speaking tasks in Harno's format.</p></button>
+    <button class="tile" data-go="mywords"><h3>📊 My words</h3><p class="small mute">See which words you know well and which are weak — and review the ones you pick.</p></button>
+    <button class="tile" data-act="writing"><h3>✍️ Writing practice</h3><p class="small mute">Write whole sentences in Estonian from the units you've studied.</p></button>
     <button class="tile" data-go="dialogues"><h3>🎭 Role-play dialogues</h3><p class="small mute">Read the course dialogues together, one character each — or say your lines from memory.</p></button>
     <button class="tile" data-go="mic"><h3>🎤 Microphone test</h3><p class="small mute">Check whether your phone or computer understands your spoken Estonian.</p></button>
     <button class="tile" data-go="grammar"><h3>Grammar notes</h3><p class="small mute">All explanations and tables in one place, searchable.</p></button>
@@ -4664,11 +4779,34 @@ function dlgHTML(u, showEn, dl) {
   return (dl || u.dialogue).lines.map(l => `<div class="ln"><div><div class="sp">${esc(l[0])}</div><div class="tw">${esc(l[1])}</div><div class="en" ${showEn ? "" : "hidden"}>${esc(l[2])}</div></div>${sayBtn(l[1])}</div>`).join("");
 }
 
+function strength(r) { if (!r) return "new"; const [box, , right, wrong] = r; if (wrong > 0 && (box <= 1 || wrong >= right)) return "weak"; if (box >= 4) return "strong"; return "learning"; }
+const STR = { weak: ["Weak", "🔴"], learning: ["Learning", "🟡"], strong: ["Strong", "🟢"] };
+function myWordList() { return Object.entries(S.srs).filter(([k]) => /^[vp]\|/.test(k)).map(([k, r]) => ({ k, r, it: item(k), s: strength(r) })).filter(x => x.it); }
+function vMyWords() {
+  const all = myWordList(), f = view.mf || "all", q = view.mq || "";
+  const cnt = { all: all.length, weak: 0, learning: 0, strong: 0 }; all.forEach(x => cnt[x.s]++);
+  let list = all.filter(x => f === "all" || x.s === f).filter(x => !q || flat(x.it.et).includes(flat(q)) || norm(x.it.en).includes(norm(q)));
+  const order = { weak: 0, learning: 1, strong: 2 };
+  list.sort((a, b) => order[a.s] - order[b.s] || (b.r[3] - b.r[2]) - (a.r[3] - a.r[2]) || a.it.et.localeCompare(b.it.et));
+  const sel = view.msel || (view.msel = new Set());
+  const total = UNITS.reduce((n, u) => n + u.vocab.length + (u.phrases || []).length, 0);
+  return `<button class="btn ghost" data-go="home" style="min-height:40px">← Today</button>
+  <h1 style="margin-top:14px">My words</h1>
+  <p class="mute">${all.length} of ${total} words and phrases learned so far. 🔴 weak = you got it wrong recently or more often than right · 🟡 learning · 🟢 strong = answered right several times in a row.</p>
+  <div class="seg" style="margin:10px 0">${["all", "weak", "learning", "strong"].map(k => `<button class="${f === k ? "on" : ""}" data-mf="${k}">${k === "all" ? "All" : STR[k][1] + " " + STR[k][0]} (${cnt[k]})</button>`).join("")}</div>
+  <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px">
+    <button class="btn" data-act="revweak" ${cnt.weak ? "" : "disabled"}>Review weak words (${Math.min(cnt.weak, 30)})</button>
+    <button class="btn ghost" data-act="revshown" ${list.length ? "" : "disabled"}>Review ${f === "all" ? "all" : "these"} (${Math.min(list.length, 30)})</button>
+    <button class="btn ghost" data-act="revsel" ${sel.size ? "" : "disabled"}>Review selected (${sel.size})</button>
+  </div>
+  <input class="search" id="mq" placeholder="Search…" value="${esc(q)}" autocomplete="off">
+  <div class="card mylist">${list.length ? list.slice(0, 300).map(x => `<label class="myrow"><input type="checkbox" data-msel="${x.k}" ${sel.has(x.k) ? "checked" : ""}><span class="mys">${STR[x.s][1]}</span><span class="myw"><b>${esc(x.it.et)}</b> ${sayBtn(x.it.et.split(" / ")[0])}<br><span class="small mute">${esc(x.it.en)}</span></span><span class="small mute myc">✓${x.r[2]} ✗${x.r[3]}</span></label>`).join("") : `<p class="mute">${all.length ? "No words here." : "Finish a few lessons and your words will appear here."}</p>`}${list.length > 300 ? `<p class="small mute">Showing 300 of ${list.length}.</p>` : ""}</div>`;
+}
 function vWords() {
   const q = view.q || "";
   const all = UNITS.flatMap(u => u.vocab.map(r => ({ r, u })).concat((u.phrases || []).map(p => ({ r: [p[0], p[1]], u }))));
   const f = q ? all.filter(x => flat(x.r[0]).includes(flat(q)) || norm(x.r[1]).includes(norm(q))) : all;
-  return `<h1>Dictionary</h1><p class="mute">${all.length} words and phrases from the course, with their key forms.</p>
+  return `<button class="btn" data-go="mywords" style="float:right">📊 My words</button><h1>Dictionary</h1><p class="mute">${all.length} words and phrases from the course, with their key forms.</p>
   <input class="search" id="wq" placeholder="Search Estonian or English…" value="${esc(q)}" autocomplete="off">
   <div class="card">${f.slice(0, 200).map(x => wordRow(x.r, x.u)).join("") || `<p class="mute">Nothing found.</p>`}${f.length > 200 ? `<p class="small mute">Showing 200 of ${f.length} — type to narrow down.</p>` : ""}</div>`;
 }
@@ -4766,7 +4904,7 @@ function exHTML(e) {
     const promptHTML = e.t === "listen" ? `<button class="btn" data-say="${esc(e.prompt)}">▶ Play</button>` : `<div class="big tw">${e.html || esc(e.prompt)} ${e.say ? sayBtn(e.say) : ""}</div>`;
     body = `<div class="kind">${kind}</div>${promptHTML}<div class="opts">${e.options.map((o, k) => `<button class="opt ${optCls(e, o)}" data-opt="${k}" ${P.state !== "ask" ? "disabled" : ""}>${esc(o)}</button>`).join("")}</div>`;
   } else if (e.t === "type") {
-    body = `<div class="kind">${esc(e.kind || "Write in Estonian")}</div><div class="big">${esc(e.prompt)}</div>${e.goal ? `<div class="goal">${e.task ? `<span class="small mute">${esc(e.task)}</span><br>` : ""}Write it so it means: <b>“${esc(e.goal)}”</b></div>` : ""}${e.hint && !test ? (P.hint || P.state !== "ask" ? `<div class="hint">Hint: ${esc(e.hint)}</div>` : `<button class="hintbtn" data-act="hint">Show hint</button>`) : ""}<input class="inp" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Eesti keeles…" ${P.state !== "ask" ? "disabled" : ""} value="${esc(P.typed || "")}">${charBar()}`;
+    body = `<div class="kind">${esc(e.kind || "Write in Estonian")}</div><div class="big">${esc(e.prompt)}</div>${e.goal || e.task ? `<div class="goal">${e.task ? `<span class="small mute">${esc(e.task)}</span>${e.goal ? "<br>" : ""}` : ""}${e.goal ? `Write it so it means: <b>“${esc(e.goal)}”</b>` : ""}</div>` : ""}${e.hint && !test ? (P.hint || P.state !== "ask" ? `<div class="hint">Hint: ${esc(e.hint)}</div>` : `<button class="hintbtn" data-act="hint">Show hint</button>`) : ""}<input class="inp" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Eesti keeles…" ${P.state !== "ask" ? "disabled" : ""} value="${esc(P.typed || "")}">${charBar()}`;
   } else if (e.t === "cloze") {
     const [sent, , hint, en] = e.d; const parts = sent.split(/_{3}(?:\s_{3})*/);
     const capA = parts[0] === "" ? e.answer.charAt(0).toUpperCase() + e.answer.slice(1) : e.answer;
@@ -4798,13 +4936,14 @@ function fbHTML(e) {
   const extra = it && it.t !== "g" ? `<p class="small" style="margin:4px 0 0">${esc(it.et)} — ${esc(it.en)}${it.forms ? ` · <span class="mute">${esc(it.forms)}</span>` : ""}</p>` : e.t === "cloze" ? `<p class="small" style="margin:4px 0 0">${esc(e.d[0].replace(/_{3}(?:\s_{3})*/, e.answer).replace(/\s*\([^)]*\)\s*$/, ""))}</p>` : "";
   const more = (e.note ? `<p class="small" style="margin:4px 0 0">${esc(e.note)}</p>` : "") + (e.after ? `<p class="small" style="margin:4px 0 0">${esc(e.after)}</p>` : "");
   const title = r === "ok" ? "Õige! Correct" : r === "almost" ? "Almost — check the letters" : "Not quite";
-  return `<div class="fb ${r === "ok" ? "ok" : r === "almost" ? "warn" : "bad"}"><div class="fbin"><h3>${title}</h3>${r !== "ok" ? `<p style="margin:0">Correct answer: <b>${esc(correct)}</b> ${sayBtn(correct)}</p>` : ""}${extra}${more}<button class="btn wide ${r === "bad" ? "bad" : "ok"}" style="margin-top:12px" data-act="next">Continue</button></div></div>`;
+  return `<div class="fb ${r === "ok" ? "ok" : r === "almost" ? "warn" : "bad"}"><div class="fbin"><h3>${title}</h3>${r !== "ok" ? `<p style="margin:0">Correct answer: <b>${e.sent && P.typed ? sentDiff(P.typed, correct) : esc(correct)}</b> ${sayBtn(correct)}</p>${e.sent && P.typed ? `<p class="small" style="margin:4px 0 0">You wrote: ${esc(P.typed)}</p><p class="small mute" style="margin:2px 0 0">Highlighted words are the ones you missed or misspelt.</p>` : ""}` : ""}${extra}${more}<button class="btn wide ${r === "bad" ? "bad" : "ok"}" style="margin-top:12px" data-act="next">Continue</button></div></div>`;
 }
 function doCheck(skip) {
   const e = P.q[P.i]; let r;
   if (skip) r = "bad";
   else if (e.t === "type" || (e.t === "cloze" && e.mode === "type")) { const v = ($("#ans") || {}).value || ""; P.typed = v; r = check(v, e.answers); }
   else if (e.t === "tiles" && e.cmp) { r = (P.tiles || []).map(k => e.tiles[k]).join("\n") === e.words.join("\n") ? "ok" : "bad"; }
+  else if (e.t === "tiles" && e.join === "") { r = (P.tiles || []).map(k => e.tiles[k]).join("") === e.words.join("") ? "ok" : "bad"; }
   else if (e.t === "tiles") { const s = (P.tiles || []).map(k => e.tiles[k]).join(" "); r = check(s, [e.words.join(" ")]); }
   else r = norm(P.sel) === norm(e.answer) ? "ok" : "bad";
   P.result = r; P.state = "shown"; const good = r !== "bad";
@@ -4887,7 +5026,7 @@ function render() {
   $("#streak").textContent = `${streak()} 🔥`;
   $("#who").textContent = store.profile || "Choose learner";
   $("#xp").textContent = `${today()} XP`;
-  const v = { home: vHome, course: vCourse, unit: vUnit, words: vWords, grammar: vGrammar, exam: vExam, mic: vMic, rp: vRp, dialogues: vDialogues, player: () => P ? vPlayer() : vHome() }[view.name] || vHome;
+  const v = { home: vHome, course: vCourse, unit: vUnit, words: vWords, mywords: vMyWords, grammar: vGrammar, exam: vExam, mic: vMic, rp: vRp, dialogues: vDialogues, player: () => P ? vPlayer() : vHome() }[view.name] || vHome;
   $("#tabs").hidden = view.name === "player";
   closePop(); app().innerHTML = v(); try { tutorRender(); } catch { }
   // no tap-to-translate on the question itself while it's being answered (that would give the answer away)
@@ -4906,9 +5045,10 @@ document.addEventListener("click", ev => {
   if (d.say != null) { speak(d.say); return; }
   if (d.rp) { closePop(); P && view.name === "player" && persist(); const [uid, k] = d.rp.split("|"); rpOpen(uid, +k); return; }
   if (d.rpk) { const r = view.rp; const u = UMAP[r.uid]; rpOpen(u.id, +d.rpk); view.rp.mode = r.mode; render(); return; }
+  if (d.mf) { view.mf = d.mf; render(); return; }
   if (d.rpa) { const [x, i] = d.rpa.split("|"); view.rp.assign[x] = +i; render(); return; }
   if (d.rpm) { view.rp.mode = d.rpm; render(); return; }
-  if (d.go) { if (d.go === "home" || d.go === "course" || d.go === "words" || d.go === "exam" || d.go === "grammar" || d.go === "mic" || d.go === "dialogues") go(d.go); return; }
+  if (d.go) { if (d.go === "home" || d.go === "course" || d.go === "words" || d.go === "exam" || d.go === "grammar" || d.go === "mic" || d.go === "dialogues" || d.go === "mywords" || d.go === "writing") go(d.go); return; }
   if (d.level) { view.level = d.level; render(); return; }
   if (d.unit) { go("unit", { unit: d.unit }); return; }
   if (d.lesson) { startLesson(view.unit, d.lesson); return; }
@@ -4972,6 +5112,13 @@ document.addEventListener("click", ev => {
     case "quit": P = null; go(view.unit ? "unit" : "home"); break;
     case "home": P = null; go("home"); break;
     case "review": startReview(dueKeys().slice(0, 20)); break;
+    case "revweak": startReview(shuffle(myWordList().filter(x => x.s === "weak").map(x => x.k)).slice(0, 30)); break;
+    case "revshown": { const f = view.mf || "all", q = view.mq || ""; startReview(shuffle(myWordList().filter(x => f === "all" || x.s === f).filter(x => !q || flat(x.it.et).includes(flat(q)) || norm(x.it.en).includes(norm(q))).map(x => x.k)).slice(0, 30)); break; }
+    case "revsel": startReview(shuffle([...(view.msel || [])])); view.msel = new Set(); break;
+    case "writing": {   // sentences from units you've started, English → Estonian
+      const us = UNITS.filter(u => lessonsOf(u).some(L => S.done[u.id + ":" + L.id])); const src = (us.length ? us : UNITS.slice(0, 2));
+      const pool = src.flatMap(u => u.vocab.filter(r => r[3] && r[4]).map(r => [r[3], r[4]]).concat((u.phrases || []).filter(p => p[0].split(" ").length >= 3), u.dialogues.flatMap(d => d.lines.filter(l => l[1].split(" ").length >= 3 && l[1].split(" ").length <= 10).map(l => [l[1], l[2]]))));
+      startPlayer(pick(pool, 10).map(x => sentFor(x[0], x[1])), { review: true, title: "Writing practice" }); break; }
     case "weak": { const w = Object.entries(S.srs).filter(([k, r]) => r[3] > 0 && item(k)).sort((a, b) => (b[1][3] - b[1][2] / 2) - (a[1][3] - a[1][2] / 2)).slice(0, 15).map(([k]) => k); startReview(w); break; }
     case "session": { const due = dueKeys().slice(0, 15); if (due.length) startReview(due); else { const nx = nextLesson(); if (nx) { view.unit = nx.u.id; startLesson(nx.u.id, nx.L.id); } else startReview(Object.keys(S.srs).slice(0, 20)); } break; }
     case "continue": { const lo = lastOpen(), g = lo || nextLesson(); if (g) { view.unit = g.u.id; startLesson(g.u.id, g.L.id); } break; }
@@ -4990,6 +5137,8 @@ document.addEventListener("keydown", ev => {
   } else if (P.state === "ask" && /^[1-4]$/.test(ev.key) && !$("#ans")) { const e = P.q[P.i]; if (e.options && e.options[+ev.key - 1] != null) { P.sel = e.options[+ev.key - 1]; render(); } }
 });
 document.addEventListener("input", ev => {
+  if (ev.target.id === "mq") { view.mq = ev.target.value; const pos = ev.target.selectionStart; render(); const i = $("#mq"); i.focus(); i.setSelectionRange(pos, pos); return; }
+  if (ev.target.dataset && ev.target.dataset.msel) { const s = view.msel || (view.msel = new Set()); ev.target.checked ? s.add(ev.target.dataset.msel) : s.delete(ev.target.dataset.msel); render(); return; }
   if (ev.target.id === "wq") { view.q = ev.target.value; const pos = ev.target.selectionStart; render(); const i = $("#wq"); i.focus(); i.setSelectionRange(pos, pos); }
   if (ev.target.id === "gq") { view.gq = ev.target.value; const pos = ev.target.selectionStart; render(); const i = $("#gq"); i.focus(); i.setSelectionRange(pos, pos); }
   if (ev.target.dataset.write != null) { const i = ev.target.dataset.write; S.writing[i] = ev.target.value; const n = ev.target.value.trim() ? ev.target.value.trim().split(/\s+/).length : 0; const c = $("#wc" + i); if (c) c.textContent = n + " words"; save(); }
