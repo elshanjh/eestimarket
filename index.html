@@ -198,6 +198,10 @@ mark.miss{background:rgba(255,190,60,.35);color:inherit;border-radius:4px;paddin
 .myrow input{width:18px;height:18px;flex:none}
 .myrow .myw{flex:1;min-width:0}
 .myrow .myc{white-space:nowrap}
+
+.profrow{display:flex;gap:8px;align-items:center}
+.profrow .profdel{flex:none;width:48px;padding:0}
+.btn.bad{background:var(--bad);color:#fff}
 </style></head><body>
 <header class="top"><div class="in"><button class="brand" data-go="home">Eesti keel <small>A1 → A2</small></button><button class="pill" id="who" data-act="switch" aria-label="Switch learner">…</button><span class="pill" id="streak">0 🔥</span><span class="pill" id="xp">0 XP</span></div><nav class="tabs" id="tabs"></nav></header>
 <main id="app"><p class="mute">Laen… Loading…</p></main>
@@ -5145,17 +5149,34 @@ document.addEventListener("input", ev => {
 });
 
 /* ---------- local profiles (when not signed in) ---------- */
+// remove a learner and all their progress (also on other synced devices)
+async function removeProfile(n) {
+  if (store.profile && store.all.profiles[store.profile]) store.all.profiles[store.profile] = S;
+  delete store.all.profiles[n]; store.all.deleted = Object.assign({}, store.all.deleted, { [n]: Date.now() });
+  if (store.profile === n) { store.profile = null; S = blank(); P = null; }
+  if (store.all.last === n) store.all.last = Object.keys(store.all.profiles)[0] || null;
+  if (store.mode === "local") { lsSet(LS, store.all); if (cloud.user) cloudWrite(); }
+  else { try { await store.ref.set(JSON.parse(JSON.stringify(store.all))); } catch { } }
+  toast(`${n} removed`);
+}
 function pickProfile() {
   if (document.querySelector(".modal")) return;
   const names = Object.keys(store.all.profiles);
   const m = document.createElement("div"); m.className = "modal";
-  m.innerHTML = `<div class="card"><h2 style="margin-top:0">Who's learning?</h2><p class="small mute">Each learner gets their own separate progress.</p><div style="display:grid;gap:8px">${names.map(n => `<button class="btn ${n === store.profile ? "" : "ghost"} wide" data-prof="${esc(n)}">${esc(n)}${n === store.profile ? "<small>current</small>" : ""}</button>`).join("")}</div><form id="pf" class="row" style="margin-top:12px"><input class="inp" style="margin:0;flex:1" id="pn" placeholder="${names.length ? "Add a learner" : "Your name"}" value="${names.length ? "" : esc(store.name || "")}" maxlength="24"><button class="btn">Add</button></form></div>`;
+  m.innerHTML = `<div class="card"><h2 style="margin-top:0">Who's learning?</h2><p class="small mute">Each learner gets their own separate progress.</p><div style="display:grid;gap:8px">${names.map(n => `<div class="profrow" data-row="${esc(n)}"><button class="btn ${n === store.profile ? "" : "ghost"}" style="flex:1" data-prof="${esc(n)}">${esc(n)}${n === store.profile ? "<small>current</small>" : ""}</button><button class="btn ghost profdel" data-del="${esc(n)}" aria-label="Remove ${esc(n)}" title="Remove">✕</button></div>`).join("")}</div><form id="pf" class="row" style="margin-top:12px"><input class="inp" style="margin:0;flex:1" id="pn" placeholder="${names.length ? "Add a learner" : "Your name"}" value="${names.length ? "" : esc(store.name || "")}" maxlength="24"><button class="btn">Add</button></form></div>`;
   document.body.appendChild(m);
-  m.addEventListener("click", e => { const b = e.target.closest("[data-prof]"); if (b) { useProfile(b.dataset.prof); m.remove(); } else if (e.target === m && names.length) m.remove(); });
+  m.addEventListener("click", async e => {
+    const del = e.target.closest("[data-del]"), yes = e.target.closest("[data-delyes]"), no = e.target.closest("[data-delno]");
+    if (del) { const n = del.dataset.del, row = del.parentNode; row.innerHTML = `<div class="small" style="flex:1">Remove <b>${esc(n)}</b> and all their progress? This can't be undone.</div><button class="btn bad" data-delyes="${esc(n)}">Remove</button><button class="btn ghost" data-delno>Cancel</button>`; return; }
+    if (no) { m.remove(); pickProfile(); return; }
+    if (yes) { await removeProfile(yes.dataset.delyes); m.remove(); pickProfile(); render(); return; }
+    const b = e.target.closest("[data-prof]"); if (b) { useProfile(b.dataset.prof); m.remove(); } else if (e.target === m && Object.keys(store.all.profiles).length && store.profile) m.remove();
+  });
   m.querySelector("#pf").addEventListener("submit", e => { e.preventDefault(); const n = m.querySelector("#pn").value.trim(); if (n) { useProfile(n); m.remove(); } });
 }
 function useProfile(n) {
   if (store.profile && store.all.profiles[store.profile]) store.all.profiles[store.profile] = S;
+  if (store.all.deleted) delete store.all.deleted[n];        // a removed name can be added again
   store.profile = n;
   S = Object.assign(blank(), store.all.profiles[n] || {}); store.all.profiles[n] = S; store.all.last = n;
   save(); flush(); P = null; go("home");
@@ -5187,8 +5208,9 @@ function mergeS(a, b) {
   return m;
 }
 function mergeAll(local, remote) {
-  const out = { profiles: {}, last: local.last || remote.last };
-  new Set([...Object.keys(local.profiles || {}), ...Object.keys(remote.profiles || {})]).forEach(n => out.profiles[n] = mergeS(local.profiles[n], (remote.profiles || {})[n]));
+  const deleted = Object.assign({}, remote.deleted || {}); Object.entries(local.deleted || {}).forEach(([n, t]) => deleted[n] = Math.max(t, deleted[n] || 0));
+  const out = { profiles: {}, last: local.last || remote.last, deleted };
+  new Set([...Object.keys(local.profiles || {}), ...Object.keys(remote.profiles || {})]).forEach(n => { if (!deleted[n]) out.profiles[n] = mergeS(local.profiles[n], (remote.profiles || {})[n]); });
   return out;
 }
 async function cloudPull() {

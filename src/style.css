@@ -191,3 +191,7 @@ mark.miss{background:rgba(255,190,60,.35);color:inherit;border-radius:4px;paddin
 .myrow input{width:18px;height:18px;flex:none}
 .myrow .myw{flex:1;min-width:0}
 .myrow .myc{white-space:nowrap}
+
+.profrow{display:flex;gap:8px;align-items:center}
+.profrow .profdel{flex:none;width:48px;padding:0}
+.btn.bad{background:var(--bad);color:#fff}
