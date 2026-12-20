@@ -307,7 +307,7 @@ drills:[
 dialogue:{title:"At the reception", lines:[
 ["Administraator","Tere! Kuidas on teie nimi?","Hello! What is your name?"],
 ["Ayan","Minu nimi on Ayan Shamchiyeva.","My name is Ayan Shamchiyeva."],
-["Administraator","Vabandust, kuidas palun? Mis on teie perekonnanimi?","Sorry? What is your surname?"],
+["Administraator","Vabandust, mis on teie perekonnanimi?","Sorry, what is your surname?"],
 ["Ayan","Shamchiyeva. Ma kirjutan selle teile üles.","Shamchiyeva. I'll write it down for you."],
 ["Administraator","Aitäh. Ja teie telefoninumber?","Thank you. And your phone number?"],
 ["Ayan","Viis-kaks-kolm, neli-kuus, üks-null-üheksa.","5-2-3, 4-6, 1-0-9."],

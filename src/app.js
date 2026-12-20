@@ -244,6 +244,10 @@ function check(input, answers) {
   const toks = x => canon(x).split(" ").filter(Boolean);
   const nt = toks(n), bag = t => [...t].sort().join(" ");
   if (nt.length > 2 && answers.some(a => { const at = toks(a); return bag(at) === bag(nt) && at.filter(w => !MOVABLE.has(w)).join(" ") === nt.filter(w => !MOVABLE.has(w)).join(" "); })) return "ok";
+  // polite extras (palun, vabandust, oi…) left out or added don't make a sentence wrong
+  const OPT = new Set(["palun", "vabandust", "vabandage", "oi", "aa", "noh", "no", "ah"]);
+  const core = x => canon(x).split(" ").filter(w => w && !OPT.has(w)).join(" ");
+  if (core(n) && answers.some(a => core(a) === core(n))) return "ok";
   // a sentence with one or two small typos is "almost"
   if (n.split(" ").length >= 3 && answers.some(a => { const x = canon(a), y = canon(n); return lev(x, y) <= Math.max(2, Math.round(x.length * .08)); })) return "almost";
   // "mina/ma", "mina, ma", "mina or ma": giving several accepted forms at once is fine too

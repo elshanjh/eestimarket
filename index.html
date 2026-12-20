@@ -518,7 +518,7 @@ drills:[
 dialogue:{title:"At the reception", lines:[
 ["Administraator","Tere! Kuidas on teie nimi?","Hello! What is your name?"],
 ["Ayan","Minu nimi on Ayan Shamchiyeva.","My name is Ayan Shamchiyeva."],
-["Administraator","Vabandust, kuidas palun? Mis on teie perekonnanimi?","Sorry? What is your surname?"],
+["Administraator","Vabandust, mis on teie perekonnanimi?","Sorry, what is your surname?"],
 ["Ayan","Shamchiyeva. Ma kirjutan selle teile üles.","Shamchiyeva. I'll write it down for you."],
 ["Administraator","Aitäh. Ja teie telefoninumber?","Thank you. And your phone number?"],
 ["Ayan","Viis-kaks-kolm, neli-kuus, üks-null-üheksa.","5-2-3, 4-6, 1-0-9."],
@@ -4178,6 +4178,10 @@ function check(input, answers) {
   const toks = x => canon(x).split(" ").filter(Boolean);
   const nt = toks(n), bag = t => [...t].sort().join(" ");
   if (nt.length > 2 && answers.some(a => { const at = toks(a); return bag(at) === bag(nt) && at.filter(w => !MOVABLE.has(w)).join(" ") === nt.filter(w => !MOVABLE.has(w)).join(" "); })) return "ok";
+  // polite extras (palun, vabandust, oi…) left out or added don't make a sentence wrong
+  const OPT = new Set(["palun", "vabandust", "vabandage", "oi", "aa", "noh", "no", "ah"]);
+  const core = x => canon(x).split(" ").filter(w => w && !OPT.has(w)).join(" ");
+  if (core(n) && answers.some(a => core(a) === core(n))) return "ok";
   // a sentence with one or two small typos is "almost"
   if (n.split(" ").length >= 3 && answers.some(a => { const x = canon(a), y = canon(n); return lev(x, y) <= Math.max(2, Math.round(x.length * .08)); })) return "almost";
   // "mina/ma", "mina, ma", "mina or ma": giving several accepted forms at once is fine too
