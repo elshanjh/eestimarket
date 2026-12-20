@@ -128,7 +128,30 @@ function lessonsOf(u) {
   const talk = !!(srOk() && !muted("speak") && (b.talk || []).length);
   if (b.read || b.write || b.form || talk) L.push({ id: "rws", type: "rws", title: talk ? "Read, write & speak" : "Read & write", sub: [b.read && "reading", b.write && "writing", b.form && "form", talk && "speaking 🎤"].filter(Boolean).join(" · ") });
   L.push({ id: "test", type: "test", title: "Unit test", sub: "Pass with 80% · or test out" });
+  const blk = blockOf(u);
+  if (blk && blk[blk.length - 1] === u) L.push({ id: "cp", type: "checkpoint", title: `🏁 Checkpoint: units ${blockLabel(blk)}`, sub: "Mixed exam of these units + your weakest words · pass with 80% to move on" });
   return L;
+}
+// units come in blocks of 3 per level; after each block there is a checkpoint exam
+function blockOf(u) { const lv = UNITS.filter(x => x.level === u.level), i = lv.indexOf(u), b = Math.floor(i / 3); return lv.slice(b * 3, b * 3 + 3); }
+function blockLabel(blk) { const lv = UNITS.filter(x => x.level === blk[0].level); return `${blk[0].level} ${lv.indexOf(blk[0]) + 1}–${lv.indexOf(blk[blk.length - 1]) + 1}`; }
+function buildCheckpoint(u) {
+  const blk = blockOf(u), Q = [], first = UNITS.indexOf(blk[0]);
+  blk.forEach(x => {
+    const vs = pick(vocabKeys(x), 2).map(item);
+    if (vs[0]) Q.push(mcFor(vs[0], "et"));
+    if (vs[1]) Q.push(vs[1].et.split(" ").length > 4 ? mcFor(vs[1], "en") : typeFor(vs[1]));
+    pick(x.grammar.flatMap(g => drillKeys(x, g)), 2).forEach(k => { const c = clozeFor(k, "type"); if (c) Q.push(c); });
+    const ex = pick(x.vocab.filter(r => r[3] && r[4]), 1)[0]; if (ex) Q.push(sentFor(ex[3], ex[4]));
+    const wb = pick(bookPractice(x).filter(e => e.t === "mcq" || e.t === "type"), 1)[0]; if (wb) Q.push(wb);
+  });
+  // your weakest items: from earlier units first (so units 1–3 come back at the 4–6 checkpoint), then from this block
+  const inUnits = set => k => set.has(k.split("|")[1]);
+  const earlier = new Set(UNITS.slice(0, first).map(x => x.id)), here = new Set(blk.map(x => x.id));
+  const weak = set => Object.entries(S.srs).filter(([k, r]) => inUnits(set)(k) && r[3] > 0 && item(k)).sort((a, b) => (b[1][3] - b[1][2]) - (a[1][3] - a[1][2])).map(([k]) => k);
+  const w = [...weak(earlier).slice(0, 5), ...weak(here).slice(0, 3)];
+  w.slice(0, 7).forEach(k => Q.push(srsExercise(k)));
+  return shuffle(Q.filter(Boolean));
 }
 
 /* ---------- state & storage ---------- */
@@ -776,7 +799,7 @@ function nextLesson() {
   for (let k = 0; k < UNITS.length; k++) { const u = UNITS[(start + k) % UNITS.length]; for (const L of lessonsOf(u)) if (!S.done[u.id + ":" + L.id]) return { u, L }; }
   return null;
 }
-const unitPct = u => { const L = lessonsOf(u); return L.filter(l => S.done[u.id + ":" + l.id]).length / L.length; };
+const unitPct = u => { const L = lessonsOf(u).filter(l => l.type !== "checkpoint"); return L.filter(l => S.done[u.id + ":" + l.id]).length / L.length; };
 const learnedWords = () => Object.keys(S.srs).filter(k => k[0] === "v" || k[0] === "p").length;
 const learnedGrammar = () => new Set(Object.keys(S.done).filter(k => k.includes(":g:"))).size;
 
@@ -818,11 +841,16 @@ function vHome() {
   ${store.mode === "local" ? syncCard() : ""}`;
 }
 
+function cpCard(u) {
+  const blk = blockOf(u); if (blk[blk.length - 1] !== u) return "";
+  const done = S.done[u.id + ":cp"], sc = S.tests["cp:" + u.id], ready = blk.every(x => unitPct(x) === 1);
+  return `<button class="tile cp ${done ? "done" : ""}" data-cp="${u.id}" style="margin-bottom:10px"><span class="num ${done ? "done" : ""}">${done ? "✓" : "🏁"}</span><span><h3>Checkpoint: units ${blockLabel(blk)}</h3><span class="small mute">${done ? `Passed · best ${sc}%` : sc ? `Best so far ${sc}% · 80% to pass` : ready ? "Ready — a mixed exam of these units plus your weakest words" : "Unlocks best after finishing these units (you can still try it)"}</span></span></button>`;
+}
 function vCourse() {
   const lv = view.level;
   return `<h1>Course</h1><p class="mute">Built from <i>Tere!</i>, <i>Tere jälle!</i>, <i>E nagu Eesti</i> and <i>Teach Yourself Complete Estonian</i>. Already know a unit? Open it and take the test to skip ahead.</p>
   <div class="seg">${LEVELS.map(l => `<button class="${lv === l ? "on" : ""}" data-level="${l}">${l} · ${UNITS.filter(u => u.level === l).length} units</button>`).join("")}</div>
-  ${UNITS.filter(u => u.level === lv).map((u, i) => { const p = unitPct(u); return `<button class="tile unit" data-unit="${u.id}" style="margin-bottom:10px"><span class="num ${p === 1 ? "done" : ""}">${p === 1 ? "✓" : i + 1}</span><span><h3>${esc(u.title)}</h3><span class="small mute">${esc(u.en)} · ${esc(u.topic)}</span><div class="bar"><i style="width:${p * 100}%"></i></div></span><span class="tag">${Math.round(p * 100)}%</span></button>`; }).join("")}`;
+  ${UNITS.filter(u => u.level === lv).map((u, i) => { const p = unitPct(u); return `<button class="tile unit" data-unit="${u.id}" style="margin-bottom:10px"><span class="num ${p === 1 ? "done" : ""}">${p === 1 ? "✓" : i + 1}</span><span><h3>${esc(u.title)}</h3><span class="small mute">${esc(u.en)} · ${esc(u.topic)}</span><div class="bar"><i style="width:${p * 100}%"></i></div></span><span class="tag">${Math.round(p * 100)}%</span></button>${cpCard(u)}`; }).join("")}`;
 }
 
 function vUnit() {
@@ -1059,23 +1087,25 @@ function vDone() {
       const u = UMAP[m.unit];
       if (m.test) {
         S.tests[u.id] = Math.max(S.tests[u.id] || 0, pct);
-        if (pct >= 80) { lessonsOf(u).forEach(l => S.done[u.id + ":" + l.id] = true); vocabKeys(u).concat(phraseKeys(u)).forEach(k => srsAdd(k, 2)); u.grammar.forEach(g => drillKeys(u, g).forEach(k => srsAdd(k, 2))); }
-      } else S.done[u.id + ":" + m.lesson] = true;
+        if (pct >= 80) { lessonsOf(u).filter(l => l.type !== "checkpoint").forEach(l => S.done[u.id + ":" + l.id] = true); vocabKeys(u).concat(phraseKeys(u)).forEach(k => srsAdd(k, 2)); u.grammar.forEach(g => drillKeys(u, g).forEach(k => srsAdd(k, 2))); }
+      } else if (m.cp) { S.tests["cp:" + u.id] = Math.max(S.tests["cp:" + u.id] || 0, pct); if (pct >= 80) S.done[u.id + ":cp"] = true; }
+      else S.done[u.id + ":" + m.lesson] = true;
       save();
     }
   }
-  if (m.test) msg = pct >= 80 ? `Passed with ${pct}%! The whole unit is marked as done and its words go into your reviews.` : `${pct}% — you need 80% to pass. Go through the lessons and try again.`;
+  if (m.cp) msg = pct >= 80 ? `Checkpoint passed with ${pct}%! You're ready for the next units.` : `${pct}% — you need 80% to pass the checkpoint. Review the weak words (📊 My words) and try again.`;
+  else if (m.test) msg = pct >= 80 ? `Passed with ${pct}%! The whole unit is marked as done and its words go into your reviews.` : `${pct}% — you need 80% to pass. Go through the lessons and try again.`;
   else msg = `${P.right} of ${P.total} right on the first try.`;
   const nx = nextLesson();
   if (m.review && nx) next = `<button class="btn wide" data-act="startnext">Continue with the next lesson<small>${esc(nx.u.title)} — ${esc(nx.L.title)}</small></button>`;
   else if (nx && !m.review) next = `<button class="btn wide" data-act="startnext">Next lesson<small>${esc(nx.u.title)} — ${esc(nx.L.title)}</small></button>`;
-  if (m.test && pct < 80 && m.unit) next = `<button class="btn wide" data-retry="${m.unit}|${m.lesson}">↻ Try the test again</button>` + next.replace('class="btn wide"', 'class="btn ghost wide"');
-  return `<div class="player" style="text-align:center;padding-top:30px">${ring(P.total ? P.right / P.total : 1)}<h1 style="margin-top:16px">${m.test ? (pct >= 80 ? "Väga hea!" : pct >= 60 ? "Peaaegu!" : "Proovi uuesti!") : "Tubli töö!"}</h1><p>${msg}</p><p class="mute">+${P.xp} XP · ${today()} / ${S.goal} XP today</p><div style="display:grid;gap:10px;margin-top:20px">${next}<button class="btn ghost wide" data-act="home">Back to home</button></div></div>`;
+  if ((m.test || m.cp) && pct < 80 && m.unit) next = `<button class="btn wide" data-retry="${m.unit}|${m.lesson}">↻ Try the test again</button>` + next.replace('class="btn wide"', 'class="btn ghost wide"');
+  return `<div class="player" style="text-align:center;padding-top:30px">${ring(P.total ? P.right / P.total : 1)}<h1 style="margin-top:16px">${m.test || m.cp ? (pct >= 80 ? "Väga hea!" : pct >= 60 ? "Peaaegu!" : "Proovi uuesti!") : "Tubli töö!"}</h1><p>${msg}</p><p class="mute">+${P.xp} XP · ${today()} / ${S.goal} XP today</p><div style="display:grid;gap:10px;margin-top:20px">${next}<button class="btn ghost wide" data-act="home">Back to home</button></div></div>`;
 }
 
 function startLesson(uid, lid, fresh) { if (UNITS.some(u => u.id === uid)) { S.cur = uid; save(); }
   const u = UMAP[uid], L = lessonsOf(u).find(l => l.id === lid);
-  const meta = { unit: uid, lesson: lid, test: L.type === "test", title: L.title };
+  const meta = { unit: uid, lesson: lid, test: L.type === "test", cp: L.type === "checkpoint", title: L.title };
   const r = !fresh && resumeInfo(uid, lid);
   if (r) {
     const q = unpackQ(r.q);
@@ -1084,7 +1114,7 @@ function startLesson(uid, lid, fresh) { if (UNITS.some(u => u.id === uid)) { S.c
     }
   }
   if (S.resume) delete S.resume[uid + ":" + lid];
-  startPlayer(buildLesson(u, L), meta);
+  startPlayer(L.type === "checkpoint" ? buildCheckpoint(u) : buildLesson(u, L), meta);
 }
 function startReview(keys, extra = {}) {
   if (!keys.length) { toast("Nothing to review right now — great!"); return false; }
@@ -1125,6 +1155,7 @@ document.addEventListener("click", ev => {
   if (d.level) { view.level = d.level; render(); return; }
   if (d.unit) { go("unit", { unit: d.unit }); return; }
   if (d.lesson) { startLesson(view.unit, d.lesson); return; }
+  if (d.cp) { view.unit = d.cp; startLesson(d.cp, "cp", true); return; }
   if (d.retry) { const [uid, lid] = d.retry.split("|"); view = { ...view, unit: uid }; startLesson(uid, lid, true); return; }
   if (d.restart) { startLesson(view.unit, d.restart, true); return; }
   if (d.goal) { S.goal = +d.goal; save(); render(); return; }

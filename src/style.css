@@ -195,3 +195,6 @@ mark.miss{background:rgba(255,190,60,.35);color:inherit;border-radius:4px;paddin
 .profrow{display:flex;gap:8px;align-items:center}
 .profrow .profdel{flex:none;width:48px;padding:0}
 .btn.bad{background:var(--bad);color:#fff}
+
+.tile.cp{border:2px dashed color-mix(in srgb,var(--blue) 60%,transparent);background:color-mix(in srgb,var(--blue2) 50%,transparent)}
+.tile.cp.done{border-style:solid}
